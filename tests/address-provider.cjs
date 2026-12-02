@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -11,7 +12,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/members/memberentry.pl');
   await page.evaluate(()=>{const cfg={enabled:true,page:{enabled:true},addresses:{primary:{enabled:true,addressSelector:'#address',zipcodeSelector:'#zipcode',citySelector:'#city'},secondary:{enabled:false}},search:{minChars:3,debounceMs:150,maxResults:6,requestTimeoutMs:2000,endpoint:'/address-api',providerLabel:'Relais local'},geoBias:{enabled:false}};window.PMKConfig={getConfig:async()=>cfg,subscribe(){},mountContextButton(){}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'070-address-autocomplete-memberentry.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'070-address-autocomplete-memberentry.js'),'utf8')});
   await page.waitForSelector('#address[data-pmk070-mounted="1"]');
   await page.locator('#address').fill('10 rue des Fleurs');
   await page.waitForFunction(()=>document.querySelector('.pmk070-message')?.textContent.includes('Relais local'));

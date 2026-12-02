@@ -38,7 +38,7 @@ Helpers livrés :
 - `Koha/Plugin/PimpMyKoha/escape.js` (chargé en premier par `bootstrap.js`) : `window.PMKEscape.escapeHtml`, `window.escapeHTML` (tagged template compatible avec `eslint-plugin-no-unsanitized`) ;
 - le socle `000-pmk-config-firestore.js` expose aussi `PMKConfig.escapeHtml` / `escapeHTML`.
 
-La CI GitHub exécute ESLint + `eslint-plugin-no-unsanitized` sur `Koha/Plugin/PimpMyKoha/**/*.js` (périmètre reconnu par kohaqa après le layout `Koha/`). Les modules JS numérotés à la racine du dépôt (copiés dans le KPZ) constituent une dette résiduelle : préférer `textContent` / DOM, sinon `escapeHTML\`…\${value}\`` ou `escapeHtml(value)`. Cette dette est inventoriée pour les PR suivantes ; elle n’est pas encore un critère d’échec CI hors de `Koha/Plugin/`.
+La CI GitHub exécute ESLint + `eslint-plugin-no-unsanitized` sur `Koha/Plugin/PimpMyKoha/**/*.js` (runtime + `assets/` shippés dans le KPZ ; vendor `assets/guides/vendor/` exclu — pas d’exclusion de `assets/`). Préférer `textContent` / DOM (`pmkSetHTML` / `PMKEscape.setHTML` via DOMParser pour du markup déjà composé) ; sinon le tagged template `escapeHTML\`…\${value}\`` (allowlist par défaut du plugin Mozilla, compatible kohaqa FAIL_ON security).
 
 ## Client HTTP NEDAP (`Mojo::UserAgent`)
 

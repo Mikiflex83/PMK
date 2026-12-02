@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/detail-reservations-simulation.json');
 
 (async()=>{
@@ -19,7 +20,7 @@ const OUT=path.join(ROOT,'tests/validation/detail-reservations-simulation.json')
     ]};
     window.PMKConfig={registerModule:d=>__definition=d,getConfig:async()=>structuredClone(__config),subscribe:(_id,cb)=>(__subscriber=cb,()=>{}),getLanguage:()=> 'fr',mountContextButton(){}};
   });
-  await page.addScriptTag({path:path.join(ROOT,'103-detail-reservations-summary-style.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'103-detail-reservations-summary-style.js')});
   await page.waitForSelector('.pmk103-rule-marker');
   const result=await page.evaluate(()=>{
     const diagnosis=PMK103ConditionalFormatting.diagnose(__config);

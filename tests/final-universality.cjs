@@ -1,6 +1,7 @@
-const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');const ROOT=path.resolve(__dirname,'..'),rows=[];let browser;
+const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');const ROOT=path.resolve(__dirname,'..'),rows=[];
+const {ASSETS,resolveAsset,readAsset}=require('./lib/assets.cjs');let browser;
 async function fixture(route,body,configs={}){const p=await browser.newPage({locale:'fr-FR'});p.setDefaultTimeout(10000);p.errors=[];p.on('pageerror',e=>p.errors.push(e.message));await p.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<html lang="fr"><body>'+body+'</body></html>'}));await p.goto('http://pmk.test'+route);await p.evaluate(configs=>{window.__configs=configs;window.__defs={};window.__visual={};window.__subs={};window.PMKConfig={registerModule:d=>__defs[d.id]=d,getConfig:async id=>__configs[id]||__defs[id]?.defaults||{},subscribe:(id,cb)=>{__subs[id]=cb;return()=>{}},getLanguage:()=> 'fr',mountContextButton(){},services:{register(){},get(){return null}},visualEditor:{register:(id,adapter)=>__visual[id]=adapter}};},configs);await load(p,'000-pmk-workbench.js');return p;}
-async function load(p,file){await p.addScriptTag({content:fs.readFileSync(path.join(ROOT,file),'utf8')});}
+async function load(p,file){await p.addScriptTag({content:fs.readFileSync(resolveAsset(file),'utf8')});}
 async function check(name,fn){try{await fn();rows.push({name,passed:true});console.log('PASS '+name);}catch(e){rows.push({name,passed:false,error:e.stack});throw e;}}
 (async()=>{browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
  await check('Shared links preserve mixed text, repeated parameters and mail targets, reject credentials, and disclose destinations without secrets',async()=>{

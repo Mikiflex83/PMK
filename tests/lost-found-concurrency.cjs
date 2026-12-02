@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 
 (async()=>{
@@ -28,7 +29,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/circ/returns.pl');
   await page.evaluate(()=>{const cfg={enabled:true,lostStatuses:[],notLoanRules:[{value:'2',description:'Exclu du prêt',enabled:true,action:'available'}]};window.PMKConfig={registerModule(){},getConfig:async()=>cfg,subscribe(){},getLanguage:()=> 'fr',mountContextButton(){}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'051-alert-doc-retour-perdu.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'051-alert-doc-retour-perdu.js'),'utf8')});
   await page.waitForFunction(()=>document.querySelectorAll('[data-pmk051-card]').length===2);
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('[data-pmk051-card]')).some(card=>/déjà en cours/.test(card.textContent)));
   assert.equal(puts,1,'a single item update is allowed at a time');

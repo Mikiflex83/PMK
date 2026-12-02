@@ -7,7 +7,7 @@ environment = dict(os.environ)
 for name in ('DOCKER_HOST','DOCKER_CONTEXT','DOCKER_TLS','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'):
     environment.pop(name,None)
 passed = []
-for path in sorted((root/'sql').glob('*.sql')):
+for path in sorted((root/'Koha/Plugin/PimpMyKoha/assets/sql').glob('*.sql')):
     source = path.read_text()
     source = '\n'.join(line for line in source.splitlines() if not line.lstrip().startswith('--'))
     def value(match):

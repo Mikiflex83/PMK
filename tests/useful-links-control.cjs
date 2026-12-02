@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT = path.join(ROOT, 'tests/validation/useful-links-control.json');
 
 (async () => {
@@ -27,7 +28,7 @@ const OUT = path.join(ROOT, 'tests/validation/useful-links-control.json');
     };
     window.PMKHomeWidgets = { register(widget) { widget.mount(document.querySelector('#slot')); } };
   }, longLabel);
-  await page.addScriptTag({ path: path.join(ROOT, '137-widgets/137-widget-liens-utiles.js') });
+  await page.addScriptTag({ path: path.join(ASSETS,'137-widgets/137-widget-liens-utiles.js') });
   await page.getByRole('button', { name:'Configurer les liens utiles' }).click();
   const diagnostics = await page.getByRole('status').innerText();
   assert.match(diagnostics, /Même destination/);

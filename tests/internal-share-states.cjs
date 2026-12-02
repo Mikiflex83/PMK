@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/internal-share-states.json');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PMK_CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -21,7 +22,7 @@ const OUT=path.join(ROOT,'tests/validation/internal-share-states.json');
    getDoc(){return Promise.resolve({data:()=>({count:0})})},runTransaction(){return Promise.resolve(1)}
   };
  });
- await page.addScriptTag({path:path.join(ROOT,'111-internal-share.js')});
+ await page.addScriptTag({path:path.join(ASSETS,'111-internal-share.js')});
  await page.getByText('Disponible — pas encore consulté').waitFor();
  assert.match(await page.locator('.pmk111-recipient').innerText(),/Accueil jeunesse/);
  assert.match(await page.locator('.pmk111-timer').innerText(),/Expire dans/);

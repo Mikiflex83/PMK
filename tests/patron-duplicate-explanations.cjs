@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -12,7 +13,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/members/memberentry.pl?op=add_form');
   await page.evaluate(()=>{window.PMKConfig={registerModule(){},getConfig:async()=>({enabled:true,page:{enabled:true},existingPatron:{enabled:false},behavior:{requireBirthDate:true,requireCheckBeforeSave:true},comparison:{fields:[{enabled:true,apiField:'surname',selector:'#surname',mode:'fuzzy',role:'candidate',maxDistance:1},{enabled:true,apiField:'firstname',selector:'#firstname',mode:'fuzzy',role:'candidate',maxDistance:1},{enabled:true,apiField:'date_of_birth',selector:'#dateofbirth',mode:'date',role:'qualifier',maxDistance:0}]} }),subscribe(){},elementPicker:{register(){}}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'144-controle-doublons-adherents.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'144-controle-doublons-adherents.js'),'utf8')});
   await page.waitForSelector('#pmk144-check');await page.locator('#pmk144-check').click();
   await page.waitForFunction(()=>document.querySelectorAll('.pmk144-result-row').length===2);
   const text=await page.locator('#pmk144-results').textContent();

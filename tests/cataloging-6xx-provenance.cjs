@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/cataloging-6xx-provenance.json');
 
 (async()=>{
@@ -16,7 +17,7 @@ const OUT=path.join(ROOT,'tests/validation/cataloging-6xx-provenance.json');
     window.PMKAuthorisedValuesService={listCategories:async()=>['THEMES'],listValues:async()=>[{value:'Serie',description:'Série Koha'},{value:'Koha',description:'Koha seul'}],clear(){}};
     window.PMKConfig={registerModule:d=>__definition=d,getConfig:async()=>structuredClone(config),subscribe:()=>()=>{},getLanguage:()=> 'fr',mountContextButton(){}};
   });
-  await page.addScriptTag({path:path.join(ROOT,'081-084-6xx-suggestions.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'081-084-6xx-suggestions.js')});
   await page.waitForFunction(()=>window.PMK6XXSuggestions?.analyzeRule);
   const result=await page.evaluate(()=>PMK6XXSuggestions.analyzeRule('mixed'));
   const duplicate=result.options.find(option=>option.variants?.length===2);

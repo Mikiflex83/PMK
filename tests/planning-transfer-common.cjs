@@ -3,11 +3,12 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/planning-transfer-common.json');
 
 (async()=>{
   const commonSandbox={window:{}};commonSandbox.window.window=commonSandbox.window;
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT,'000-pmk-planning-common.js'),'utf8'),commonSandbox,{filename:'000-pmk-planning-common.js'});
+  vm.runInNewContext(fs.readFileSync(path.join(ASSETS,'000-pmk-planning-common.js'),'utf8'),commonSandbox,{filename:'000-pmk-planning-common.js'});
   const engine=commonSandbox.window.PMKPlanningCommon;
   const config={services:[{id:'navette',title:'Navette intersites',active:true,maxUpcoming:10,slots:[{id:'thu',kind:'weekly',weekday:4,start:'09:00',stops:[{name:'Draguignan',time:'09:00'},{name:'Lorgues',time:'10:15'}]}],exceptions:[{date:'2026-10-29',cancelled:true}]}]};
   const query={from:'DRA',to:'LOR',at:new Date('2026-10-28T08:00:00Z'),aliases:{DRA:['Draguignan'],LOR:['Lorgues']}};
@@ -17,8 +18,8 @@ const OUT=path.join(ROOT,'tests/validation/planning-transfer-common.json');
   assert.equal(estimate.serviceId,'navette');
   assert.equal(engine.estimate(config,{...query,from:'LOR',to:'DRA'}),null,'route order must be respected');
 
-  const widgetSource=fs.readFileSync(path.join(ROOT,'137-widgets/137-widget-planning-services.js'),'utf8');
-  const commonSource=fs.readFileSync(path.join(ROOT,'000-pmk-planning-common.js'),'utf8');
+  const widgetSource=fs.readFileSync(path.join(ASSETS,'137-widgets/137-widget-planning-services.js'),'utf8');
+  const commonSource=fs.readFileSync(path.join(ASSETS,'000-pmk-planning-common.js'),'utf8');
   const checks={
     commonNativeDocument:commonSource.includes("createDatabase('planning')")&&commonSource.includes("'planning','config'"),
     weeklyAndDateOccurrences:commonSource.includes("slot.kind==='date'")&&commonSource.includes("date.getDay()!==slot.weekday"),

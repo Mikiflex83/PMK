@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -12,7 +13,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/circ/branchtransfers.pl');
   await page.evaluate(()=>{window.PMKConfig={registerModule(){},getConfig:async()=>({enabled:true}),subscribe(){}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'119-multi-transfert.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'119-multi-transfert.js'),'utf8')});
   await page.waitForSelector('#batch-transfer-panel');
   assert.equal(await page.locator('#btp-barcodes').inputValue(),'RESTE1\nRESTE2');
   assert.match(await page.locator('#btp-progress').textContent(),/Lot interrompu.*3 \/ 5.*2 code/);

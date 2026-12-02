@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT = path.join(ROOT, 'tests/validation/item-quick-edit-concurrency.json');
 
 (async () => {
@@ -34,7 +35,7 @@ const OUT = path.join(ROOT, 'tests/validation/item-quick-edit-concurrency.json')
       getConfig() { return Promise.resolve(config); }
     };
   });
-  await page.addScriptTag({ path: path.join(ROOT, '145-pmk-edition-rapide-exemplaires.js') });
+  await page.addScriptTag({ path: path.join(ASSETS,'145-pmk-edition-rapide-exemplaires.js') });
   await page.getByRole('button', { name: 'Modifier Cote pour exemplaire 101' }).click();
   await page.locator('#pmk145-content .pmk145-input').fill('NOUVELLE');
   const preview = await page.locator('.pmk145-change-preview-active').innerText();

@@ -3,20 +3,21 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/quality-center-analysis-registry.json');
 
 async function mountedSource(name){
   let definition=null,source='';
   const sandbox={window:{PMKPages:{register:value=>{definition=value;}}}};
   sandbox.window.window=sandbox.window;
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT,'138-pages',`138-page-${name}.js`),'utf8'),sandbox,{filename:`138-page-${name}.js`});
+  vm.runInNewContext(fs.readFileSync(path.join(ASSETS,'138-pages',`138-page-${name}.js`),'utf8'),sandbox,{filename:`138-page-${name}.js`});
   assert(definition,`${name}: définition absente`);
   await definition.mount({}, {mountLegacyHtml:async(_container,value)=>{source=value;}});
   return source;
 }
 
 (async()=>{
-  const settings=fs.readFileSync(path.join(ROOT,'138-pages-settings.js'),'utf8');
+  const settings=fs.readFileSync(path.join(ASSETS,'138-pages-settings.js'),'utf8');
   const center=await mountedSource('quality-center');
   const pages=['reservations','loans','transfers','items','biblios','serials','patrons'];
   const sources=Object.fromEntries(await Promise.all(pages.map(async id=>[id,await mountedSource(id)])));

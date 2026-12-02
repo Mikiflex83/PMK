@@ -8,8 +8,9 @@ const require = createRequire(
 );
 const noUnsanitized = require("eslint-plugin-no-unsanitized");
 
-// Security gate for the Koha plugin tree (kohaqa base after layout).
-// Root numbered modules remain a residual XSS backlog; see SECURITY.md.
+// Security gate on shipped plugin JS (runtime + assets). Matches BibLibre
+// FAIL_ON security / no-unsanitized on the KPZ tree. Third-party vendor
+// bundles under assets/guides/vendor stay ignored.
 export default [
   {
     ...noUnsanitized.configs.recommended,
@@ -23,11 +24,16 @@ export default [
         console: "readonly",
         setTimeout: "readonly",
         clearTimeout: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly",
         URL: "readonly",
         URLSearchParams: "readonly",
         fetch: "readonly",
         CustomEvent: "readonly",
         Promise: "readonly",
+        escapeHTML: "readonly",
+        escapeHtml: "readonly",
+        PMKEscape: "readonly",
       },
     },
   },
@@ -38,7 +44,7 @@ export default [
       "legacy/**",
       "dev/**",
       "tests/**",
-      "guides/**",
+      "Koha/Plugin/PimpMyKoha/assets/guides/vendor/**",
     ],
   },
 ];

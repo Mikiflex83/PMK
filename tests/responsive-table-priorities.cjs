@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -12,7 +13,7 @@ const rows=[];
  try{
   await page.addInitScript(()=>{window.PMK_RESPONSIVE_TABLES_CONFIG={enabled:true,detailEnabled:true,holdingsEnabled:true,holdingsMode:'stack',otherholdingsEnabled:false,primaryColumns:'itemcallnumber,barcode',actionColumns:'actions'};});
   await page.goto('http://pmk.test/cgi-bin/koha/catalogue/detail.pl?biblionumber=1');
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'005-style-holdings-table.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'005-style-holdings-table.js'),'utf8')});
   await page.waitForSelector('#holdings_table[data-pmk-responsive-ready="1"]');
   assert.equal(await page.locator('td').nth(1).getAttribute('data-pmk-responsive-priority'),'primary');
   assert.equal(await page.locator('td').nth(2).getAttribute('data-pmk-responsive-priority'),'primary');

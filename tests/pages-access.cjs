@@ -1,7 +1,8 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('fs');
-const root=require('node:path').resolve(__dirname,'..')+'/';
+const {ROOT,resolveAsset,readAsset,assetExists}=require('./lib/assets.cjs');
+const root=ROOT+'/';
 let browser;
 const passes=[];
 async function fixture(path,body='',configs={},core=false){
@@ -11,7 +12,7 @@ async function fixture(path,body='',configs={},core=false){
   const url=new URL(route.request().url());
   if(url.hostname!=='pmk.test')return route.abort();
   const relative=url.pathname.split('/public/koha-scripts/')[1];
-  if(relative&&fs.existsSync(root+relative))return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(root+relative)});
+  if(relative&&assetExists(relative))return route.fulfill({contentType:'application/javascript',body:readAsset(relative)});
   if(route.request().isNavigationRequest())return route.fulfill({contentType:'text/html; charset=utf-8',body:'<html lang="fr"><head><meta charset="utf-8"></head><body><span class="loggedinusername is_superlibrarian">Admin</span>'+body+'</body></html>'});
   return route.fulfill({contentType:'application/json',body:'[]'});
  });
@@ -40,10 +41,10 @@ async function fixture(path,body='',configs={},core=false){
    services:{register:()=>{},get:()=>null},visualEditor:{register:()=>{}},
   };
  },configs);
- if(core){await page.evaluate(()=>delete window.PMKConfig);let source=fs.readFileSync(root+'000-pmk-config-firestore.js','utf8').replace('window.PMKConfig = {','window.__defs = modules; window.PMKConfig = {');await page.addScriptTag({content:source});}
+ if(core){await page.evaluate(()=>delete window.PMKConfig);let source=readAsset('000-pmk-config-firestore.js').replace('window.PMKConfig = {','window.__defs = modules; window.PMKConfig = {');await page.addScriptTag({content:source});}
  return page;
 }
-async function load(page,file){await page.addScriptTag({content:fs.readFileSync(root+file,'utf8')+'\n//# sourceURL='+file});}
+async function load(page,file){await page.addScriptTag({content:readAsset(file)+'\n//# sourceURL='+file});}
 async function check(name,fn){if(process.env.PMK_TEST_FILTER&&!name.includes(process.env.PMK_TEST_FILTER))return;try{await fn();passes.push(name);console.log('PASS '+name);}catch(e){console.error('FAIL '+name);throw e;}}
 const nativeMock=`
 const createDatabase=namespace=>{(window.__databaseNamespaces??=[]).push(namespace);return {namespace}};
@@ -60,7 +61,7 @@ export const addDoc=async()=>({id:'fixture'}),setDoc=async()=>{},updateDoc=async
  browser=await chromium.launch({executablePath:process.env.PMK_CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  const report=[];
  try {
- const source=fs.readFileSync(root+'138-pages-manager.js','utf8');
+ const source=fs.readFileSync(resolveAsset('138-pages-manager.js'),'utf8');
  const manifest=JSON.parse(source.match(/const manifest = (\[[\s\S]*?\n\]);/)[1]);
  for(const item of manifest){
   const p=await fixture('/cgi-bin/koha/mainpage.pl?pmk_page='+item.id,'<main><div id="native">Accueil Koha</div></main>');

@@ -1,7 +1,8 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('fs');
-const root=require('node:path').resolve(__dirname,'..')+'/';
+const {ROOT,resolveAsset,readAsset,assetExists}=require('./lib/assets.cjs');
+const root=ROOT+'/';
 let browser;
 const passes=[];
 async function fixture(path,body='',configs={},core=false){
@@ -11,7 +12,7 @@ async function fixture(path,body='',configs={},core=false){
   const url=new URL(route.request().url());
   if(url.hostname!=='pmk.test')return route.abort();
   const relative=url.pathname.split('/public/koha-scripts/')[1];
-  if(relative&&fs.existsSync(root+relative))return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(root+relative)});
+  if(relative&&assetExists(relative))return route.fulfill({contentType:'application/javascript',body:readAsset(relative)});
   if(route.request().isNavigationRequest())return route.fulfill({contentType:'text/html; charset=utf-8',body:'<html lang="fr"><head><meta charset="utf-8"></head><body><span class="loggedinusername is_superlibrarian">Admin</span>'+body+'</body></html>'});
   return route.fulfill({contentType:'application/json',body:'[]'});
  });
@@ -40,10 +41,10 @@ async function fixture(path,body='',configs={},core=false){
    services:{register:()=>{},get:()=>null},visualEditor:{register:()=>{}},
   };
  },configs);
- if(core){await page.evaluate(()=>delete window.PMKConfig);let source=fs.readFileSync(root+'000-pmk-config-firestore.js','utf8').replace('window.PMKConfig = {','window.__defs = modules; window.PMKConfig = {');await page.addScriptTag({content:source});}
+ if(core){await page.evaluate(()=>delete window.PMKConfig);let source=readAsset('000-pmk-config-firestore.js').replace('window.PMKConfig = {','window.__defs = modules; window.PMKConfig = {');await page.addScriptTag({content:source});}
  return page;
 }
-async function load(page,file){await page.addScriptTag({content:fs.readFileSync(root+file,'utf8')+'\n//# sourceURL='+file});}
+async function load(page,file){await page.addScriptTag({content:readAsset(file)+'\n//# sourceURL='+file});}
 async function check(name,fn){if(process.env.PMK_TEST_FILTER&&!name.includes(process.env.PMK_TEST_FILTER))return;try{await fn();passes.push(name);console.log('PASS '+name);}catch(e){console.error('FAIL '+name);throw e;}}
 const nativeMock=`
 const createDatabase=namespace=>{(window.__databaseNamespaces??=[]).push(namespace);return {namespace}};
@@ -63,8 +64,8 @@ async function sdk(p){await p.addScriptTag({content:'(function(){'+nativeMock.re
  browser=await chromium.launch({executablePath:process.env.PMK_CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
  await check('Universal pages: removed lab redirects and authorities are byte-identical',async()=>{
-  const p=await fixture('/cgi-bin/koha/mainpage.pl?pmk_page=rulelab','<main>Accueil</main>',{'internal-pages-tools':{enabled:true,pageOptions:{rulelab:{personal:'kept'}}}});await manager(p);await p.waitForSelector('.pmk138-card');assert.equal(await p.locator('.pmk138-card').count(),15);assert(!await p.evaluate(()=>location.search.includes('rulelab')));assert.equal(await p.evaluate(()=>PMKPages.canOpen('rulelab')),false);assert.equal(await p.evaluate(()=>PMKPagesSettings.catalog.authorities),undefined);assert.equal(await p.evaluate(()=>__configs['internal-pages-tools'].pageOptions.rulelab.personal),'kept');assert.equal(fs.existsSync(root+'138-pages/138-page-rulelab.js'),false);
-  assert(!fs.readFileSync(root+'138-pages/138-page-authorities.js','utf8').includes('DracQualityMemory'));assert.deepEqual(p.errors,[]);await p.close();
+  const p=await fixture('/cgi-bin/koha/mainpage.pl?pmk_page=rulelab','<main>Accueil</main>',{'internal-pages-tools':{enabled:true,pageOptions:{rulelab:{personal:'kept'}}}});await manager(p);await p.waitForSelector('.pmk138-card');assert.equal(await p.locator('.pmk138-card').count(),15);assert(!await p.evaluate(()=>location.search.includes('rulelab')));assert.equal(await p.evaluate(()=>PMKPages.canOpen('rulelab')),false);assert.equal(await p.evaluate(()=>PMKPagesSettings.catalog.authorities),undefined);assert.equal(await p.evaluate(()=>__configs['internal-pages-tools'].pageOptions.rulelab.personal),'kept');assert.equal(assetExists('138-pages/138-page-rulelab.js'),false);
+  assert(!fs.readFileSync(resolveAsset('138-pages/138-page-authorities.js'),'utf8').includes('DracQualityMemory'));assert.deepEqual(p.errors,[]);await p.close();
  });
  await check('Universal pages: eighteen descriptions and editors render without saving',async()=>{
   const p=await fixture('/cgi-bin/koha/mainpage.pl','<main>Accueil</main>',{},true);await manager(p);await p.evaluate(()=>PMKConfig.openAdmin('internal-pages-tools'));const section=p.locator('[data-pmk-section-id="page-settings"]'),select=section.getByRole('combobox',{name:'Page à configurer'});

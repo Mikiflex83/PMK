@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT = path.join(ROOT, 'tests/validation/attendance-counter-integrity.json');
 
 (async () => {
@@ -36,7 +37,7 @@ const OUT = path.join(ROOT, 'tests/validation/attendance-counter-integrity.json'
       getSession() { return Promise.resolve({ uid: 'koha-agent' }); }
     };
   });
-  await page.addScriptTag({ path: path.join(ROOT, '139-attendance-mediabus.js') });
+  await page.addScriptTag({ path: path.join(ASSETS,'139-attendance-mediabus.js') });
   await page.evaluate(() => PMKAttendance.open());
   await page.locator('#freq-inputDateMini').waitFor();
   assert.equal(await page.locator('#freq-inputDateMini').inputValue(), '2026-01-01');

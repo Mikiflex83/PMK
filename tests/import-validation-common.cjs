@@ -3,10 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/import-validation-common.json');
 (async()=>{
   const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
-  const page=await browser.newPage();await page.route('http://example.test/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Koha test</title>'}));await page.goto('http://example.test/koha/');await page.addScriptTag({path:path.join(ROOT,'000-pmk-import-common.js')});
+  const page=await browser.newPage();await page.route('http://example.test/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Koha test</title>'}));await page.goto('http://example.test/koha/');await page.addScriptTag({path:path.join(ASSETS,'000-pmk-import-common.js')});
   const results=await page.evaluate(async()=>{
     const api=window.PMKImportCommon,attempt=async fn=>{try{return {ok:true,value:await fn()};}catch(error){return {ok:false,message:error.message};}};
     const valid=await api.jsonFile(new File([JSON.stringify({format:'x',custom:{future:true}})],'config.json',{type:'application/json'}));
@@ -24,7 +25,7 @@ const OUT=path.join(ROOT,'tests/validation/import-validation-common.json');
     };
   });
   await browser.close();
-  const settings=fs.readFileSync(path.join(ROOT,'138-pages-settings.js'),'utf8');
+  const settings=fs.readFileSync(path.join(ASSETS,'138-pages-settings.js'),'utf8');
   const migration=fs.readFileSync(path.join(ROOT,'Koha/Plugin/PimpMyKoha/migration.js'),'utf8');
   const nativeData=fs.readFileSync(path.join(ROOT,'Koha/Plugin/PimpMyKoha/native-data.js'),'utf8');
   const checks={

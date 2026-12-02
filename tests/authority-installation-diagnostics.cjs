@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/authority-installation-diagnostics.json');
 
 (async()=>{
@@ -15,7 +16,7 @@ const OUT=path.join(ROOT,'tests/validation/authority-installation-diagnostics.js
     window.PMKConfig={registerModule:d=>(__definition=d),services:{get:()=>({registerDefinition(){}})}};
     window.PMKWorkbench={checkReports:async config=>{window.__checkedConfig=structuredClone(config);return {rows:[{id:5246,state:'ok',name:'Référentiel complet',executed:false},{id:5245,state:'ok',name:'Doublons',executed:false},{id:5260,state:'missing',executed:false}]};}};
   });
-  await page.addScriptTag({path:path.join(ROOT,'000-pmk-settings-authorities.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'000-pmk-settings-authorities.js')});
   const result=await page.evaluate(async()=>{
     const defaults=PMKAuthorityInstallation.diagnose(__definition.defaults);
     const invalid=PMKAuthorityInstallation.diagnose({...__definition.defaults,allReportId:12,duplicatesReportId:12,personTypes:'NP\nnp\nCODE INVALIDE'});

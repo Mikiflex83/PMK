@@ -23,8 +23,8 @@ prove -v t/00-boundaries.t t/02-ktd-toolkit.t t/03-migration-request.t
 ```
 
 kohaqa (profil `plugins`) doit trouver un `.pm` sous `Koha/Plugin/` contenant
-`Koha::Plugins::Base`. Les sources JavaScript numérotées restent à la racine du
-monorepo et sont emballées dans le KPZ par `plugin/build.py` ; elles ne font pas
+`Koha::Plugins::Base`. Les sources JavaScript vivent sous
+`Koha/Plugin/PimpMyKoha/assets/` (même layout que le KPZ). Elles ne font pas
 partie du critère de détection Perl.
 
 ## 2. Construire un stage / KPZ installable
@@ -122,19 +122,17 @@ Variables d’environnement (aucune valeur machine-auteur hardcodée) :
 perlcritic --profile dev/perlcritic-prevent-sqli.rc \
   Koha/Plugin/PimpMyKoha.pm Koha/Plugin/PimpMyKoha/*.pm
 
-# eslint + no-unsanitized sur le périmètre plugin (base Koha/)
+# eslint + no-unsanitized sur le JS shippé (runtime + assets/)
 ( cd tests && npm ci )
 npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js
 # équivalent : ( cd tests && npm run lint:security )
 ```
 
-Voir [SECURITY.md](SECURITY.md) pour NEDAP/`Mojo::UserAgent` et la dette XSS des modules JS racine.
+Voir [SECURITY.md](SECURITY.md) pour NEDAP/`Mojo::UserAgent` et l’usage de `escapeHTML`.
 
 ## 6. Hors périmètre de cette procédure
 
-- Remédiation exhaustive `innerHTML` sur les ~119 JS racine (dette documentée)
 - osv-scanner / cpan-audit (à ajouter si BibLibre les active)
-- Réorganisation de l’arbre JS racine
 - Split multi-plugins (exclu volontairement : un seul plugin)
 
 Voir aussi [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md), [PLUGIN-KOHA-PMK.md](PLUGIN-KOHA-PMK.md) et [dev/koha/PLAN-KTD.md](dev/koha/PLAN-KTD.md).

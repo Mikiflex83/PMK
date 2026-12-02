@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/item-entry-mappings.json');
 
 (async()=>{
@@ -18,7 +19,7 @@ const OUT=path.join(ROOT,'tests/validation/item-entry-mappings.json');
     ]};
     window.PMKConfig={registerModule:d=>__definition=d,getConfig:async()=>structuredClone(__config),subscribe:()=>()=>{},getLanguage:()=> 'fr',mountContextButton(){},isKohaSuperlibrarian:()=>true};
   });
-  await page.addScriptTag({path:path.join(ROOT,'110-exemplaire-helper.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'110-exemplaire-helper.js')});
   await page.waitForSelector('#koha_items_assistant_panel [data-row="e"] .combo-input');
   const before=await page.locator('#koha_items_assistant_panel [data-row="e"] .combo-input').isDisabled();
   assert.equal(before,true);

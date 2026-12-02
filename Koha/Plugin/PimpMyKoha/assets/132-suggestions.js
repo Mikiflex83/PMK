@@ -1,0 +1,986 @@
+/* ============================================================
+   132-suggestions.js
+   PimpMyKoha — Lecteur obligatoire pour une suggestion d'achat
+   Version : 2.2.0-universal
+
+   Correction 2.2.0 :
+   - présélection du lecteur depuis la fiche adhérent (bug Koha 41997/42757) ;
+   - ne corrige que les nouvelles suggestions avec paramètres URL cohérents ;
+   - ne modifie pas les lecteurs attribués manuellement ;
+   - corrige aussi le lien affiché et préserve le gestionnaire Koha ;
+   - option de configuration PMK dédiée, activée par défaut.
+
+   Correction 2.0.1 :
+   - suppression de la boucle infinie MutationObserver ;
+   - l'observer ne sert plus qu'à attendre l'apparition du formulaire ;
+   - updateState() est désormais idempotent ;
+   - l'avertissement n'est plus supprimé/recréé à chaque contrôle ;
+   - contrôle lors du retour de focus après sélection d'un lecteur ;
+   - conservation du blocage au submit.
+   ============================================================ */
+
+(function (window, document) {
+    "use strict";
+
+    if (!window || !document) return;
+
+    if (window.__PMK132SuggestionSuggester) return;
+    window.__PMK132SuggestionSuggester = true;
+
+    const MODULE_ID = "suggestion-required-suggester";
+    const MODULE_VERSION = "2.2.0-universal";
+
+    const PAGE_PATH = "/cgi-bin/koha/suggestion/suggestion.pl";
+
+    const WARNING_ID = "pmk132-suggester-warning";
+    const STYLE_ID = "pmk132-suggester-style";
+
+    const DEFAULT_CONFIG = Object.freeze({
+        enabled: true,
+        autoAssignFromPatronPage: true,
+
+        warningFr:
+            "Lecteur obligatoire : associez un lecteur à cette suggestion avant de l’enregistrer.",
+
+        warningEn:
+            "Patron required: associate a patron with this suggestion before saving it.",
+
+        alertFr:
+            "Impossible d’enregistrer cette suggestion.\n\n" +
+            "Aucun lecteur n’est associé à la suggestion.\n\n" +
+            "Cliquez sur « Attribuer à l’adhérent » et sélectionnez le lecteur concerné.",
+
+        alertEn:
+            "This suggestion cannot be saved.\n\n" +
+            "No patron is associated with it.\n\n" +
+            "Choose a patron before saving."
+    });
+
+
+    /* =========================================================
+       État
+       ========================================================= */
+
+    let currentConfig = clone(DEFAULT_CONFIG);
+
+    let unsubscribe = null;
+    let observer = null;
+    let formBound = null;
+
+    let listenersInstalled = false;
+    let configRevision = 0;
+    let destroyed = false;
+    let focusTimer = null;
+    let manualSuggesterInteraction = false;
+    let automaticSuggesterApplied = false;
+    let internalSuggesterChange = false;
+
+
+    /* =========================================================
+       Utilitaires
+       ========================================================= */
+
+    function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+    }
+
+
+    function isSuggestionPage() {
+        return window.location.pathname === PAGE_PATH;
+    }
+
+
+    function lang() {
+        if (
+            window.PMKConfig &&
+            typeof window.PMKConfig.getLanguage === "function"
+        ) {
+            return window.PMKConfig.getLanguage();
+        }
+
+        const value = String(
+            document.documentElement.lang ||
+            navigator.language ||
+            "fr"
+        ).toLowerCase();
+
+        return value.startsWith("en") ? "en" : "fr";
+    }
+
+
+    function normalizeConfig(raw) {
+        const s = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+        // Keep unknown keys for forward/backward-compatible configuration migrations.
+        // Do not replace user-entered empty strings with defaults.
+        const result = Object.assign({}, s);
+        result.enabled = s.enabled !== false;
+        result.autoAssignFromPatronPage = s.autoAssignFromPatronPage !== false;
+        for (const key of ["warningFr", "warningEn", "alertFr", "alertEn"]) {
+            result[key] = s[key] === undefined || s[key] === null
+                ? DEFAULT_CONFIG[key] : String(s[key]);
+        }
+        return result;
+    }
+
+
+    function escapeHtml(value) {
+        return String(
+            value == null ? "" : value
+        ).replace(
+            /[&<>"']/g,
+            function (char) {
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                }[char];
+            }
+        );
+    }
+
+
+    /* =========================================================
+       Éléments Koha
+       ========================================================= */
+
+    function getForm() {
+        return document.querySelector("form#add_edit");
+    }
+
+
+    function getSuggestedBy() {
+        return document.querySelector("#suggestedby");
+    }
+
+
+    function getCell() {
+        return document.querySelector("#tdsuggestedby");
+    }
+
+
+    function getButton() {
+        return document.querySelector("#edit_suggester");
+    }
+
+
+    function patronId() {
+        const input = getSuggestedBy();
+
+        return input
+            ? String(input.value || "").trim()
+            : "";
+    }
+
+
+    /* =========================================================
+       Correctif de la suggestion issue d'une fiche adhérent
+       ========================================================= */
+
+    function patronFromSuggestionUrl() {
+        const params = new URLSearchParams(window.location.search);
+
+        // Uniquement une création depuis la fiche de l'adhérent.
+        if (params.get("op") !== "add_form") return "";
+        if (params.get("redirect") !== "purchase_suggestions") return "";
+
+        const suggested = String(params.get("suggestedby") || "").trim();
+        const borrower = String(params.get("borrowernumber") || "").trim();
+
+        // Les deux paramètres doivent désigner le même lecteur.
+        if (!/^[1-9]\d*$/.test(suggested) || borrower !== suggested) {
+            return "";
+        }
+
+        return suggested;
+    }
+
+
+    function correctInitialSuggester(form) {
+        if (
+            !form ||
+            destroyed ||
+            currentConfig.enabled === false ||
+            currentConfig.autoAssignFromPatronPage === false ||
+            automaticSuggesterApplied ||
+            manualSuggesterInteraction
+        ) return;
+
+        const targetId = patronFromSuggestionUrl();
+        if (!targetId) return;
+
+        const field = form.querySelector('input#suggestedby[name="suggestedby"]');
+        const cell = form.querySelector("#tdsuggestedby");
+        if (!field || !cell) return;
+
+        const currentId = String(field.value || "").trim();
+        if (currentId === targetId) {
+            automaticSuggesterApplied = true;
+            return;
+        }
+
+        // Koha 25.11.04 peut présélectionner le bibliothécaire.
+        // Si un autre lecteur a déjà été choisi, ne pas l'écraser.
+        const managerField = form.querySelector("#managedby");
+        const managerId = managerField ? String(managerField.value || "").trim() : "";
+        if (currentId && (!managerId || currentId !== managerId)) return;
+
+        automaticSuggesterApplied = true;
+        field.value = targetId;
+        field.setAttribute("value", targetId);
+
+        const link = document.createElement("a");
+        link.href = "/cgi-bin/koha/members/moremember.pl?borrowernumber=" +
+            encodeURIComponent(targetId);
+        link.textContent = lang() === "en"
+            ? "Patron from record (Koha ID " + targetId + ")"
+            : "Lecteur de la fiche (n° Koha " + targetId + ")";
+
+        const note = document.createElement("span");
+        note.className = "text-muted pmk132-auto-suggester";
+        note.textContent = lang() === "en"
+            ? " · assigned automatically"
+            : " · attribué automatiquement";
+        cell.replaceChildren(field, document.createTextNode(" "), link, note);
+
+        internalSuggesterChange = true;
+        try {
+            field.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally {
+            internalSuggesterChange = false;
+        }
+
+        if (typeof window.fetch === "function") {
+            window.fetch("/api/v1/patrons/" + encodeURIComponent(targetId), {
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            })
+            .then(function (response) {
+                return response.ok ? response.json() : null;
+            })
+            .then(function (patron) {
+                if (
+                    destroyed || !patron ||
+                    String(field.value || "").trim() !== targetId ||
+                    !link.isConnected ||
+                    manualSuggesterInteraction
+                ) return;
+
+                const name = [patron.surname, patron.firstname]
+                    .filter(Boolean).join(", ");
+                if (!name) return;
+                const card = patron.cardnumber ? " (" + patron.cardnumber + ")" : "";
+                link.textContent = name + card;
+            })
+            .catch(function () {
+                // Lien correct conservé si l'API n'est pas accessible.
+            });
+        }
+    }
+
+
+    /* =========================================================
+       CSS
+       ========================================================= */
+
+    function installStyle() {
+        if (document.getElementById(STYLE_ID)) return;
+
+        const style = document.createElement("style");
+
+        style.id = STYLE_ID;
+
+        style.textContent = `
+            #tdsuggestedby.pmk132-suggester-required {
+                background-color: #fff3cd;
+                outline: 2px solid #d39e00;
+                outline-offset: -2px;
+            }
+
+            #${WARNING_ID} {
+                margin-top: 8px;
+                margin-bottom: 0;
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+
+    /* =========================================================
+       Avertissement
+       ========================================================= */
+
+    function clearWarning() {
+        const button = getButton();
+        if (button) {
+            const ids = (button.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== WARNING_ID);
+            if (ids.length) button.setAttribute('aria-describedby', ids.join(' '));
+            else button.removeAttribute('aria-describedby');
+        }
+        const warning =
+            document.getElementById(WARNING_ID);
+
+        if (warning) {
+            warning.remove();
+        }
+
+        const cell = getCell();
+
+        if (cell) {
+            cell.classList.remove(
+                "pmk132-suggester-required"
+            );
+        }
+    }
+
+
+    function warningText() {
+        return lang() === "en"
+            ? currentConfig.warningEn
+            : currentConfig.warningFr;
+    }
+
+
+    function updateExistingWarning(warning) {
+        if (!warning) return;
+
+        const strong =
+            warning.querySelector(
+                ".pmk132-warning-text"
+            );
+
+        if (strong) {
+            const expected = warningText();
+
+            if (strong.textContent !== expected) {
+                strong.textContent = expected;
+            }
+        }
+    }
+
+
+    function createWarning(cell) {
+        if (!cell) return null;
+
+        const warning =
+            document.createElement("div");
+
+        warning.id = WARNING_ID;
+        warning.setAttribute('role', 'alert');
+
+        warning.className =
+            "alert alert-warning";
+
+        warning.innerHTML =
+            escapeHTML`<i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <strong class="pmk132-warning-text">${warningText()}</strong>`;
+
+        cell.appendChild(warning);
+        const button = getButton();
+        if (button) {
+            const ids = new Set((button.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+            ids.add(WARNING_ID);
+            button.setAttribute('aria-describedby', Array.from(ids).join(' '));
+        }
+
+        /*
+         * Bouton de configuration PMK.
+         *
+         * Il n'est monté qu'au moment de la création
+         * du bloc, et non à chaque updateState().
+         */
+        if (
+            window.PMKConfig &&
+            typeof window.PMKConfig.mountContextButton ===
+                "function"
+        ) {
+            try {
+                window.PMKConfig.mountContextButton({
+                    moduleId: MODULE_ID,
+                    anchor: warning,
+                    position: "append",
+                    contextKey:
+                        "pmk132-suggester"
+                });
+            } catch (_) {
+                /* Ne pas bloquer le module */
+            }
+        }
+
+        return warning;
+    }
+
+
+    function updateState() {
+        if (!isSuggestionPage()) return;
+
+        const cell = getCell();
+
+        if (!cell) return;
+
+
+        /*
+         * Module désactivé :
+         * aucun avertissement.
+         */
+        if (currentConfig.enabled === false) {
+            clearWarning();
+            return;
+        }
+
+
+        /*
+         * Un lecteur est présent :
+         * aucun avertissement.
+         */
+        if (patronId()) {
+            clearWarning();
+            return;
+        }
+
+
+        /*
+         * Lecteur absent.
+         */
+        cell.classList.add(
+            "pmk132-suggester-required"
+        );
+
+
+        /*
+         * IMPORTANT :
+         * ne surtout pas supprimer/recréer
+         * l'avertissement s'il existe déjà.
+         */
+        let warning =
+            document.getElementById(WARNING_ID);
+
+        if (warning) {
+            updateExistingWarning(warning);
+            return;
+        }
+
+
+        warning = createWarning(cell);
+    }
+
+
+    /* =========================================================
+       Blocage de l'enregistrement
+       ========================================================= */
+
+    function submitHandler(event) {
+        if (currentConfig.enabled === false) {
+            return;
+        }
+
+        if (patronId()) {
+            return;
+        }
+
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+
+        updateState();
+
+
+        const cell = getCell();
+
+        if (
+            cell &&
+            typeof cell.scrollIntoView ===
+                "function"
+        ) {
+            cell.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
+
+        window.alert(
+            lang() === "en"
+                ? currentConfig.alertEn
+                : currentConfig.alertFr
+        );
+
+
+        const button = getButton();
+
+        if (button) {
+            button.focus();
+        }
+
+
+        return false;
+    }
+
+
+    /* =========================================================
+       Liaison du formulaire
+       ========================================================= */
+
+    function bindForm() {
+        if (!isSuggestionPage()) {
+            return false;
+        }
+
+        const form = getForm();
+
+        if (!form) {
+            return false;
+        }
+
+
+        /*
+         * Si c'est déjà le formulaire lié,
+         * on ne refait rien.
+         */
+        if (formBound === form) {
+            updateState();
+            return true;
+        }
+
+
+        /*
+         * Nettoyage de l'ancien formulaire
+         * si Koha l'avait remplacé.
+         */
+        if (formBound) {
+            formBound.removeEventListener(
+                "submit",
+                submitHandler,
+                true
+            );
+        }
+
+
+        form.addEventListener(
+            "submit",
+            submitHandler,
+            true
+        );
+
+        formBound = form;
+
+
+        correctInitialSuggester(form);
+        updateState();
+
+        return true;
+    }
+
+
+    /* =========================================================
+       Événements
+       ========================================================= */
+
+    function fieldEventHandler(event) {
+        if (!event.target) return;
+
+        if (
+            event.target.matches &&
+            event.target.matches("#suggestedby")
+        ) {
+            if (!internalSuggesterChange) manualSuggesterInteraction = true;
+            updateState();
+        }
+    }
+
+
+    function manualPatronClickHandler(event) {
+        const target = event.target;
+        if (target && target.closest && target.closest("#edit_suggester")) {
+            manualSuggesterInteraction = true;
+        }
+    }
+
+
+    function windowFocusHandler() {
+        if (!isSuggestionPage()) return;
+
+        /*
+         * Utile notamment lorsque le choix du lecteur
+         * passe par une fenêtre/pop-up Koha.
+         */
+        if (focusTimer !== null) window.clearTimeout(focusTimer);
+        focusTimer = window.setTimeout(function () {
+            focusTimer = null;
+            if (!destroyed) updateState();
+        }, 50);
+    }
+
+
+    function installListeners() {
+        if (listenersInstalled) return;
+
+        listenersInstalled = true;
+
+        document.addEventListener("click", manualPatronClickHandler, true);
+
+        document.addEventListener(
+            "change",
+            fieldEventHandler,
+            true
+        );
+
+
+        document.addEventListener(
+            "input",
+            fieldEventHandler,
+            true
+        );
+
+
+        window.addEventListener(
+            "focus",
+            windowFocusHandler
+        );
+    }
+
+
+    /* =========================================================
+       MutationObserver
+       ========================================================= */
+
+    function waitForForm() {
+        if (!isSuggestionPage()) return;
+        bindForm();
+        if (observer || typeof MutationObserver !== 'function') return;
+        const targets = 'form#add_edit, #suggestedby, #tdsuggestedby, #edit_suggester';
+        // Observe only structural changes to the native form controls. Our own
+        // warning text/icons are ignored, preventing the former observer loop.
+        observer = new MutationObserver(function (mutations) {
+            const relevant = mutations.some(function (mutation) {
+                return Array.from(mutation.addedNodes).concat(Array.from(mutation.removedNodes)).some(function (node) {
+                    return node.nodeType === 1 && (node.matches(targets) || node.querySelector(targets));
+                });
+            });
+            if (!relevant || destroyed) return;
+            if (formBound && !formBound.isConnected) {
+                formBound.removeEventListener('submit', submitHandler, true);
+                formBound = null;
+            }
+            bindForm();
+        });
+        observer.observe(document.body || document.documentElement, {childList:true, subtree:true});
+    }
+
+
+    /* =========================================================
+       Définition PMK
+       ========================================================= */
+
+    function definition() {
+        return {
+            id: MODULE_ID,
+
+            schemaVersion: 1,
+
+            name: {
+                fr:
+                    "Suggestions — lecteur obligatoire",
+
+                en:
+                    "Suggestions — patron required"
+            },
+
+            description: {
+                fr:
+                    "Empêche les suggestions sans lecteur et corrige le préremplissage lors d'une création depuis sa fiche.",
+
+                en:
+                    "Requires a patron and fixes the suggester preselection when creating from a patron record."
+            },
+
+            category: {
+                fr:
+                    "Acquisitions / suggestions",
+
+                en:
+                    "Acquisitions / suggestions"
+            },
+
+            supportedPages: [
+                "suggestions.edit"
+            ],
+
+            defaults:
+                clone(DEFAULT_CONFIG),
+
+            schema: [
+                {
+                    type: "section",
+
+                    id: "settings",
+
+                    label: {
+                        fr: "Réglages",
+                        en: "Settings"
+                    },
+
+                    fields: [
+                        {
+                            key: "enabled",
+
+                            type: "boolean",
+
+                            label: {
+                                fr:
+                                    "Rendre le lecteur obligatoire",
+
+                                en:
+                                    "Require a patron"
+                            }
+                        },
+
+                        {
+                            key: "autoAssignFromPatronPage",
+
+                            type: "boolean",
+
+                            label: {
+                                fr:
+                                    "Préattribuer le lecteur depuis sa fiche (correctif Koha)",
+
+                                en:
+                                    "Preselect patron from their record (Koha workaround)"
+                            }
+                        },
+
+                        {
+                            key: "warningFr",
+
+                            type: "text",
+
+                            label: {
+                                fr:
+                                    "Avertissement — français",
+
+                                en:
+                                    "Warning — French"
+                            }
+                        },
+
+                        {
+                            key: "warningEn",
+
+                            type: "text",
+
+                            label: {
+                                fr:
+                                    "Avertissement — anglais",
+
+                                en:
+                                    "Warning — English"
+                            }
+                        },
+
+                        {
+                            key: "alertFr",
+
+                            type: "textarea",
+
+                            rows: 4,
+
+                            label: {
+                                fr:
+                                    "Message bloquant — français",
+
+                                en:
+                                    "Blocking message — French"
+                            }
+                        },
+
+                        {
+                            key: "alertEn",
+
+                            type: "textarea",
+
+                            rows: 4,
+
+                            label: {
+                                fr:
+                                    "Message bloquant — anglais",
+
+                                en:
+                                    "Blocking message — English"
+                            }
+                        }
+                    ]
+                }
+            ]
+        };
+    }
+
+
+    /* =========================================================
+       Enregistrement PMK
+       ========================================================= */
+
+    function registerModule() {
+        if (
+            !window.PMKConfig ||
+            typeof window.PMKConfig.registerModule !==
+                "function"
+        ) {
+            return false;
+        }
+
+
+        try {
+            window.PMKConfig.registerModule(
+                definition()
+            );
+        } catch (_) {
+            return false;
+        }
+
+
+        if (
+            !unsubscribe &&
+            typeof window.PMKConfig.subscribe ===
+                "function"
+        ) {
+            try {
+                unsubscribe =
+                    window.PMKConfig.subscribe(
+                        MODULE_ID,
+                        function (cfg) {
+                            configRevision += 1;
+                            currentConfig = normalizeConfig(cfg);
+                            if (!destroyed) updateState();
+                        }
+                    );
+            } catch (_) {
+                /* Ne pas bloquer */
+            }
+        }
+
+
+        return true;
+    }
+
+
+    /* =========================================================
+       Initialisation
+       ========================================================= */
+
+    async function start() {
+        if (destroyed) return;
+        // Mémoriser un éventuel choix manuel avant le chargement de la configuration.
+        if (isSuggestionPage()) installListeners();
+        registerModule();
+        const requestedRevision = configRevision;
+
+
+        if (
+            window.PMKConfig &&
+            typeof window.PMKConfig.getConfig ===
+                "function"
+        ) {
+            try {
+                const cfg = await window.PMKConfig.getConfig(MODULE_ID);
+                if (!destroyed && requestedRevision === configRevision) {
+                    currentConfig = normalizeConfig(cfg);
+                }
+            } catch (_) {
+                // Keep the last known configuration on transient storage errors.
+            }
+        }
+
+
+        /*
+         * Le module est enregistré dans PMK partout,
+         * mais son comportement ne s'exécute que
+         * sur suggestion.pl.
+         */
+        if (destroyed || !isSuggestionPage()) {
+            return;
+        }
+
+
+        installStyle();
+
+        installListeners();
+
+        waitForForm();
+    }
+
+
+    function destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        if (observer) { observer.disconnect(); observer = null; }
+        if (formBound) { formBound.removeEventListener("submit", submitHandler, true); formBound = null; }
+        if (listenersInstalled) {
+            document.removeEventListener("click", manualPatronClickHandler, true);
+            document.removeEventListener("change", fieldEventHandler, true);
+            document.removeEventListener("input", fieldEventHandler, true);
+            window.removeEventListener("focus", windowFocusHandler);
+            listenersInstalled = false;
+        }
+        if (focusTimer !== null) { window.clearTimeout(focusTimer); focusTimer = null; }
+        if (typeof unsubscribe === "function") { try { unsubscribe(); } catch (_) {} }
+        unsubscribe = null;
+        clearWarning();
+        const style = document.getElementById(STYLE_ID);
+        if (style) style.remove();
+        if (window.__PMK132SuggestionSuggester) window.__PMK132SuggestionSuggester = false;
+    }
+
+    /* =========================================================
+       API publique
+       ========================================================= */
+
+    window.PMK132SuggestionSuggester = {
+        moduleId: MODULE_ID,
+        version: MODULE_VERSION,
+
+        refresh: updateState,
+        destroy: destroy
+    };
+
+
+    /* =========================================================
+       Démarrage
+       ========================================================= */
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            start,
+            {
+                once: true
+            }
+        );
+    } else {
+        start();
+    }
+
+
+    /*
+     * PMK peut arriver après ce module.
+     */
+    if (!window.PMKConfig) {
+        window.addEventListener(
+            "pmk:config-ready",
+            function () {
+                if (destroyed) return;
+                registerModule();
+
+                if (isSuggestionPage()) {
+                    updateState();
+                }
+            },
+            {
+                once: true
+            }
+        );
+    }
+
+})(window, document);

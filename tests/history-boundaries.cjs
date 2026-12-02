@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 
 (async()=>{
@@ -21,7 +22,7 @@ const rows=[];
   await page.goto('http://pmk.test/cgi-bin/koha/members/readingrec.pl');
   await page.clock.setFixedTime(new Date('2026-10-27T12:00:00+01:00'));
   await page.evaluate(()=>{window.config={showLegend:true};window.subscriber=null;window.PMKConfig={registerModule:def=>window.definition=def,getConfig:async()=>config,subscribe:(id,callback)=>(window.subscriber=callback,()=>{}),getLanguage:()=> 'fr',mountContextButton(){}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'007-highlight-readingrec.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'007-highlight-readingrec.js'),'utf8')});
   await page.waitForSelector('.pmk-history-legend');
   assert.equal(await page.locator('.pmk-history-legend li[data-pmk-history-rule]').count(),5);
   assert.equal(await page.locator('#due-day').getAttribute('data-pmk-history-rules'),'loan-duration-returned');

@@ -3,10 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/patrons-privacy-matching.json');
 (async()=>{
   let definition=null,source='';const sandbox={window:{PMKPages:{register:value=>{definition=value;}}}};sandbox.window.window=sandbox.window;
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT,'138-pages/138-page-patrons.js'),'utf8'),sandbox,{filename:'138-page-patrons.js'});
+  vm.runInNewContext(fs.readFileSync(path.join(ASSETS,'138-pages/138-page-patrons.js'),'utf8'),sandbox,{filename:'138-page-patrons.js'});
   await definition.mount({}, {mountLegacyHtml:async(_container,value)=>{source=value;}});
   const checks={
     contactsMaskedByDefault:source.includes('function maskEmail')&&source.includes('function maskPhone')&&source.includes('contactHtml(r)'),

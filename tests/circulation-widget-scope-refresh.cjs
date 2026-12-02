@@ -2,9 +2,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/circulation-widget-scope-refresh.json');
 try{
-  const source=fs.readFileSync(path.join(ROOT,'137-widgets/137-widget-circulation-abonnements.js'),'utf8');
+  const source=fs.readFileSync(path.join(ASSETS,'137-widgets/137-widget-circulation-abonnements.js'),'utf8');
   const checks={
     sqlPeriodParameter:(source.match(/<<Période en jours>>/g)||[]).length===3,
     periodSentToKoha:source.includes("endpoint.searchParams.set('sql_params',String(reportPeriodDays))"),

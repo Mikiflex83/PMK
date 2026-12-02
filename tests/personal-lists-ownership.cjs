@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/personal-lists-ownership.json');
 
 (async()=>{
@@ -13,7 +14,7 @@ const OUT=path.join(ROOT,'tests/validation/personal-lists-ownership.json');
     await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="fr"><head></head><body></body></html>'}));
     await page.goto('http://pmk.test/cgi-bin/koha/mainpage.pl');
     await page.evaluate(mode=>{window.PMKPersonalListsOptions={identityMode:mode};},mode);
-    await page.addScriptTag({path:path.join(ROOT,'066-067-lists-manager.js')});
+    await page.addScriptTag({path:path.join(ASSETS,'066-067-lists-manager.js')});
     await page.waitForSelector('[data-cloud-ownership]');
     modes[mode]={text:await page.locator('[data-cloud-ownership]').innerText(),state:await page.evaluate(()=>PMKPersonalLists.getState())};
     await page.close();
@@ -27,7 +28,7 @@ const OUT=path.join(ROOT,'tests/validation/personal-lists-ownership.json');
   await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="fr"><head></head><body></body></html>'}));
   await page.goto('http://pmk.test/cgi-bin/koha/mainpage.pl');
   await page.evaluate(()=>{window.__definition=null;window.PMKConfig={registerModule:d=>__definition=d,getConfig:async()=>({enabled:false,identityMode:'named'}),subscribe:()=>()=>{},getLanguage:()=> 'fr'};});
-  await page.addScriptTag({path:path.join(ROOT,'066-067-lists-manager-pmk-loader.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'066-067-lists-manager-pmk-loader.js')});
   const definition=await page.evaluate(()=>({description:__definition.description.fr,field:__definition.schema[0].fields[0]}));
   assert.match(definition.field.help.fr,/attribution.*explicitement.*outil de migration/i);
   assert.deepEqual(definition.field.options.map(option=>option.value),['named','koha']);

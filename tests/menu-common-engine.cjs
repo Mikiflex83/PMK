@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/menu-common-engine.json');
 
 (async()=>{
@@ -15,7 +16,7 @@ const OUT=path.join(ROOT,'tests/validation/menu-common-engine.json');
     const db={collection:()=>({doc:id=>({get:async()=>({exists:docs.has(id),data:()=>docs.get(id)}),set:async value=>{docs.set(id,value);(listeners.get(id)||[]).forEach(fn=>fn({exists:true,data:()=>value}))},onSnapshot:fn=>{listeners.set(id,[...(listeners.get(id)||[]),fn]);return()=>{}}})})};
     window.PMKConfigNativeStorage={kind:'koha',db,serverTimestamp:()=>0};
   });
-  await page.addScriptTag({path:path.join(ROOT,'000-pmk-config-firestore.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'000-pmk-config-firestore.js')});
   await page.waitForFunction(()=>window.PMKMenuEngine);
   await page.waitForFunction(()=>window.PMKConfig?.services?.get?.('pmk.menus'));
   await page.evaluate(()=>{
