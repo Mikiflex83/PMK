@@ -23,8 +23,6 @@ async function mount(container) {
     container.dataset.pmk137Mounted = WIDGET_ID;
     container.innerHTML = escapeHTML`<div id="dk-home-slots-widget"></div>`;
 
-    await window.PMKHomeWidgets.loadScript('https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js').catch(()=>console.warn('[PMK] Notifications facultatives indisponibles.'));
-
     const db = createDatabase('appointments');
     const settings=await window.PMKConfigNativeStorage.db.collection('pimpmykoha_preplugin_modules').doc('internal-pages-tools').get();
     const options=settings.data()?.config?.pageOptions?.appointments?.runtime||{};
@@ -1617,13 +1615,19 @@ async function mount(container) {
         const cfg = state.settings;
 
         if (
-          !window.emailjs ||
           !cfg.adminEmail ||
           !cfg.emailjsServiceId ||
           !cfg.emailjsTemplateId ||
           !cfg.emailjsPublicKey
         ) {
           return;
+        }
+
+        if (!window.emailjs) {
+          const scriptUrl = String(cfg.emailjsScriptUrl || '').trim();
+          if (!scriptUrl) return;
+          await window.PMKHomeWidgets.loadScript(scriptUrl).catch(() => null);
+          if (!window.emailjs) return;
         }
 
         const themeNames = themeIds

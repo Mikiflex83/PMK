@@ -797,8 +797,14 @@ async function mount(container) {
     const disposeReportSettings = mountReportSettings(container);
 
     try {
-        await window.PMKHomeWidgets.loadScript('https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js');
-        await window.PMKHomeWidgets.loadScript('https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js');
+        const reportCfg = window.PMKHomeWidgets.getConfig ? window.PMKHomeWidgets.getConfig() : {};
+        const chartJsUrl = String(reportCfg.chartJsUrl || '').trim();
+        const chartAdapterUrl = String(reportCfg.chartAdapterUrl || '').trim();
+        if (!chartJsUrl || !chartAdapterUrl) {
+            throw new Error('Chart.js URLs non configurées (chartJsUrl / chartAdapterUrl)');
+        }
+        await window.PMKHomeWidgets.loadScript(chartJsUrl);
+        await window.PMKHomeWidgets.loadScript(chartAdapterUrl);
     } catch (error) {
         disposeReportSettings();
         delete container.dataset.pmk137Mounted;

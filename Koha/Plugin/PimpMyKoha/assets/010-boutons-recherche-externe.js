@@ -42,13 +42,13 @@
     const GENERATED_HOST_CLASS = "pmk-external-links-generated-host";
 
     const HISTORICAL_CUSTOM_LINKS = [
-        { id: "electre", enabled: true, labelFr: "Electre", labelEn: "Electre",
+        { id: "electre", enabled: false, labelFr: "Electre", labelEn: "Electre",
           urlTemplate: "https://www.electre-ng.com/#/search?q%3D(identifiant%3A%22{ISBN_FORMATTED}%22)%26debut%3D0%26resultat-max%3D50%26perimetre%3D%5Bperimetre-hors-numerique%5DHors%20num%C3%A9rique__%26tri.champ%3D%22date-parution%22%26tri.sens%3D%22desc%22%26inclure-embargos%3D%22true%22%26type%3D%22rapide%22",
           scope: "all", newWindow: true, showLabel: false, iconType: "fa", iconClass: "fa fa-external-link", imageUrl: "" },
-        { id: "babelio", enabled: true, labelFr: "Babelio", labelEn: "Babelio",
+        { id: "babelio", enabled: false, labelFr: "Babelio", labelEn: "Babelio",
           urlTemplate: "https://www.google.com/search?q=babelio+{AUTHOR}+{TITLE}%20",
           scope: "all", newWindow: true, showLabel: false, iconType: "fa", iconClass: "fa fa-external-link", imageUrl: "" },
-        { id: "google", enabled: true, labelFr: "Google", labelEn: "Google",
+        { id: "google", enabled: false, labelFr: "Google", labelEn: "Google",
           urlTemplate: "https://www.google.com/search?q={AUTHOR}%20{TITLE}%20",
           scope: "all", newWindow: true, showLabel: false, iconType: "fa", iconClass: "fa fa-external-link", imageUrl: "" }
     ];

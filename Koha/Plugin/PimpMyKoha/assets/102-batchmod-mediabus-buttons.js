@@ -89,7 +89,7 @@
          */
         {
             id: "mediabus-send-reservoir",
-            enabled: true,
+            enabled: false,
             labelFr: "Envoyer au reservoir MEDIABUS",
             labelEn: "Send to MEDIABUS reservoir",
             descriptionFr: "Applique les valeurs historiques utilisées pour envoyer un exemplaire au réservoir MEDIABUS.",
@@ -117,7 +117,7 @@
         },
         {
             id: "mediabus-remove-reservoir",
-            enabled: true,
+            enabled: false,
             labelFr: "Sortir du reservoir MEDIABUS",
             labelEn: "Remove from MEDIABUS reservoir",
             descriptionFr: "Applique les valeurs historiques utilisées pour sortir un exemplaire du réservoir MEDIABUS.",
@@ -166,7 +166,10 @@
             showWarnings: true,
             previewBeforeApply: true
         },
-        models: clone(HISTORICAL_MODELS)
+        /* Historical Médiabus models stay available in HISTORICAL_MODELS but are off by default. */
+        models: clone(HISTORICAL_MODELS).map(function (model) {
+            return Object.assign({}, model, { enabled: false });
+        })
     };
 
     let currentConfig = clone(DEFAULT_CONFIG);

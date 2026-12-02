@@ -11,7 +11,8 @@
     },
     {
       "name": "Claims filters survive row and table refresh; missing headers suspend filtering safely (datatables)",
-      "passed": true
+      "passed": false,
+      "error": "Error: ENOENT: no such file or directory, open '/usr/share/javascript/jquery/jquery.min.js'\n    at async open (node:internal/fs/promises:639:25)\n    at async Object.readFile (node:internal/fs/promises:1252:14)\n    at async _Frame.addScriptTag (/agent/repos/PMK/tests/node_modules/playwright-core/lib/coreBundle.js:62001:27)\n    at async _Page.addScriptTag (/agent/repos/PMK/tests/node_modules/playwright-core/lib/coreBundle.js:63077:16)\n    at async /agent/repos/PMK/tests/search-claims.cjs:17:4\n    at async check (/agent/repos/PMK/tests/search-claims.cjs:5:35)\n    at async /agent/repos/PMK/tests/search-claims.cjs:13:41"
     }
   ]
 }

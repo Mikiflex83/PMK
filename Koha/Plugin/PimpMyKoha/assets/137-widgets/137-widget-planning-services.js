@@ -1272,6 +1272,27 @@ async function mount(container) {
       const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
       const DAY_TO_INDEX = Object.fromEntries(DAY_NAMES.map((name, index) => [name.toLowerCase(), index]));
 
+      function buildEmptyConfig() {
+        return {
+          schemaVersion: 1,
+          source: "empty",
+          services: []
+        };
+      }
+
+      function legacyProfilesAllowed() {
+        try {
+          return !!(window.PMKConfig && typeof window.PMKConfig.legacyProfilesEnabled === "function"
+            && window.PMKConfig.legacyProfilesEnabled());
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function buildDefaultConfig() {
+        return legacyProfilesAllowed() ? buildLegacyConfig() : buildEmptyConfig();
+      }
+
       function buildLegacyConfig() {
         const navetteSlots = [];
 
@@ -1367,9 +1388,9 @@ async function mount(container) {
          3. ÉTAT / UTILITAIRES
          ============================================================== */
 
-      let liveConfig = buildLegacyConfig();
+      let liveConfig = buildDefaultConfig();
       let adminConfig = deepClone(liveConfig);
-      let configSource = "legacy";
+      let configSource = legacyProfilesAllowed() ? "legacy" : "empty";
       let adminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
       let adminSelectedServiceId = "navette";
       let dirty = false;
@@ -1556,8 +1577,8 @@ async function mount(container) {
           const snap = await planningStore.read();
           if (disposed || !container.isConnected) return { cancelled:true };
           if (!snap.exists()) {
-            configSource = "legacy";
-            liveConfig = buildLegacyConfig();
+            liveConfig = buildDefaultConfig();
+            configSource = legacyProfilesAllowed() ? "legacy" : "empty";
             if (!dirty) adminConfig = deepClone(liveConfig);
             if (!silent) renderPublic();
             return { exists: false, config: liveConfig };
@@ -1619,6 +1640,10 @@ async function mount(container) {
 
       async function initializeFirebaseWithLegacy() {
         if (!adminUnlocked) return;
+        if (!legacyProfilesAllowed()) {
+          setStatus("Profils historiques désactivés : activez-les dans l’admin PMK pour charger le planning d’établissement.", "warn");
+          return;
+        }
         try {
           const snap = await planningStore.read();
           if (snap.exists()) return;
@@ -1630,8 +1655,8 @@ async function mount(container) {
       }
 
       function validateAndNormalizeConfig(raw) {
-        if (window.PMKPlanningCommon) return window.PMKPlanningCommon.normalizeConfig(raw && typeof raw === "object" ? raw : buildLegacyConfig());
-        const cfg = raw && typeof raw === "object" ? deepClone(raw) : buildLegacyConfig();
+        if (window.PMKPlanningCommon) return window.PMKPlanningCommon.normalizeConfig(raw && typeof raw === "object" ? raw : buildDefaultConfig());
+        const cfg = raw && typeof raw === "object" ? deepClone(raw) : buildDefaultConfig();
         const services = Array.isArray(cfg.services) ? cfg.services : [];
 
         return {

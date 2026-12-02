@@ -999,6 +999,40 @@ print(json.dumps({'row':result,'empty':empty}))`;
   await p.evaluate(async()=>{const c=await PMKConfig.getConfig('detail-fourth-cover');c.enabled=false;await PMKConfig.saveConfig('detail-fourth-cover',c)});await p.waitForFunction(()=>document.querySelector('#summary')?.parentElement.id==='original');assert.equal(await p.locator('#pmk-detail-fourth-cover').count(),0);assert.equal(await p.evaluate(async()=>(await PMKConfig.getConfig('detail-fourth-cover')).custom.keep),42);
   await p.evaluate(()=>PMKConfig.openAdmin('detail-fourth-cover'));assert.equal(await p.locator('[data-pmk-section-id="summary-source"]').count(),1);assert(!p.errors.length,p.errors.join('\n'));await p.close();
  });
+ await check('NP-6: legacyProfilesEnabled off and institutional defaults stay neutral',async()=>{
+  const p=await fixture('/cgi-bin/koha/mainpage.pl','',{},true);
+  const state=await p.evaluate(async()=>{
+    const globals=await PMKConfig.getGlobalSettings({force:true});
+    const search=PMKConfig.getDefinition('catalogue-search-behavior');
+    const tree=PMKConfig.getDefinition('cataloguing-tree-assistant');
+    const external=PMKConfig.getDefinition('external-links');
+    const home=PMKConfig.getDefinition('147-home-submenus');
+    const address=PMKConfig.getDefinition('070');
+    return {
+      legacyFn:typeof PMKConfig.legacyProfilesEnabled==='function'&&PMKConfig.legacyProfilesEnabled(),
+      globals,
+      prefer:search.defaults.scanner.preferHistoricalSignatures,
+      dr:search.defaults.profiles.find(x=>x.id==='dr-prefix'),
+      numeric10:search.defaults.profiles.find(x=>x.id==='numeric-10'),
+      treeMode:tree.defaults.runtimeMode,
+      electre:external.defaults.customLinks.find(x=>x.id==='electre'),
+      homeSections:home.defaults.sections,
+      geoBias:address.defaults.geoBias
+    };
+  });
+  assert.equal(state.legacyFn,false);
+  assert.equal(state.globals.legacyProfilesEnabled,false);
+  assert.equal(state.prefer,false);
+  assert.equal(state.dr.enabled,false);
+  assert.equal(state.numeric10.enabled,false);
+  assert.equal(state.treeMode,'generic');
+  assert.equal(state.electre.enabled,false);
+  assert.deepEqual(state.homeSections,[]);
+  assert.equal(state.geoBias.enabled,false);
+  assert.equal(state.geoBias.referenceCity,'');
+  assert(!p.errors.length,p.errors.join('\n'));
+  await p.close();
+ });
  console.log('\n'+passes.length+' regression groups passed. All data and API responses were local fixtures.');
  fs.writeFileSync(process.env.PMK_TEST_REPORT||root+'tests/validation/regression-results.json',JSON.stringify({passed:passes},null,2));
  }finally{await browser.close();}

@@ -49,6 +49,14 @@ def main():
         errors.append('installation neuve: interrupteur non forcé quand aucun document n’est enregistré')
     if 'normalizedDefaults.enabled = false;' not in core:
         errors.append('lecture impossible: le module ne retombe pas éteint')
+    if 'legacyProfilesEnabled: false' not in core:
+        errors.append('défauts neutres: legacyProfilesEnabled doit être false')
+    if 'legacyProfilesEnabled: source.legacyProfilesEnabled === true' not in core:
+        errors.append('défauts neutres: normalizeGlobalSettings doit exiger === true')
+    if 'dracenie.*\\.biblibre' in core or 'dracenie\\.com$' in core:
+        errors.append('défauts neutres: détection hostname Dracénie encore présente')
+    if 'const DEFAULT_SECTIONS=[];' not in core and 'const DEFAULT_SECTIONS = [];' not in core:
+        errors.append('défauts neutres: menus accueil doivent démarrer sans profil institutionnel')
 
     staff = (ROOT / 'tests' / 'ktd-staff.cjs').read_text(encoding='utf-8')
     if 'modules actifs sur une installation neuve' not in staff:
