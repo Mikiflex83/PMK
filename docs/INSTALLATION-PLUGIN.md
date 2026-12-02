@@ -1,13 +1,13 @@
-# Installer PimpMyKoha 0.5.3
+# Installer PimpMyKoha
 
-Installez le KPZ de l’étiquette `v0.5.3`. C’est le canal stable : il ne contient pas les pages encore marquées en développement. L’étiquette `v0.5.3-preview` est une préversion qui les ajoute, avec leur avertissement.
+Installez le KPZ **stable** de la release GitHub **Latest** : étiquette `pmk-plugin-main-cafa8a9b07dc` (commit `cafa8a9`) — fichier `PimpMyKoha-stable.kpz` sur la page Releases du dépôt. Ce canal ne contient pas les pages encore marquées en développement. L’asset `PimpMyKoha-preview.kpz` (même release) ajoute ces pages, avec leur avertissement. L’ancienne étiquette `v0.5.3` n’est plus la Latest.
 
 > [!IMPORTANT]
 > PimpMyKoha est développé entièrement à l’aide de l’intelligence artificielle, par Michael Mundet, qui n’est pas développeur. Il est partagé avec la communauté Koha pour être utilisé, relu, corrigé et amélioré. Le développement est toujours en cours. Son utilisation reste sous la responsabilité de chaque établissement.
 
-Le paquet se télécharge depuis la release GitHub du même nom. Il est prévu pour Koha 25.11 professionnel, UNIMARC et MariaDB 10.11. Les limites figurent dans [la recette](RECETTE-PLUGIN-KOHA.md).
+Le paquet se télécharge depuis Releases → Latest. Il est prévu pour Koha 25.11 professionnel, UNIMARC et MariaDB 10.11. Les limites figurent dans [la recette](RECETTE-PLUGIN-KOHA.md).
 
-Installer **uniquement** depuis un KPZ ou un stage produit par `plugin/build.py` (jamais depuis le clone brut seul) : le manifeste et le bundle d’autoload sont générés à la construction. Pour une validation kohaqa / KTD par un tiers, suivre [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
+Installer **uniquement** depuis un KPZ ou un stage produit par `plugin/build.py` (jamais depuis le clone brut seul) : le manifeste et le bundle d’autoload sont générés à la construction.
 
 1. Sauvegarder Koha, les fichiers personnalisés et le contenu exact d’IntranetUserJS/IntranetUserCSS. Commencer sur une copie de la production.
 2. Si PMK fonctionne déjà sans plugin, exécuter d’abord `dev/migration/export-production.js` comme décrit dans [la procédure de transition](TRANSITION-NON-PLUGIN-VERS-PLUGIN.md). Conserver le JSON privé et vérifier qu’il est complet.

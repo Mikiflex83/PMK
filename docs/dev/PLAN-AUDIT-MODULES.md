@@ -1,6 +1,6 @@
 # Plan — modules éteints à l’installation, puis audit un par un
 
-Objectif : une installation neuve, en plugin comme en mode non-plugin, ne fait agir aucun module et ne contacte aucun serveur de la Dracénie. Les seuils, libellés et règles de chaque module restent les valeurs de base. Les images, sons et liens qui pointent aujourd’hui vers la Dracénie n’en font plus partie : une bibliothèque les ajoute elle-même si elle le souhaite. Une configuration déjà enregistrée n’est pas effacée. Ensuite chaque module est contrôlé seul, avec les critères de sécurité et de fiabilité attendus pour l’audit BibLibre.
+Objectif : une installation neuve, en plugin comme en mode non-plugin, ne fait agir aucun module et ne contacte aucun serveur de la Dracénie. Les seuils, libellés et règles de chaque module restent les valeurs de base. Les images, sons et liens qui pointent aujourd’hui vers la Dracénie n’en font plus partie : une bibliothèque les ajoute elle-même si elle le souhaite. Une configuration déjà enregistrée n’est pas effacée. Ensuite chaque module est contrôlé seul, avec les critères de sécurité et de fiabilité du projet.
 
 Ce plan ne réécrit pas le rôle d’un module. Il ne remet pas à zéro une configuration déjà enregistrée.
 
@@ -109,7 +109,7 @@ Fiabilité :
 5. Le document des autres modules n’est pas modifié.
 6. Si deux modules touchent le même élément, le conflit est noté. On ne fusionne pas leurs rôles pour le faire disparaître.
 
-Chaque ligne du registre tient sur une fiche : identifiant, fichier, lot, écriture Koha oui/non, service externe oui/non, respecte l’interrupteur oui/non, résultat, réserve. Une réserve de sécurité bloque l’envoi à BibLibre. Une réserve d’écran manquant dans la base de démonstration est notée, pas transformée en donnée inventée.
+Chaque ligne du registre tient sur une fiche : identifiant, fichier, lot, écriture Koha oui/non, service externe oui/non, respecte l’interrupteur oui/non, résultat, réserve. Une réserve de sécurité bloque la publication. Une réserve d’écran manquant dans la base de démonstration est notée, pas transformée en donnée inventée.
 
 Écrans absents de cette base, donc non concluants tant qu’on n’a pas créé de jeu dédié : abonnement, réclamations de périodiques, liste. Services laissés facultatifs et non contactés : France Publications en conditions réelles, Electre, EmailJS, NEDAP / Libnet. Le test de ces modules s’arrête à la porte : éteint ils se taisent, allumés ils n’envoient rien sans identifiant de test clairement faux.
 
@@ -121,7 +121,7 @@ Le lot A est celui que l’audit lira en premier, parce qu’il peut écrire dan
 
 | Module | Raison de le prendre en premier |
 | --- | --- |
-| restauration des exemplaires supprimés | Réécrit biblio, biblioitems, biblio_metadata et items. C’est le point le plus sensible pour BibLibre. |
+| restauration des exemplaires supprimés | Réécrit biblio, biblioitems, biblio_metadata et items. C’est le point le plus sensible côté écriture Koha. |
 | checkout-status-correction | Change un statut d’exemplaire. Déjà éteint, sans motif autorisé. Le rester. |
 | item-quick-edit | Modifie des exemplaires depuis l’interface. |
 | france-publications-subscriptions | Peut écrire dans Koha et parler à un fournisseur. |
@@ -165,7 +165,7 @@ Les mascottes, les marqueurs, les liens utiles et le planning font partie du cha
 5. Reconstruire le stage, redémarrer Plack, relancer `dev/koha/run-ktd-plan.sh`. Attendu : modules éteints, liste de migration absente, aucune écriture PMK, aucune requête Dracénie, Firebase absent.
 6. Contrôler le lot A, un module à la fois, avec la grille. Le rééteindre avant le suivant.
 7. Contrôler le lot B, puis le lot C, de la même façon.
-8. Tenir le registre des fiches. Une réserve de sécurité du lot A bloque la suite vers BibLibre.
+8. Tenir le registre des fiches. Une réserve de sécurité du lot A bloque la publication.
 9. Publier seulement quand le registre est clos et sur demande explicite.
 
 ## 9. Le dépôt garde ces règles, même avec un autre contributeur
@@ -186,6 +186,6 @@ Le dossier est prêt à être montré quand :
 - chaque module du lot A a une fiche sans réserve de sécurité ouverte ;
 - les lots B et C ont une fiche, y compris les limites assumées (pas d’abonnement, pas de liste, pas de fournisseur réel) ;
 - `dev/koha/run-ktd-plan.sh` passe sur cette base, avec les modules éteints ;
-- le code correspondant est publié. Tant qu’il reste seulement sur cette machine, BibLibre ne peut pas l’auditer.
+- le code correspondant est publié. Tant qu’il reste seulement sur cette machine, il n’est pas auditable depuis le dépôt public.
 
 La publication et le commit restent une décision séparée. Ce plan ne les déclenche pas.
