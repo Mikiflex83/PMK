@@ -40,6 +40,10 @@ Helpers livrés :
 
 La CI GitHub exécute ESLint + `eslint-plugin-no-unsanitized` sur `Koha/Plugin/PimpMyKoha/**/*.js` (runtime + `assets/` shippés dans le KPZ ; vendor `assets/guides/vendor/` exclu — pas d’exclusion de `assets/`). Préférer `textContent` / DOM (`pmkSetHTML` / `PMKEscape.setHTML` via DOMParser pour du markup déjà composé) ; sinon le tagged template `escapeHTML\`…\${value}\`` (allowlist par défaut du plugin Mozilla, compatible kohaqa FAIL_ON security).
 
+## Dépendances (osv-scanner)
+
+La CI exécute `osv-scanner` **2.7.0** (`osv-scanner -r .`) sur le dépôt, aligné sur le rapport BibLibre (`FAIL_ON : security`). Les correctifs de dépendances npm du sous-arbre `tests/` (ex. eslint / minimatch) doivent garder ce scan vert.
+
 ## Client HTTP NEDAP (`Mojo::UserAgent`)
 
 Le widget de fréquentation NEDAP (`Koha/Plugin/PimpMyKoha/Nedap.pm`) appelle `https://api.libnet.online/…` via `Mojo::UserAgent`.
