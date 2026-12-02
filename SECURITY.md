@@ -27,6 +27,10 @@ Les défauts des services tiers, de Koha ou de l’hébergement se signalent à 
 
 Le dépôt ne contient pas de mot de passe, de clé d’API ni de jeton. Les scripts d’une Koha locale lisent le compte professionnel dans `PMK_KOHA_USER` et `PMK_KOHA_PASSWORD`. Si une valeur a déjà été publiée, elle est retirée du fichier courant. L’historique Git n’est réécrit que sur décision explicite des mainteneurs, parce que cela casse le travail des autres contributeurs.
 
+## Perl::Critic (profil Koha)
+
+La CI exécute `perlcritic --profile dev/koha-perlcriticrc` sur `Koha/Plugin/PimpMyKoha.pm` et `Koha/Plugin/PimpMyKoha/*.pm`. Le fichier est un snapshot du `.perlcriticrc` communautaire Koha (pas le fichier privé `perlcritic/koha-perlcriticrc` de kohaqa BibLibre, non publié). La politique `PreventSQLInjection` reste un profil séparé (`dev/perlcritic-prevent-sqli.rc`).
+
 ## SQL
 
 Les modules Perl du plugin doivent passer `Perl::Critic` avec la politique `ValuesAndExpressions::PreventSQLInjection` (profil `dev/perlcritic-prevent-sqli.rc`). Les noms de tables et colonnes sont des littéraux ou passent par `DBI->quote_identifier` ; les valeurs utilisent des placeholders.
