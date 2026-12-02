@@ -92,7 +92,11 @@
     }
 
     function formatDate(value) {
-        return validTimestamp(value).toLocaleString('fr-FR', {
+        const date = validTimestamp(value);
+        if (window.PMKDates && typeof window.PMKDates.format === 'function') {
+            return window.PMKDates.format(date, { locale: 'fr-FR', style: 'locale-datetime' });
+        }
+        return date.toLocaleString('fr-FR', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',

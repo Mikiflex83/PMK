@@ -598,6 +598,10 @@
     function formatDateFr(value) {
         const iso = toIsoDate(value);
         if (!iso) return clean(value) || "—";
+        if (window.PMKDates && typeof window.PMKDates.format === "function") {
+            const formatted = window.PMKDates.format(iso, { style: "dmy", empty: "" });
+            if (formatted) return formatted;
+        }
         const parts = iso.split("-");
         return parts[2] + "/" + parts[1] + "/" + parts[0];
     }

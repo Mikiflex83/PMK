@@ -1012,8 +1012,12 @@
     }
 
     function formatDate(date) {
+        const locale = detectLanguage() === "en" ? "en-GB" : "fr-FR";
+        if (window.PMKDates && typeof window.PMKDates.format === "function") {
+            return window.PMKDates.format(date, { locale: locale, style: "date" });
+        }
         try {
-            return new Intl.DateTimeFormat(detectLanguage() === "en" ? "en-GB" : "fr-FR", {
+            return new Intl.DateTimeFormat(locale, {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric"

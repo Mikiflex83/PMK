@@ -1490,6 +1490,9 @@ async function mount(container) {
       }
 
       function formatDateFR(date) {
+        if (window.PMKDates && typeof window.PMKDates.format === "function") {
+          return window.PMKDates.format(date, { locale: "fr-FR", style: "locale-date" });
+        }
         return date.toLocaleDateString("fr-FR");
       }
 
@@ -1502,6 +1505,9 @@ async function mount(container) {
 
       function parseISODate(iso) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
+        if (window.PMKDates && typeof window.PMKDates.parse === "function") {
+          return window.PMKDates.parse(iso, { exact: true });
+        }
         const [y, m, d] = iso.split("-").map(Number);
         const date = new Date(y, m - 1, d, 0, 0, 0, 0);
         if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null;

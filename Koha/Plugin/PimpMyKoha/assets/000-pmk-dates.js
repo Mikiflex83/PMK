@@ -29,5 +29,28 @@
   else{date=new Date(year,month-1,day,hour,minute,second,ms);if(date.getHours()!==hour||date.getMinutes()!==minute)return {status:'invalid',date:null};}
   return {status:ambiguous?'assumed':'ok',date,source,ambiguous,order:dateOrder};
  }
- const api={version:'1.0.0',inspect,parse:(value,options)=>inspect(value,options).date,order};window.PMKDates=api;window.PMKConfig?.services.register('dates',api);
+ function parse(value,options){return inspect(value,options).date;}
+ /* Affichage commun : date courte, date+heure, DMY forcé, ou toLocaleDateString. */
+ function format(value,options={}){
+  const empty=options.empty!=null?options.empty:'';
+  const date=value instanceof Date?(Number.isNaN(value.getTime())?null:value):parse(value,options);
+  if(!date)return empty;
+  const locale=options.locale||'fr-FR';
+  const style=options.style||'date';
+  if(style==='dmy'){
+   const sep=options.separator||'/';
+   return [String(date.getDate()).padStart(2,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getFullYear())].join(sep);
+  }
+  try{
+   if(style==='locale-date')return date.toLocaleDateString(locale);
+   if(style==='locale-datetime')return date.toLocaleString(locale,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+   const intl=style==='datetime'
+    ?{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}
+    :{day:'2-digit',month:'2-digit',year:'numeric'};
+   return new Intl.DateTimeFormat(locale,intl).format(date);
+  }catch(_){
+   return format(date,{style:'dmy',empty,separator:options.separator});
+  }
+ }
+ const api={version:'1.1.0',inspect,parse,format,order};window.PMKDates=api;window.PMKConfig?.services.register('dates',api);
 })();
