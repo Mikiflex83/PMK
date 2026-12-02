@@ -5,6 +5,9 @@ use JSON ();
 use Try::Tiny;
 use Time::Local qw(timegm);
 use Digest::SHA qw(sha256_hex);
+# Mojo::UserAgent: Koha 25.11 already ships Mojolicious. Store dependency_allowlist
+# bans LWP / HTTP::Tiny / IO::Socket / Net::*, not Mojo. Fixed HTTPS host only.
+# See SECURITY.md (« Client HTTP NEDAP »).
 use Mojo::UserAgent;
 use C4::Context;
 use Koha::Caches;

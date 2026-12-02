@@ -27,3 +27,24 @@ Les défauts des services tiers, de Koha ou de l’hébergement se signalent à 
 
 Le dépôt ne contient pas de mot de passe, de clé d’API ni de jeton. Les scripts d’une Koha locale lisent le compte professionnel dans `PMK_KOHA_USER` et `PMK_KOHA_PASSWORD`. Si une valeur a déjà été publiée, elle est retirée du fichier courant. L’historique Git n’est réécrit que sur décision explicite des mainteneurs, parce que cela casse le travail des autres contributeurs.
 
+## SQL
+
+Les modules Perl du plugin doivent passer `Perl::Critic` avec la politique `ValuesAndExpressions::PreventSQLInjection` (profil `dev/perlcritic-prevent-sqli.rc`). Les noms de tables et colonnes sont des littéraux ou passent par `DBI->quote_identifier` ; les valeurs utilisent des placeholders.
+
+## XSS (interface)
+
+Helpers livrés :
+
+- `Koha/Plugin/PimpMyKoha/escape.js` (chargé en premier par `bootstrap.js`) : `window.PMKEscape.escapeHtml`, `window.escapeHTML` (tagged template compatible avec `eslint-plugin-no-unsanitized`) ;
+- le socle `000-pmk-config-firestore.js` expose aussi `PMKConfig.escapeHtml` / `escapeHTML`.
+
+La CI GitHub exécute ESLint + `eslint-plugin-no-unsanitized` sur `Koha/Plugin/PimpMyKoha/**/*.js` (périmètre reconnu par kohaqa après le layout `Koha/`). Les modules JS numérotés à la racine du dépôt (copiés dans le KPZ) constituent une dette résiduelle : préférer `textContent` / DOM, sinon `escapeHTML\`…\${value}\`` ou `escapeHtml(value)`. Cette dette est inventoriée pour les PR suivantes ; elle n’est pas encore un critère d’échec CI hors de `Koha/Plugin/`.
+
+## Client HTTP NEDAP (`Mojo::UserAgent`)
+
+Le widget de fréquentation NEDAP (`Koha/Plugin/PimpMyKoha/Nedap.pm`) appelle `https://api.libnet.online/…` via `Mojo::UserAgent`.
+
+- L’hôte et le chemin sont fixes ; RCR / dates / période sont validés ; la clé API reste côté serveur.
+- La check store `dependency_allowlist` interdit notamment `LWP`, `HTTP::Tiny`, `IO::Socket` et `Net::*`. Elle ne liste pas `Mojo::UserAgent`. Koha 25.11 embarque déjà Mojolicious pour l’API plugins ; PMK réutilise ce client plutôt qu’introduire LWP/HTTP::Tiny.
+- Si BibLibre ou le store exigent un autre wrapper HTTP Koha, remplacer uniquement `_user_agent` / l’appel GET dans `Nedap.pm` sans élargir la surface réseau.
+

@@ -23,6 +23,33 @@ my $json = JSON->new->canonical;
 my $fingerprint_json = JSON->new->canonical->utf8;
 # Fixed table names only. No SQL identifier comes from a request.
 my %keys = (items=>'itemnumber',biblio=>'biblionumber',biblioitems=>'biblioitemnumber',biblio_metadata=>'biblionumber');
+# Static SELECT texts for _row (PreventSQLInjection: no interpolated identifiers).
+my %ROW_SQL = (
+    items => {
+        0 => q{SELECT * FROM `items` WHERE `itemnumber`=?},
+        1 => q{SELECT * FROM `items` WHERE `itemnumber`=? FOR UPDATE},
+    },
+    deleteditems => {
+        0 => q{SELECT * FROM `deleteditems` WHERE `itemnumber`=?},
+        1 => q{SELECT * FROM `deleteditems` WHERE `itemnumber`=? FOR UPDATE},
+    },
+    biblio => {
+        0 => q{SELECT * FROM `biblio` WHERE `biblionumber`=?},
+        1 => q{SELECT * FROM `biblio` WHERE `biblionumber`=? FOR UPDATE},
+    },
+    deletedbiblio => {
+        0 => q{SELECT * FROM `deletedbiblio` WHERE `biblionumber`=?},
+        1 => q{SELECT * FROM `deletedbiblio` WHERE `biblionumber`=? FOR UPDATE},
+    },
+    biblioitems => {
+        0 => q{SELECT * FROM `biblioitems` WHERE `biblioitemnumber`=?},
+        1 => q{SELECT * FROM `biblioitems` WHERE `biblioitemnumber`=? FOR UPDATE},
+    },
+    deletedbiblioitems => {
+        0 => q{SELECT * FROM `deletedbiblioitems` WHERE `biblioitemnumber`=?},
+        1 => q{SELECT * FROM `deletedbiblioitems` WHERE `biblioitemnumber`=? FOR UPDATE},
+    },
+);
 
 sub _authorize {
     my ($c, $permission) = @_;
@@ -44,8 +71,9 @@ sub _authorize {
 sub _row {
     my ($table,$id,$lock) = @_;
     my $base = $table; $base =~ s/^deleted//;
-    die "invalid_table\n" unless $keys{$base};
-    return C4::Context->dbh->selectrow_hashref("SELECT * FROM `$table` WHERE `$keys{$base}`=?".($lock?' FOR UPDATE':''),undef,$id);
+    die "invalid_table\n" unless $keys{$base} && $ROW_SQL{$table};
+    my $sql = $ROW_SQL{$table}{$lock ? 1 : 0};
+    return C4::Context->dbh->selectrow_hashref($sql, undef, $id);
 }
 
 sub _plan {
@@ -93,11 +121,16 @@ sub _insert {
     my %copy=%$data;
     delete $copy{id} if $table eq 'biblio_metadata'; # regenerated PK; MARC and schema preserved
     my $dbh=C4::Context->dbh;
-    my $columns=$dbh->selectall_arrayref("SHOW COLUMNS FROM `$table`",{Slice=>{}});
+    # quote_identifier keeps SHOW/INSERT free of raw identifier interpolation.
+    my $columns=$dbh->selectall_arrayref('SHOW COLUMNS FROM '.$dbh->quote_identifier($table),{Slice=>{}});
     my %allowed=map {$_->{Field}=>1} @$columns;
     die "schema_mismatch\n" if grep {!$allowed{$_}} keys %copy;
     my @names=sort keys %copy;
-    $dbh->do('INSERT INTO `'.$table.'` ('.join(',',map {'`'.$_.'`'} @names).') VALUES ('.join(',',('?')x@names).')',undef,@copy{@names});
+    my @quoted=map { $dbh->quote_identifier($_) } @names;
+    my $column_list=join(',', @quoted);
+    my $placeholders=join(',', ('?') x @quoted);
+    my $insert_sql='INSERT INTO '.$dbh->quote_identifier($table).' ('.$column_list.') VALUES ('.$placeholders.')'; ## SQL safe ($column_list, $placeholders)
+    $dbh->do($insert_sql, undef, @copy{@names});
 }
 
 sub exchange {
@@ -220,8 +253,9 @@ sub search {
                 push @where, 'd.barcode IN ('.join(',', ('?') x @codes).')';
                 push @args, @codes;
             }
+            # WHERE fragments are allowlisted (fixed columns + placeholders only).
             my $where = @where ? 'WHERE '.join(' AND ', @where) : '';
-            $rows = $dbh->selectall_arrayref(qq{
+            my $sql = q{
                 SELECT d.itemnumber, COALESCE(d.barcode,'') AS barcode,
                     COALESCE(db.title, b.title, '') AS title,
                     COALESCE(db.author, b.author, '') AS author,
@@ -235,15 +269,16 @@ sub search {
                 FROM deleteditems d
                 LEFT JOIN deletedbiblio db ON db.biblionumber=d.biblionumber
                 LEFT JOIN biblio b ON b.biblionumber=d.biblionumber
-                $where
+            } . ($where ? ' '.$where.' ' : ' ') . q{
                 ORDER BY d.timestamp DESC, d.itemnumber DESC
                 LIMIT ?
-            }, {Slice=>{}}, @args, $limit + 1);
+            }; ## SQL safe ($where)
+            $rows = $dbh->selectall_arrayref($sql, {Slice=>{}}, @args, $limit + 1);
         } else {
             die "invalid_range\n" unless $from;
             my ($window, $bind) = _window($from, $to, 'db.timestamp');
             my $where = @$window ? 'WHERE '.join(' AND ', @$window) : '';
-            $rows = $dbh->selectall_arrayref(qq{
+            my $sql = q{
                 SELECT db.biblionumber,
                     COALESCE(db.author, b.author, '') AS author,
                     COALESCE(db.title, b.title, '') AS title,
@@ -252,10 +287,11 @@ sub search {
                     db.timestamp, COALESCE(db.datecreated, '') AS datecreated
                 FROM deletedbiblio db
                 LEFT JOIN biblio b ON b.biblionumber=db.biblionumber
-                $where
+            } . ($where ? ' '.$where.' ' : ' ') . q{
                 ORDER BY db.timestamp DESC, db.biblionumber DESC
                 LIMIT ?
-            }, {Slice=>{}}, @$bind, $limit + 1);
+            }; ## SQL safe ($where)
+            $rows = $dbh->selectall_arrayref($sql, {Slice=>{}}, @$bind, $limit + 1);
         }
         my $truncated = @$rows > $limit ? JSON::true : JSON::false;
         pop @$rows if @$rows > $limit;

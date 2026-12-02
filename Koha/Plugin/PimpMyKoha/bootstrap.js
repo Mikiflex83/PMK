@@ -22,6 +22,7 @@
         // Empêche l'exécution d'une seconde copie complète par le plugin.
         const setup=script.dataset.pmkSetup==='1' || new URLSearchParams(location.search).get('pmk_migration')==='1';
         if (!setup && window.PMKConfig) throw new Error('PMK est déjà chargé. Désactivez son ancien chargeur avant d’activer le plugin.');
+        await load('escape.js',state.version);
         await load('storage.js',state.version);
         await load('native-data.js',state.version);
         await window.PMKConfigNativeStorage.preload();

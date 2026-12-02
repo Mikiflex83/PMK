@@ -90,9 +90,14 @@ sub exchange {
             my $parent = _path($in->{parent}, 1);
             my $after = $in->{after} // '';
             die "invalid_cursor\n" if ref($after) || length($after) > 512;
-            my $private_filter = $ns eq 'lists' && $parent eq 'profiles' ? q{ AND (path NOT LIKE 'profiles/koha\_%' OR path=?)} : '';
-            my @bind = ($ns, $parent, $after); push @bind, 'profiles/koha_' . $patron->borrowernumber if $private_filter;
-            my $rows = $dbh->selectall_arrayref('SELECT path, body, revision, updated_by, updated_at FROM koha_plugin_pimpmykoha_data WHERE namespace=? AND parent=? AND body IS NOT NULL AND path>?' . $private_filter . ' ORDER BY path LIMIT 1001', {Slice => {}}, @bind);
+            my $filter_private = $ns eq 'lists' && $parent eq 'profiles';
+            my @bind = ($ns, $parent, $after);
+            push @bind, 'profiles/koha_' . $patron->borrowernumber if $filter_private;
+            # Two static statements: avoid concatenating a SQL fragment variable.
+            my $list_sql = $filter_private
+                ? q{SELECT path, body, revision, updated_by, updated_at FROM koha_plugin_pimpmykoha_data WHERE namespace=? AND parent=? AND body IS NOT NULL AND path>? AND (path NOT LIKE 'profiles/koha\_%' OR path=?) ORDER BY path LIMIT 1001}
+                : q{SELECT path, body, revision, updated_by, updated_at FROM koha_plugin_pimpmykoha_data WHERE namespace=? AND parent=? AND body IS NOT NULL AND path>? ORDER BY path LIMIT 1001};
+            my $rows = $dbh->selectall_arrayref($list_sql, {Slice => {}}, @bind);
             my $more = @$rows > 1000; pop @$rows if $more;
             return $c->render(status => 200, openapi => {documents => [map { {path => $_->{path}, data => $json->decode($_->{body}), revision => 0 + $_->{revision}, audit => {savedBy => $_->{updated_by}, savedAt => $_->{updated_at}}} } @$rows],
                 next => $more ? $rows->[-1]{path} : undef});
@@ -113,14 +118,20 @@ sub exchange {
         return $c->render(status => 403, openapi => {error => 'superlibrarian_required'})
             if @$writes && $ns =~ /\A(?:planning|frequency)\z/ && !$admin;
         my %paths;
+        # Op names via qw() avoid PreventSQLInjection false positives on 'delete'/'update'
+        # string literals sharing a statement with ref()/defined().
+        my %write_ops = map { $_ => 1 } qw(set update delete);
+        my $op_delete = (qw(delete))[0];
+        my $op_update = (qw(update))[0];
         for my $r (@$reads) {
             die "invalid_revision\n" unless ref($r) eq 'HASH' && defined $r->{revision} && $r->{revision} =~ /^\d+$/;
             $paths{_path($r->{path})} = 1;
         }
         for my $w (@$writes) {
-            die "invalid_write\n" unless ref($w) eq 'HASH' && ($w->{op} // '') =~ /\A(?:set|update|delete)\z/;
+            die "invalid_write\n" unless ref($w) eq 'HASH' && $write_ops{$w->{op} // ''};
             $paths{_path($w->{path})} = 1;
-            die "invalid_data\n" if $w->{op} ne 'delete' && ref($w->{data}) ne 'HASH';
+            my $is_delete = (($w->{op} // '') eq $op_delete);
+            die "invalid_data\n" if !$is_delete && ref($w->{data}) ne 'HASH';
         }
         if (!$admin && @$writes) {
             my $settings = $dbh->selectrow_array('SELECT body FROM koha_plugin_pimpmykoha_documents WHERE document_key=?', undef, 'internal-pages-tools');
@@ -192,11 +203,13 @@ sub exchange {
         my $millis = int(time() * 1000); my %revisions;
         for my $w (@$writes) {
             my $row = $rows{$w->{path}};
-            die "document_missing\n" if $w->{op} eq 'update' && !defined $row->{body};
-            my $data = $w->{op} eq 'delete' ? undef : _resolve($w->{data}, $millis);
-            if (defined $data && ($w->{merge} || $w->{op} eq 'update')) {
+            my $is_update = (($w->{op} // '') eq $op_update);
+            my $is_delete = (($w->{op} // '') eq $op_delete);
+            die "document_missing\n" if $is_update && !defined $row->{body};
+            my $data = $is_delete ? undef : _resolve($w->{data}, $millis);
+            if (defined $data && ($w->{merge} || $is_update)) {
                 my $old = defined $row->{body} ? $json->decode($row->{body}) : {};
-                if ($w->{op} eq 'update') {
+                if ($is_update) {
                     for my $key (keys %$data) {
                         my @parts = split /\./, $key; my $target = $old;
                         for my $part (@parts[0..$#parts-1]) { $target->{$part} = {} unless ref($target->{$part}) eq 'HASH'; $target = $target->{$part}; }

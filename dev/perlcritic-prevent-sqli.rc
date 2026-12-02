@@ -1,0 +1,4 @@
+# Minimal profile: PreventSQLInjection only (BibLibre / kohaqa security gate).
+severity = 5
+only = 1
+[ValuesAndExpressions::PreventSQLInjection]

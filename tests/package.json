@@ -25,11 +25,14 @@
     "plugin:engines": "node koha-native-engines.cjs",
     "firebase:free": "python3 firebase-free.py",
     "plugin:installation": "node koha-installation.cjs",
-    "ktd:staff": "node ktd-staff.cjs"
+    "ktd:staff": "node ktd-staff.cjs",
+    "lint:security": "cd .. && npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js"
   },
   "devDependencies": {
-    "playwright": "1.64.1",
+    "acorn": "8.19.0",
+    "eslint": "10.14.0",
+    "eslint-plugin-no-unsanitized": "4.1.5",
     "jquery": "3.7.1",
-    "acorn": "8.19.0"
+    "playwright": "1.64.1"
   }
 }
