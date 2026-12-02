@@ -661,6 +661,7 @@
                 supportedPages:['*'],prerequisites:[],dependencies:[],defaults:{enabled:true,hubAccess:'superlibrarian',pageOptions:{}},
                 validate:cfg=>window.PMKPagesSettings?.validate(cfg)||{ok:true},
                 schema:[
+                    {type:'section',id:'page-settings',label:{fr:'Configurer une page',en:'Configure a page'},fields:[{type:'custom',render:ctx=>window.PMKPagesSettings.renderEditor(ctx)}]},
                     {type:'section',id:'pages',label:{fr:'Ouvrir les pages',en:'Open the pages'},fields:[
                         {type:'custom',render:renderPmkLauncher}
                     ]}

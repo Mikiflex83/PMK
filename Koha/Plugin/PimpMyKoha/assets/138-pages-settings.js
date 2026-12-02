@@ -1529,7 +1529,13 @@ async function saveSettings(id,storageKey,value){
     });saveQueue=job;return job;
 }
 function openSettings(id){
+    // Open the shared PMK admin on the page-settings section (0.4.0 contract).
+    // Inline panels remain available via fillInline when a host is mounted separately.
     selectedPage=id;
+    if(window.PMKConfig?.openAdmin){
+        window.PMKConfig.openAdmin(MODULE_ID,{sectionId:'page-settings'});
+        return;
+    }
     const host=document.getElementById('pmk138-page-host');
     if(!host)return;
     const existing=host.querySelector(':scope > .pmk138-inline-settings');
