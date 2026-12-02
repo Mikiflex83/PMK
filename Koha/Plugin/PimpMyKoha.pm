@@ -234,7 +234,7 @@ sub static_routes {
     open my $file, '<:raw', $self->mbf_path('manifest.json') or die "PMK manifest: $!";
     my $manifest = do { local $/; decode_json(<$file>) };
     close $file or die "PMK manifest: $!";
-    my @files = ('bootstrap.js', 'storage.js', 'native-data.js', 'migration.js', 'manifest.json', $manifest->{autoloadBundle}, map { 'assets/' . $_ } sort keys %{$manifest->{files}});
+    my @files = ('bootstrap.js', 'escape.js', 'storage.js', 'native-data.js', 'migration.js', 'manifest.json', $manifest->{autoloadBundle}, map { 'assets/' . $_ } sort keys %{$manifest->{files}});
     my %produce = (js => 'application/javascript', json => 'application/json', sql => 'text/plain', png => 'image/png', css => 'text/css', md => 'text/plain');
     my %routes;
     for my $index (0..$#files) {
