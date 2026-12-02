@@ -12,13 +12,15 @@
 #
 # Variables utiles :
 #   PMK_ROOT          racine du clone (détectée depuis ce script si absente)
-#   PMK_PLUGIN_STAGE  stage Koha/Plugin à monter (défaut: ~/git/koha-plugins/pmk)
+#   PLUGINS_DIR       parent monté par KTD --plugins (défaut: ~/git/koha-plugins)
+#   PMK_PLUGIN_STAGE  doit être $PLUGINS_DIR/pmk si défini (voir resolve-stage.sh)
 #   PMK_KOHA_USER / PMK_KOHA_PASSWORD  compte professionnel pour le smoke HTTP
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=resolve-stage.sh
+source "${SCRIPT_DIR}/resolve-stage.sh"
 ROOT="${PMK_ROOT:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
-STAGE="${PMK_PLUGIN_STAGE:-${HOME}/git/koha-plugins/pmk}"
 REINSTALL=0
 if [ "${1:-}" = "--reinstall" ]; then REINSTALL=1; fi
 
@@ -29,8 +31,9 @@ mark() { printf '%s\t%s\n' "$1" "$2"; }
 note "Instance KTD pmk"
 docker inspect -f '{{.State.Status}}' pmk-koha-1 pmk-db-1 >/dev/null
 test -f "${STAGE}/Koha/Plugin/PimpMyKoha.pm"
+# Host stage and container mount must be the same tree ($PLUGINS_DIR/pmk).
 docker exec pmk-koha-1 test -f /kohadevbox/plugins/pmk/Koha/Plugin/PimpMyKoha.pm
-mark OK "plugin monté dans /kohadevbox/plugins/pmk"
+mark OK "plugin monté dans /kohadevbox/plugins/pmk (stage=${STAGE})"
 
 note "Synchronisation des tests et des fichiers QA"
 rm -rf "${STAGE}/t"

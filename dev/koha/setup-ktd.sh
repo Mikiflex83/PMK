@@ -7,13 +7,12 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=resolve-stage.sh
+source "${SCRIPT_DIR}/resolve-stage.sh"
 PMK_ROOT="${PMK_ROOT:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
-PROJECTS_DIR="${PROJECTS_DIR:-${HOME}/git}"
 KTD_HOME="${KTD_HOME:-${PROJECTS_DIR}/koha-testing-docker}"
 KOHA_MAIN="${KOHA_MAIN:-${PROJECTS_DIR}/koha}"
 KOHA_SRC="${KOHA_SRC:-${PROJECTS_DIR}/koha-25.11}"
-PLUGINS_DIR="${PLUGINS_DIR:-${PROJECTS_DIR}/koha-plugins}"
-STAGE="${PMK_PLUGIN_STAGE:-${PLUGINS_DIR}/pmk}"
 
 echo "== docker =="
 docker compose version

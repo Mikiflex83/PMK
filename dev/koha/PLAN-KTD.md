@@ -33,12 +33,13 @@ bash dev/koha/run-ktd-plan.sh --reinstall
 `--reinstall` exécute `install_plugins.pl` puis `koha-plack --restart`. L'installation
 existante ne recrée pas les tables et ne change `runtime_enabled` que s'il est absent.
 
-Variables utiles : `PMK_ROOT`, `PMK_PLUGIN_STAGE`, `PROJECTS_DIR`, `KTD_HOME`,
-`PMK_KOHA_USER`, `PMK_KOHA_PASSWORD`.
+Variables utiles : `PMK_ROOT`, `PLUGINS_DIR`, `PMK_PLUGIN_STAGE` (doit finir
+par `/pmk` avec ces helpers), `PROJECTS_DIR`, `KTD_HOME`, `PMK_KOHA_USER`,
+`PMK_KOHA_PASSWORD`. Voir `dev/koha/resolve-stage.sh`.
 
 ## Minimum du billet KTD
 
-1. Le répertoire de stage (défaut `~/git/koha-plugins/pmk`) est monté dans le conteneur sur `/kohadevbox/plugins/pmk`.
+1. Le répertoire de stage `$PLUGINS_DIR/pmk` (défaut `~/git/koha-plugins/pmk`) est monté dans le conteneur sur `/kohadevbox/plugins/pmk`.
 2. `prove -v t/` tourne dans `koha-shell`, avec `PERL5LIB` qui inclut le plugin.
    - `t/00-boundaries.t` : pas de `system`/`exec`, pas de client HTTP générique, pas de Firebase, pas de `DROP TABLE`, version et licence déclarées, désinstallation sans suppression des tables.
    - `t/01-metadata.t` : version, licence, aucun script injecté hors session, quatre tables présentes, plugin visible par Koha.

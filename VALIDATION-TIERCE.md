@@ -57,19 +57,42 @@ Canal `preview` : mêmes commandes avec `--channel preview`.
    - `/api/v1/contrib/pmk/static/bootstrap.js` répond en session staff (HTTP 200) ;
    - console navigateur : pas d’alerte « Manifeste PMK inaccessible » ni « déjà chargé ».
 
-### Option B — Stage monté (développement)
+### Option B — Stage monté via les helpers KTD (`ktd --plugins`)
+
+KTD monte `$PLUGINS_DIR` sur `/kohadevbox/plugins`. Le stage PMK **doit** donc
+être exactement `$PLUGINS_DIR/pmk` (basename `pmk`). Ne pas pointer
+`PMK_PLUGIN_STAGE` vers `/tmp/…` avec ces helpers : le conteneur ne verrait pas
+ce chemin.
 
 ```bash
-# Depuis le clone PMK
-export PMK_PLUGIN_STAGE=/tmp/pmk-stage   # ou ~/git/koha-plugins/pmk
+# Depuis le clone PMK (chemins par défaut : ~/git/koha-plugins/pmk)
 bash dev/koha/setup-ktd.sh               # clone KTD/Koha 25.11 si besoin + rebuild stage
 bash dev/koha/ktd-pmk.sh up -d
 bash dev/koha/ktd-pmk.sh --wait-ready 900
 # Installer depuis le stage monté :
-#   docker exec … install_plugins.pl --include Koha::Plugin::PimpMyKoha
-# ou compose isolé :
-#   docker compose -f dev/koha/compose.yml exec -T koha bash < dev/koha/install-plugin.sh
+#   docker exec pmk-koha-1 koha-shell kohadev -c \
+#     'cd /kohadevbox/koha && perl misc/devel/install_plugins.pl --include Koha::Plugin::PimpMyKoha'
+#   docker exec pmk-koha-1 koha-plack --restart kohadev
 bash dev/koha/run-ktd-plan.sh
+```
+
+Pour un stage ailleurs, garder le basename `pmk` et exporter le parent comme
+`PLUGINS_DIR`, ou :
+
+```bash
+export PMK_PLUGIN_STAGE="${HOME}/travail/koha-plugins/pmk"  # → PLUGINS_DIR=…/koha-plugins
+```
+
+### Option C — Compose isolé (`dev/koha/compose.yml`)
+
+Ici le stage est monté explicitement via `PMK_PLUGIN_STAGE` (peut être `/tmp/…`) :
+
+```bash
+python3 plugin/build.py --channel stable --stage /tmp/pmk-stage --output /tmp/PimpMyKoha-stable.kpz
+export PMK_KOHA_SOURCE=/chemin/koha-25.11
+export PMK_PLUGIN_STAGE=/tmp/pmk-stage
+docker compose -f dev/koha/compose.yml up -d
+docker compose -f dev/koha/compose.yml exec -T koha bash < dev/koha/install-plugin.sh
 ```
 
 Variables d’environnement (aucune valeur machine-auteur hardcodée) :
@@ -77,7 +100,8 @@ Variables d’environnement (aucune valeur machine-auteur hardcodée) :
 | Variable | Rôle |
 |---|---|
 | `PMK_ROOT` | Racine du clone (détectée depuis les scripts si absente) |
-| `PMK_PLUGIN_STAGE` | Répertoire stage `…/Koha/Plugin/PimpMyKoha.pm` |
+| `PLUGINS_DIR` | Parent monté par `ktd --plugins` (défaut `~/git/koha-plugins`) |
+| `PMK_PLUGIN_STAGE` | Doit être `$PLUGINS_DIR/pmk` avec les helpers KTD ; libre avec compose isolé |
 | `PROJECTS_DIR` / `KTD_HOME` / `SYNC_REPO` | Chemins KTD / sources Koha |
 | `PMK_KOHA_USER` / `PMK_KOHA_PASSWORD` | Compte staff pour le smoke HTTP |
 | `PMK_KOHA_IMAGE` | Image (`koha/koha-testing:25.11` ; variante flat locale optionnelle) |
