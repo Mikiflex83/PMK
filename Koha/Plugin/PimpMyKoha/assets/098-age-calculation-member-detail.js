@@ -172,6 +172,13 @@
     }
 
     function parseDate(value) {
+        // Reuse PMKDates format/ambiguity rules, then rebuild a UTC date-only
+        // value so calculateAgeParts (getUTC*) stays timezone-stable.
+        if (window.PMKDates) {
+            const parsed = window.PMKDates.parse(value);
+            if (!parsed) return null;
+            return makeDate(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
+        }
         const text = normaliseSpaces(value);
         let match = text.match(/(?:^|\D)(\d{4})-(\d{1,2})-(\d{1,2})(?:\D|$)/);
         if (match) return makeDate(match[1], match[2], match[3]);

@@ -779,12 +779,10 @@
         return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
     }
 
+    // Delegate to escapeHtml / PMKEscape (also escapes apostrophes — the old
+    // local body omitted them).
     function esc(value) {
-        return String(value == null ? '' : value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+        return escapeHtml(value);
     }
 
     function getPath(obj, path) {

@@ -128,13 +128,9 @@
         return (prefix || "id") + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
     }
 
+    // Same sink as escapeHtml / PMKEscape — keep the short name for call sites.
     function esc(value) {
-        return String(value == null ? "" : value)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
+        return escapeHtml(value);
     }
 
     function clean(value) {
