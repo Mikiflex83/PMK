@@ -81,6 +81,10 @@ Les tests Chromium demandent Playwright. Les essais dans un Koha complet sont dÃ
 
 ## Documentation
 
+Pack validateurs (intention, manuel, captures) : **[docs/](docs/README.md)**.
+
+- [Note dâ€™intention](docs/intention-pimpmykoha.md)
+- [Manuel utilisateur (install, modules, captures)](docs/manuel-utilisateur-pmk.md)
 - [Catalogue](CATALOGUE.md)
 - [Installer le plugin](INSTALLATION-PLUGIN.md)
 - [Validation tierce (kohaqa / KTD)](VALIDATION-TIERCE.md)
