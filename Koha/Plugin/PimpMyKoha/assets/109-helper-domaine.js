@@ -179,7 +179,7 @@
     .trim()
     .toLowerCase();
 
-  const escapeHTML = value => (value ?? "")
+  const escapeHtml = value => (value ?? "")
     .toString()
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -187,7 +187,17 @@
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-  const escapeAttr = escapeHTML;
+  function escapeHTML(strings) {
+    var out = "";
+    var values = Array.prototype.slice.call(arguments, 1);
+    for (var i = 0; i < strings.length; i++) {
+      out += strings[i];
+      if (i < values.length) out += escapeHtml(values[i]);
+    }
+    return out;
+  }
+
+  const escapeAttr = escapeHtml;
 
   const getJSON = (key, fallback) => {
     try {
@@ -1792,7 +1802,7 @@
   };
 
   const chainLabel = p =>
-    `<b>${escapeHTML(p.a || "—")}</b> › ${escapeHTML(p.b || "—")} › ${escapeHTML(p.e || "—")} › ${escapeHTML(p.f || "—")} › ${escapeHTML(p.g || "—")} › ${escapeHTML(p.s || "—")} › ${escapeHTML(p.p || "—")}`;
+    `<b>${escapeHtml(p.a || "—")}</b> › ${escapeHtml(p.b || "—")} › ${escapeHtml(p.e || "—")} › ${escapeHtml(p.f || "—")} › ${escapeHtml(p.g || "—")} › ${escapeHtml(p.s || "—")} › ${escapeHtml(p.p || "—")}`;
 
   const renderComboItem = item => {
     const rawPathCandidates = [
@@ -1828,19 +1838,19 @@
 
     const note =
       item.note
-        ? `<div class="combo-item-note">${escapeHTML(item.note)}</div>`
+        ? `<div class="combo-item-note">${escapeHtml(item.note)}</div>`
         : "";
 
     if (!context) {
       return `
-        <div class="combo-item-label">${escapeHTML(item.label)}</div>
+        <div class="combo-item-label">${escapeHtml(item.label)}</div>
         ${note}
       `;
     }
 
     return `
-      <div class="combo-item-label">${escapeHTML(item.label)}</div>
-      <div class="combo-item-context">${escapeHTML(context)}</div>
+      <div class="combo-item-label">${escapeHtml(item.label)}</div>
+      <div class="combo-item-context">${escapeHtml(context)}</div>
       ${note}
     `;
   };
@@ -2292,7 +2302,7 @@
       pmkSetHTML(scopeSel, scopes
           .map(
             (sc, i) =>
-              `<option value="${i}">Champ 099 #${i + 1} (${escapeHTML(sc.id)})</option>`
+              `<option value="${i}">Champ 099 #${i + 1} (${escapeHtml(sc.id)})</option>`
           )
           .join(""));
 
@@ -3327,7 +3337,7 @@
               >
                 <span class="preset-text">
                   ${p.name
-                    ? `<span class="preset-name">${escapeHTML(p.name)}</span>`
+                    ? `<span class="preset-name">${escapeHtml(p.name)}</span>`
                     : ""
                   }
                   <span class="preset-chain">${chainLabel(p)}</span>
@@ -5781,14 +5791,14 @@
         `}
         <div class="actions">
           <button type="button" class="btn-primary" data-act="generic-apply">${tr109("Appliquer", "Apply")}</button>
-          ${cfg?.lists?.enabled === false ? "" : `<button type="button" class="btn-secondary" data-act="generic-save">${escapeHTML(tr109("Mémoriser", "Save"))}</button>`}
+          ${cfg?.lists?.enabled === false ? "" : `<button type="button" class="btn-secondary" data-act="generic-save">${escapeHtml(tr109("Mémoriser", "Save"))}</button>`}
           <button type="button" class="btn-ghost" data-act="generic-clear">${tr109("Vider", "Clear")}</button>
         </div>
         <div class="status" data-generic-status></div>
         ${cfg?.lists?.enabled === false ? "" : `
           <hr class="divider">
           <div class="presets-title">
-            <span>${escapeHTML(tr109("Mémorisations", "Saved selections"))}</span>
+            <span>${escapeHtml(tr109("Mémorisations", "Saved selections"))}</span>
             <span class="presets-count" data-generic-presets-count></span>
           </div>
           <div class="presets-actions">
@@ -6099,8 +6109,8 @@
           return findItem109(model.itemsById.get(fieldCfg.id) || [], raw)?.label || raw || "";
         }).filter(Boolean);
         return `<div class="preset-item" data-generic-preset="${index}">
-          <span class="preset-text">${preset.name ? `<span class="preset-name">${escapeHTML(preset.name)}</span>` : ""}
-          <span class="preset-chain">${escapeHTML(labels.join(" › "))}</span></span>
+          <span class="preset-text">${preset.name ? `<span class="preset-name">${escapeHtml(preset.name)}</span>` : ""}
+          <span class="preset-chain">${escapeHtml(labels.join(" › "))}</span></span>
           <button type="button" class="preset-rename" data-generic-rename="${index}" title="Renommer">✎</button>
           <button type="button" class="preset-del" data-generic-delete="${index}" title="Supprimer">×</button>
         </div>`;

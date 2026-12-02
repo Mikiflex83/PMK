@@ -151,10 +151,20 @@
             .toLowerCase();
     }
 
-    function escapeHTML(value) {
+    function escapeHtml(value) {
         return String(value ?? "").replace(/[&<>"']/g, function (char) {
             return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char];
         });
+    }
+
+    function escapeHTML(strings) {
+        var out = "";
+        var values = Array.prototype.slice.call(arguments, 1);
+        for (var i = 0; i < strings.length; i++) {
+            out += strings[i];
+            if (i < values.length) out += escapeHtml(values[i]);
+        }
+        return out;
     }
 
     function getJSON(key, fallback) {
@@ -1109,11 +1119,11 @@
         row.innerHTML = escapeHTML`
             <div class="combo-wrap">
                 ${isInput
-                    ? `<input type="text" class="combo-input text-input" placeholder="${escapeHTML(placeholder)}" autocomplete="off">`
-                    : `<select class="combo-input">${!hasEmpty ? `<option value="">${escapeHTML(placeholder)}</option>` : ""}${normalOptions.map(function (o) { return `<option value="${escapeHTML(o.value)}">${escapeHTML(o.label || o.value)}</option>`; }).join("")}</select>`}
+                    ? `<input type="text" class="combo-input text-input" placeholder="${escapeHtml(placeholder)}" autocomplete="off">`
+                    : `<select class="combo-input">${!hasEmpty ? `<option value="">${escapeHtml(placeholder)}</option>` : ""}${normalOptions.map(function (o) { return `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label || o.value)}</option>`; }).join("")}</select>`}
                 <button type="button" class="combo-clear" tabindex="-1" title="${tr("Vider le champ du panneau", "Clear the panel field")}">×</button>
             </div>
-            ${showClearCheckbox ? `<label class="clear-checkbox" title="${escapeHTML(tr("Cocher pour demander à Koha d’effacer ce champ lors de l’application", "Check to ask Koha to clear this field when applying"))}"><input type="checkbox" class="clear-checkbox-input"><span>${escapeHTML(tr("Vider", "Clear"))}</span></label>` : ""}
+            ${showClearCheckbox ? `<label class="clear-checkbox" title="${escapeHtml(tr("Cocher pour demander à Koha d’effacer ce champ lors de l’application", "Check to ask Koha to clear this field when applying"))}"><input type="checkbox" class="clear-checkbox-input"><span>${escapeHtml(tr("Vider", "Clear"))}</span></label>` : ""}
         `;
         const input = row.querySelector(".combo-input");
         const clearBtn = row.querySelector(".combo-clear");
@@ -1154,7 +1164,7 @@
                 const existing = input.value;
                 const list = Array.isArray(items) ? items : [];
                 const empty = list.some(function (o) { return String(o.value) === ""; });
-                input.innerHTML = escapeHTML`${!empty ? `<option value="">${escapeHTML(placeholder)}</option>` : ""}${list.map(function (o) { return `<option value="${escapeHTML(o.value)}">${escapeHTML(o.label || o.value)}</option>`; }).join("")}`;
+                input.innerHTML = escapeHTML`${!empty ? `<option value="">${escapeHtml(placeholder)}</option>` : ""}${list.map(function (o) { return `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label || o.value)}</option>`; }).join("")}`;
                 if (existing && Array.from(input.options).some(function (o) { return String(o.value) === String(existing); })) input.value = existing;
             },
             setValue: function (newValue, silent) {
@@ -1303,7 +1313,7 @@
         }
 
         const rowsHtml = fields.map(function (field) {
-            return `<div class="row" data-row="${escapeHTML(field.id)}"><label>${escapeHTML(fieldLabel(field))}</label></div>`;
+            return `<div class="row" data-row="${escapeHtml(field.id)}"><label>${escapeHtml(fieldLabel(field))}</label></div>`;
         }).join("");
         const legacyMode = String(currentConfig.presets.mode || "legacyNamed") === "legacyNamed";
         root.innerHTML = escapeHTML`
@@ -1324,7 +1334,7 @@
                 <div class="presets-title"><span>${tr("Mémorisations", "Presets")}</span><span class="presets-count" id="koha_items_presets_count"></span></div>
                 <div class="presets-actions"><span class="note-presets">${legacyMode ? tr("Sélectionnez une liste ou créez-en une.", "Select or create a list.") : tr("La liste est déterminée automatiquement par le mode configuré.", "The list is selected automatically by the configured mode.")}</span><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn-secondary btn-small" data-act="togglePresetControls">${tr("Options", "Options")}</button></div></div>
                 <div class="preset-controls" id="koha_items_preset_controls">
-                    ${legacyMode ? `<div class="row" data-row="ownerSelect"><label>${escapeHTML(tr("Liste nominative", "Named list"))}</label><select class="combo-input" data-owner-select style="width:100%"></select></div><div class="row" data-row="owner"><label>${escapeHTML(tr("Créer une liste", "Create list"))}</label><div style="display:flex;gap:8px;align-items:center"><input type="text" class="combo-input" data-owner-input placeholder="${escapeHTML(tr("Nom Prénom (requis)", "Full name (required)"))}"><button type="button" class="btn-secondary btn-small" data-act="createList">${escapeHTML(tr("Créer liste", "Create list"))}</button></div></div>` : `<div class="modal-note">${escapeHTML(currentConfig.presets.mode === "kohaUser" ? tr("Mémorisations liées automatiquement au compte Koha connecté.", "Presets automatically linked to the signed-in Koha account.") : tr("Mémorisations communes à tous les utilisateurs.", "Presets shared by all users."))}</div>`}
+                    ${legacyMode ? `<div class="row" data-row="ownerSelect"><label>${escapeHtml(tr("Liste nominative", "Named list"))}</label><select class="combo-input" data-owner-select style="width:100%"></select></div><div class="row" data-row="owner"><label>${escapeHtml(tr("Créer une liste", "Create list"))}</label><div style="display:flex;gap:8px;align-items:center"><input type="text" class="combo-input" data-owner-input placeholder="${escapeHtml(tr("Nom Prénom (requis)", "Full name (required)"))}"><button type="button" class="btn-secondary btn-small" data-act="createList">${escapeHtml(tr("Créer liste", "Create list"))}</button></div></div>` : `<div class="modal-note">${escapeHtml(currentConfig.presets.mode === "kohaUser" ? tr("Mémorisations liées automatiquement au compte Koha connecté.", "Presets automatically linked to the signed-in Koha account.") : tr("Mémorisations communes à tous les utilisateurs.", "Presets shared by all users."))}</div>`}
                 </div>
                 <div class="preset-list" id="koha_items_presets"></div>
             </div>
@@ -1487,7 +1497,7 @@
             box.className = PANEL_ID + "_modal_content";
             box.id = PANEL_ID + "_modal_content";
             box.style.cssText = "width:100%;max-width:560px;max-height:84vh;box-sizing:border-box;position:relative;isolation:isolate;transform:translateZ(0)";
-            box.innerHTML = escapeHTML`<h3>${tr("📋 Confirmer la copie depuis les exemplaires existants", "📋 Confirm copy from existing items")}</h3><p style="color:#475069;font-size:13px">${tr("Les valeurs suivantes seront préparées dans le panneau. Vous pourrez ensuite les transférer dans Koha avec le bouton Appliquer du panneau :", "The following values will be prepared in the panel. You can then transfer them to Koha with Apply:")}</p><ul>${ids.map(function (id) { const field = fields.find(function (f) { return f.id === id; }); return `<li><strong>${escapeHTML(fieldLabel(field))}</strong> → <span style="color:#408540;font-weight:600">"${escapeHTML(values[id])}"</span></li>`; }).join("")}</ul><div class="modal-note">${tr("Règle par défaut : majorité stricte, au moins 2 occurrences, aucune égalité.", "Default rule: strict majority, at least 2 occurrences, no tie.")}</div><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${tr("Annuler", "Cancel")}</button><button class="btn-confirm" data-act="modalConfirm">${tr("Préparer", "Prepare")}</button></div>`;
+            box.innerHTML = escapeHTML`<h3>${tr("📋 Confirmer la copie depuis les exemplaires existants", "📋 Confirm copy from existing items")}</h3><p style="color:#475069;font-size:13px">${tr("Les valeurs suivantes seront préparées dans le panneau. Vous pourrez ensuite les transférer dans Koha avec le bouton Appliquer du panneau :", "The following values will be prepared in the panel. You can then transfer them to Koha with Apply:")}</p><ul>${ids.map(function (id) { const field = fields.find(function (f) { return f.id === id; }); return `<li><strong>${escapeHtml(fieldLabel(field))}</strong> → <span style="color:#408540;font-weight:600">"${escapeHtml(values[id])}"</span></li>`; }).join("")}</ul><div class="modal-note">${tr("Règle par défaut : majorité stricte, au moins 2 occurrences, aucune égalité.", "Default rule: strict majority, at least 2 occurrences, no tie.")}</div><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${tr("Annuler", "Cancel")}</button><button class="btn-confirm" data-act="modalConfirm">${tr("Préparer", "Prepare")}</button></div>`;
             modal.appendChild(box); document.body.appendChild(modal);
             box.querySelector('[data-act="modalCancel"]').addEventListener("click", function () { modal.remove(); status.textContent = tr("Copie annulée.", "Copy cancelled."); });
             box.querySelector('[data-act="modalConfirm"]').addEventListener("click", function () {
@@ -1515,7 +1525,7 @@
             pmkSetHTML(presetsList, presets.map(function (preset, index) {
                 const name = preset.presetName || tr("Mémorisation ", "Preset ") + (index + 1);
                 const summary = fields.filter(function (field) { return preset[field.id] !== undefined; }).map(function (field) { return fieldLabel(field) + ": " + normalizeFieldValue(field, preset[field.id]); }).join(" | ");
-                return `<div class="preset-item" data-idx="${index}"><span class="preset-text"><b>${escapeHTML(name)}</b><span class="preset-fields">${escapeHTML(summary)}</span></span><button type="button" class="preset-del" data-del="${index}" title="${escapeHTML(tr("Supprimer", "Delete"))}">×</button></div>`;
+                return `<div class="preset-item" data-idx="${index}"><span class="preset-text"><b>${escapeHtml(name)}</b><span class="preset-fields">${escapeHtml(summary)}</span></span><button type="button" class="preset-del" data-del="${index}" title="${escapeHtml(tr("Supprimer", "Delete"))}">×</button></div>`;
             }).join(""));
         }
 
@@ -1526,7 +1536,7 @@
             if (!ok) { status.textContent = tr("Koha indisponible : l’assistant reste fonctionnel, mais les listes partagées ne peuvent pas être chargées.", "Koha unavailable: the assistant still works, but shared lists cannot be loaded."); return; }
             try {
                 const owners = await listKohaOwners();
-                ownerSelect.innerHTML += escapeHTML`${owners.map(function (o) { return `<option value="${escapeHTML(o.id)}">${escapeHTML(o.ownerName)}</option>`; }).join("")}`;
+                ownerSelect.innerHTML += escapeHTML`${owners.map(function (o) { return `<option value="${escapeHtml(o.id)}">${escapeHtml(o.ownerName)}</option>`; }).join("")}`;
                 const saved = currentConfig.presets.rememberSelectedList !== false ? getJSON(SELECTED_OWNER_KEY, "") : "";
                 if (saved && owners.some(function (o) { return o.id === saved; })) { ownerSelect.value = saved; await loadPresetOwner(saved); }
                 else status.textContent = tr(`Listes nominatives chargées (${owners.length}).`, `Named lists loaded (${owners.length}).`);
