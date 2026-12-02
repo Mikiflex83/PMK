@@ -5,14 +5,22 @@
 # Au-delà : audit statique, absence de Firebase, et, si Playwright est installé,
 # ouverture de chaque module sans enregistrement.
 #
-# Depuis Ubuntu :
-#   bash /mnt/c/Users/la_lo/Desktop/PMK/dev/koha/run-ktd-plan.sh
+# Depuis le clone :
+#   bash dev/koha/run-ktd-plan.sh
 # Le cycle d'édition du billet (réinstallation + redémarrage de Plack) :
-#   bash .../run-ktd-plan.sh --reinstall
+#   bash dev/koha/run-ktd-plan.sh --reinstall
+#
+# Variables utiles :
+#   PMK_ROOT          racine du clone (détectée depuis ce script si absente)
+#   PLUGINS_DIR       parent monté par KTD --plugins (défaut: ~/git/koha-plugins)
+#   PMK_PLUGIN_STAGE  doit être $PLUGINS_DIR/pmk si défini (voir resolve-stage.sh)
+#   PMK_KOHA_USER / PMK_KOHA_PASSWORD  compte professionnel pour le smoke HTTP
 set -euo pipefail
 
-ROOT="${PMK_ROOT:-/mnt/c/Users/la_lo/Desktop/PMK}"
-STAGE="${HOME}/git/koha-plugins/pmk"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=resolve-stage.sh
+source "${SCRIPT_DIR}/resolve-stage.sh"
+ROOT="${PMK_ROOT:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
 REINSTALL=0
 if [ "${1:-}" = "--reinstall" ]; then REINSTALL=1; fi
 
@@ -23,8 +31,9 @@ mark() { printf '%s\t%s\n' "$1" "$2"; }
 note "Instance KTD pmk"
 docker inspect -f '{{.State.Status}}' pmk-koha-1 pmk-db-1 >/dev/null
 test -f "${STAGE}/Koha/Plugin/PimpMyKoha.pm"
+# Host stage and container mount must be the same tree ($PLUGINS_DIR/pmk).
 docker exec pmk-koha-1 test -f /kohadevbox/plugins/pmk/Koha/Plugin/PimpMyKoha.pm
-mark OK "plugin monté dans /kohadevbox/plugins/pmk"
+mark OK "plugin monté dans /kohadevbox/plugins/pmk (stage=${STAGE})"
 
 note "Synchronisation des tests et des fichiers QA"
 rm -rf "${STAGE}/t"
@@ -131,8 +140,6 @@ note "Audit statique et absence de Firebase"
 NODE=""
 if command -v node >/dev/null 2>&1; then NODE=node
 elif command -v node.exe >/dev/null 2>&1; then NODE=node.exe
-elif [ -x "/mnt/c/nvm4w/nodejs/node.exe" ]; then NODE="/mnt/c/nvm4w/nodejs/node.exe"
-elif [ -x "/mnt/c/Program Files/nodejs/node.exe" ]; then NODE="/mnt/c/Program Files/nodejs/node.exe"
 fi
 if [ -n "${NODE}" ]; then
   if (cd "${ROOT}" && "${NODE}" tests/audit.cjs); then mark OK "audit"; else mark FAIL "audit"; fail=1; fi

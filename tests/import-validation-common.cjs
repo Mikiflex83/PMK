@@ -25,8 +25,8 @@ const OUT=path.join(ROOT,'tests/validation/import-validation-common.json');
   });
   await browser.close();
   const settings=fs.readFileSync(path.join(ROOT,'138-pages-settings.js'),'utf8');
-  const migration=fs.readFileSync(path.join(ROOT,'plugin/Koha/Plugin/PimpMyKoha/migration.js'),'utf8');
-  const nativeData=fs.readFileSync(path.join(ROOT,'plugin/Koha/Plugin/PimpMyKoha/native-data.js'),'utf8');
+  const migration=fs.readFileSync(path.join(ROOT,'Koha/Plugin/PimpMyKoha/migration.js'),'utf8');
+  const nativeData=fs.readFileSync(path.join(ROOT,'Koha/Plugin/PimpMyKoha/native-data.js'),'utf8');
   const checks={
     unknownFieldsPreserved:results.valid.custom.future===true,
     malformedJsonRejected:!results.malformed.ok&&results.malformed.message.includes('JSON malformé'),

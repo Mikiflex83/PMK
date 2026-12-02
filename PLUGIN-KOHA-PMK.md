@@ -36,10 +36,21 @@ Une mise à jour ne les réinitialise pas. Le code de désinstallation n’effac
 ces tables. Sauvegarder la base Koha reste nécessaire pour une sauvegarde
 complète : le paquet KPZ contient le code, pas les données de l’établissement.
 
+## Layout source et détection kohaqa
+
+Le dépôt expose `Koha/Plugin/PimpMyKoha.pm` à la **racine** (`use base qw(Koha::Plugins::Base)`).
+C’est le critère attendu par kohaqa (profil plugins) et par un montage `PLUGINS_DIR`.
+Le constructeur `plugin/build.py` copie cet arbre vers un stage / KPZ et y ajoute
+`manifest.json` plus `assets/`. Installer depuis le clone sans build laisse le
+bootstrap sans manifeste.
+
+Pour un relecteur externe : [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
+
 ## Préparer et lancer l’instance isolée
 
 Prérequis : Docker et Compose, Python 3, Git ; espace disque suffisant pour Koha
-et sa base de test. Depuis le dossier du projet :
+et sa base de test. Les scripts sous `dev/koha/` déterminent `PMK_ROOT` depuis
+leur emplacement (plus de chemin machine hardcodé). Depuis le dossier du projet :
 
 ```sh
 python3 dev/koha/prepare.py --work /chemin/vers/travail-pmk

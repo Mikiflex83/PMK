@@ -7,7 +7,8 @@ use File::Find;
 use FindBin;
 
 my $root = "$FindBin::Bin/..";
-$root = "$root/plugin" if !-d "$root/Koha" && -d "$root/plugin/Koha";
+die "layout attendu: Koha/Plugin a la racine du depot\n"
+  unless -f "$root/Koha/Plugin/PimpMyKoha.pm";
 my @perl;
 find(sub { push @perl, $File::Find::name if /\.pm\z/ }, "$root/Koha");
 ok(@perl, 'modules Perl du plugin présents');

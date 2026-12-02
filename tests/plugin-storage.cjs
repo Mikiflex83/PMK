@@ -27,7 +27,7 @@ const root=path.resolve(__dirname,'..');
  });
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/mainpage.pl');
-  await page.addScriptTag({path:root+'/plugin/Koha/Plugin/PimpMyKoha/storage.js'});
+  await page.addScriptTag({path:root+'/Koha/Plugin/PimpMyKoha/storage.js'});
   await page.addScriptTag({path:root+'/000-pmk-config-firestore.js'});
   await page.evaluate(()=>PMKConfig.registerModule({id:'native-test',name:'Native storage test',schemaVersion:1,defaults:{enabled:true,option:7},schema:[]}));
   assert.equal(await page.evaluate(async()=>(await PMKConfig.getConfig('native-test')).personal.keep),42);

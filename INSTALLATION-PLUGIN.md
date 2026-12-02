@@ -7,13 +7,16 @@ Installez le KPZ de l’étiquette `v0.5.3`. C’est le canal stable : il ne con
 
 Le paquet se télécharge depuis la release GitHub du même nom. Il est prévu pour Koha 25.11 professionnel, UNIMARC et MariaDB 10.11. Les limites figurent dans [la recette](RECETTE-PLUGIN-KOHA.md).
 
+Installer **uniquement** depuis un KPZ ou un stage produit par `plugin/build.py` (jamais depuis le clone brut seul) : le manifeste et le bundle d’autoload sont générés à la construction. Pour une validation kohaqa / KTD par un tiers, suivre [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
+
 1. Sauvegarder Koha, les fichiers personnalisés et le contenu exact d’IntranetUserJS/IntranetUserCSS. Commencer sur une copie de la production.
 2. Si PMK fonctionne déjà sans plugin, exécuter d’abord `dev/migration/export-production.js` comme décrit dans [la procédure de transition](TRANSITION-NON-PLUGIN-VERS-PLUGIN.md). Conserver le JSON privé et vérifier qu’il est complet.
-3. Vérifier que les plugins sont autorisés (`enable_plugins`), puis téléverser le KPZ dans **Outils → Plugins** avec les permissions nécessaires. Koha peut nécessiter un rechargement des routes par redémarrage de Plack.
-4. Ouvrir **PimpMyKoha** dans le menu de l’utilisateur. Le plugin démarre tout de suite. Chaque module reste éteint tant qu’il n’est pas activé. Une mise à jour conserve l’état déjà choisi.
-5. Pour une transition, ouvrir **Ancienne installation** sur cette page, importer le fichier de sauvegarde, puis vérifier la relecture. Une installation neuve n’a rien à importer.
-6. Après la recette, retirer uniquement l’ancien chargeur PMK d’IntranetUserJS s’il est encore présent. Recharger les postes. Les deux chargeurs ne doivent pas exécuter PMK simultanément.
-7. La configuration courante est accessible depuis l’interface PMK et `/cgi-bin/koha/mainpage.pl?pmk_admin=1`. L’accueil des pages internes est `/cgi-bin/koha/mainpage.pl?pmk_page=hub`.
+3. Vérifier que les plugins sont autorisés (`enable_plugins`), puis téléverser le KPZ dans **Outils → Plugins** avec les permissions nécessaires. Koha peut nécessiter un rechargement des routes par redémarrage de Plack (`koha-plack --restart <instance>`).
+4. Contrôler que `/api/v1/contrib/pmk/static/bootstrap.js` répond en session professionnelle. Sans manifeste dans le paquet, le bootstrap affiche une alerte.
+5. Ouvrir **PimpMyKoha** dans le menu de l’utilisateur. Le plugin démarre tout de suite. Chaque module reste éteint tant qu’il n’est pas activé. Une mise à jour conserve l’état déjà choisi.
+6. Pour une transition, ouvrir **Ancienne installation** sur cette page, importer le fichier de sauvegarde, puis vérifier la relecture. Une installation neuve n’a rien à importer.
+7. Après la recette, retirer uniquement l’ancien chargeur PMK d’IntranetUserJS s’il est encore présent. Recharger les postes. Les deux chargeurs ne doivent pas exécuter PMK simultanément.
+8. La configuration courante est accessible depuis l’interface PMK et `/cgi-bin/koha/mainpage.pl?pmk_admin=1`. L’accueil des pages internes est `/cgi-bin/koha/mainpage.pl?pmk_page=hub`.
 
 Le stockage des configurations, listes, rendez-vous, journal, compteurs et anciens référentiels Firebase est natif Koha. Aucun compte, SDK ni service Firebase n’est requis par le plugin, y compris pour les Autorités. Le script d’export historique, séparé et manuel, lit les anciens services uniquement pour préparer leur reprise.
 

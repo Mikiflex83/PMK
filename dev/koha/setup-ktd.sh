@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Prepare the official KTD instance used to develop the PMK plugin.
 # Safe to run again. Does not delete the older kohadev stack or its database.
+#
+# PMK_ROOT defaults to the repository that contains this script.
+# Optional overrides: PROJECTS_DIR, KTD_HOME, KOHA_SRC, PLUGINS_DIR, PMK_PLUGIN_STAGE.
 set -euo pipefail
 
-PROJECTS_DIR="${HOME}/git"
-KTD_HOME="${PROJECTS_DIR}/koha-testing-docker"
-KOHA_MAIN="${PROJECTS_DIR}/koha"
-KOHA_SRC="${PROJECTS_DIR}/koha-25.11"
-PLUGINS_DIR="${PROJECTS_DIR}/koha-plugins"
-PMK_ROOT="/mnt/c/Users/la_lo/Desktop/PMK"
-STAGE="${PLUGINS_DIR}/pmk"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=resolve-stage.sh
+source "${SCRIPT_DIR}/resolve-stage.sh"
+PMK_ROOT="${PMK_ROOT:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
+KTD_HOME="${KTD_HOME:-${PROJECTS_DIR}/koha-testing-docker}"
+KOHA_MAIN="${KOHA_MAIN:-${PROJECTS_DIR}/koha}"
+KOHA_SRC="${KOHA_SRC:-${PROJECTS_DIR}/koha-25.11}"
 
 echo "== docker =="
 docker compose version
@@ -95,13 +98,16 @@ PY
 sed -i 's/\r$//' "${KTD_HOME}/.env"
 
 echo "Compose override: ${PMK_ROOT}/dev/koha/docker-compose.custom.yml"
+echo "PMK_ROOT=${PMK_ROOT}"
 
 echo "== plugin stage =="
 mkdir -p "${PLUGINS_DIR}"
 python3 "${PMK_ROOT}/plugin/build.py" \
+  --channel stable \
   --stage "${STAGE}" \
-  --output "${PLUGINS_DIR}/PimpMyKoha-plugin-0.4.0.kpz"
+  --output "${PLUGINS_DIR}/PimpMyKoha-stable.kpz"
 test -f "${STAGE}/Koha/Plugin/PimpMyKoha.pm"
+test -f "${STAGE}/Koha/Plugin/PimpMyKoha/manifest.json"
 
 # The previous kohadev database container restarts with Docker and uses RAM.
 # Its volume is left intact.
@@ -114,3 +120,4 @@ fi
 echo "PREPARE_OK"
 echo "SYNC_REPO=${KOHA_SRC}"
 echo "PLUGINS_DIR=${PLUGINS_DIR}"
+echo "PMK_PLUGIN_STAGE=${STAGE}"

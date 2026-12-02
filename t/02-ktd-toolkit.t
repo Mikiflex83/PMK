@@ -6,8 +6,10 @@ use Test::More;
 use FindBin;
 
 my $root = "$FindBin::Bin/..";
-my $source = -d "$root/plugin/Koha";
-my $plugin_root = $source ? "$root/plugin" : $root;
+# True in the source checkout (build tooling present); false in a staged KPZ tree.
+my $source = -f "$root/plugin/build.py";
+my $plugin_root = $root;
+ok( -f "$plugin_root/Koha/Plugin/PimpMyKoha.pm", 'Koha/Plugin/PimpMyKoha.pm is at the repository root' );
 
 my $qa = slurp("$root/.kohaqarc");
 like( $qa, qr/commit_subject_pattern:/,           '.kohaqarc declares a commit pattern' );
@@ -23,6 +25,7 @@ like( $spell, qr/^KTD\r?$/m,    '.codespell-ignore lists KTD' );
 like( $spell, qr/^plugin\r?$/m, '.codespell-ignore lists plugin' );
 
 my $plugin = slurp("$plugin_root/Koha/Plugin/PimpMyKoha.pm");
+like( $plugin, qr/Koha::Plugins::Base/,  'entry point inherits Koha::Plugins::Base' );
 like( $plugin, qr/^=head1 NAME/m,        'the plugin has POD' );
 like( $plugin, qr/^=head1 DESCRIPTION/m, 'the plugin describes itself' );
 like( $plugin, qr/sub configure/,        'configure is implemented' );

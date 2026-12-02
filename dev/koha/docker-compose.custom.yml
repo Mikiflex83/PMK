@@ -12,7 +12,8 @@ services:
       memcached:
         condition: service_started
     volumes:
-      - /mnt/c/Users/la_lo/Desktop/PMK/dev/koha/runtime.sh:/pmk-runtime.sh:ro
+      # Relative to this compose file (dev/koha/), portable on any host.
+      - ./runtime.sh:/pmk-runtime.sh:ro
   db:
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

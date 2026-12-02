@@ -4,7 +4,7 @@ from pathlib import Path
 import json,re,sys
 root=Path(__file__).resolve().parent.parent
 files=list(root.glob('*.js'))
-for folder in ['138-pages','137-widgets','guides','plugin/Koha/Plugin/PimpMyKoha']:
+for folder in ['138-pages','137-widgets','guides','Koha/Plugin/PimpMyKoha']:
  files+=list((root/folder).rglob('*.js'))
 patterns=[r'(?:https?:)?//[^\s"\'<>\\]*(?:firebaseio\.com|firebasedatabase\.app|firebaseapp\.com|firebasestorage\.app)',r'gstatic\.com/firebasejs',r'firestore\.googleapis\.com',r'(?:identitytoolkit|securetoken|firebasestorage)\.googleapis\.com',r'from\s+["\']firebase(?:/|["\'])',r'import\s*\(\s*["\']firebase(?:/|["\'])',r'\b(?:initializeApp|getFirestore|getAuth|signInAnonymously)\s*\(']
 violations=[]
@@ -25,7 +25,7 @@ for name in ['items','loans','patrons','serials']:
  assert 'Partage facultatif' not in source,name
  assert 'Firebase reçoit' not in source,name
 assert not any((root/'dev/koha'/name).exists() for name in ['firebase.json','firestore-test.rules','start-auth-emulator.cjs'])
-version=re.search(r"our \$VERSION = '([^']+)'",(root/'plugin/Koha/Plugin/PimpMyKoha.pm').read_text(encoding='utf-8')).group(1)
+version=re.search(r"our \$VERSION = '([^']+)'",(root/'Koha/Plugin/PimpMyKoha.pm').read_text(encoding='utf-8')).group(1)
 report={'passed':True,'pluginVersion':version,'scriptsScanned':len(files),'serviceCalls':0,'externalSdkImports':0,'authoritiesLearningRemoved':True,'retiredSharingControlsRemoved':True,'firebaseEmulatorRequired':False}
 (root/'tests/validation/firebase-free.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report))

@@ -69,6 +69,11 @@ jobs:
         working-directory: tests
         run: npm test
 
+      - name: Vérifier le layout plugin reconnu par kohaqa
+        run: |
+          test -f Koha/Plugin/PimpMyKoha.pm
+          grep -q 'Koha::Plugins::Base' Koha/Plugin/PimpMyKoha.pm
+
       - name: Contrôles Perl du toolkit KTD
         run: prove -v t/00-boundaries.t t/02-ktd-toolkit.t t/03-migration-request.t
 
@@ -77,7 +82,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libperl-critic-perl
           perlcritic --severity 4 --verbose 8 \
-            plugin/Koha/Plugin/PimpMyKoha.pm \
+            Koha/Plugin/PimpMyKoha.pm \
             t/00-boundaries.t \
             t/01-metadata.t \
             t/02-ktd-toolkit.t
