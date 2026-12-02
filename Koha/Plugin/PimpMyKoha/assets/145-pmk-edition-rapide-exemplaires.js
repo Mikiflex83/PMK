@@ -127,13 +127,33 @@
     clearTimeout(box._timer);
     box._timer = setTimeout(() => { box.textContent = ''; box.className = ''; }, 6000);
   }
+  function csrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.content
+      || document.querySelector('input[name="csrf_token"]')?.value
+      || '';
+  }
   async function request(path, options = {}) {
     const endpoint = API + path;
+    const method = String(options.method || 'GET').toUpperCase();
+    const headers = {
+      Accept: 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.headers || {})
+    };
+    // Koha REST rejects cookie-auth mutating calls without CSRF (24.05+).
+    if (method !== 'GET' && method !== 'HEAD') {
+      const token = csrfToken();
+      if (token) {
+        headers['CSRF-TOKEN'] = token;
+        headers['X-CSRF-Token'] = token;
+      }
+    }
     let response;
     try { response = await fetch(endpoint, {
       credentials: 'same-origin',
       ...options,
-      headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) }
+      method,
+      headers
     }); } catch (err) { throw new Error('Connexion API impossible : ' + endpoint + ' — ' + err.message); }
     if (!response.ok) {
       let detail = '';

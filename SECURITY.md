@@ -35,6 +35,17 @@ La CI exécute `perlcritic --profile dev/koha-perlcriticrc` sur `Koha/Plugin/Pim
 
 Les modules Perl du plugin doivent passer `Perl::Critic` avec la politique `ValuesAndExpressions::PreventSQLInjection` (profil `dev/perlcritic-prevent-sqli.rc`). Les noms de tables et colonnes sont des littéraux ou passent par `DBI->quote_identifier` ; les valeurs utilisent des placeholders.
 
+## CSRF (actions à effet)
+
+Les écritures staff qui utilisent la session cookie Koha doivent envoyer le jeton CSRF (meta `csrf-token` ou champ `csrf_token`), typiquement en en-tête `CSRF-TOKEN` / `X-CSRF-Token` pour l’API REST, ou en champ de formulaire pour les POST CGI.
+
+Surfaces déjà couvertes (inventaire non exhaustif) :
+
+- `assets/051-alert-doc-retour-perdu.js`, `119-multi-transfert.js`, `140-authorised-values-bulk-import.js`, `141-modif-grille-par-lot.js`, `146-checkout-status-correction-pmk.js`, `151-gestion-permissions.js`, pages 138 concernées, `PMK-abonnements-France-Publications-v0.1.0.js` ;
+- `assets/145-pmk-edition-rapide-exemplaires.js` (PUT REST avec en-têtes CSRF).
+
+Les lectures `GET` et les appels serveur-à-serveur (ex. NEDAP via `Nedap.pm`) n’utilisent pas ce jeton navigateur. Un inventaire exhaustif de toutes les écritures JS reste une dette Advent / store, hors mur `FAIL_ON : security` documenté.
+
 ## XSS (interface)
 
 Helpers livrés :
