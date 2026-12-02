@@ -123,22 +123,14 @@
     }
 
 
-    function escapeHtml(value) {
-        return String(
-            value == null ? "" : value
-        ).replace(
-            /[&<>"']/g,
-            function (char) {
-                return {
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#039;"
-                }[char];
-            }
-        );
-    }
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    };
 
 
     /* =========================================================

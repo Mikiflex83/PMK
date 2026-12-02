@@ -668,7 +668,8 @@
         return /\/(?:stage-marc-import|manage-marc-import)\.pl$/i.test(path || '');
     }
     function escapeTourText(value) {
-        return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/\n/g, '<br>');
+        const escape = (window.PMKEscape && window.PMKEscape.escapeHtml) || (raw => String(raw).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])));
+        return escape(value).replace(/\n/g, '<br>');
     }
     function pickTourElement(ctx) {
         const tour = ctx.rootObject.customTours[Number(ctx.fieldPath[1])];
