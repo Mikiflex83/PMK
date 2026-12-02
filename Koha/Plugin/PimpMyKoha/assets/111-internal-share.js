@@ -295,11 +295,15 @@
     }
 
     function lang() {
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === 'function') {
+            try { return window.PMKConfig.getLanguage() === 'en' ? 'en' : 'fr'; } catch (_) {}
+        }
         const raw = String(document.documentElement.lang || '').toLowerCase();
         return raw.indexOf('en') === 0 ? 'en' : 'fr';
     }
 
     function tr(fr, en) {
+        if (window.PMKConfig && typeof window.PMKConfig.tr === 'function') return window.PMKConfig.tr(fr, en);
         return lang() === 'en' ? (en || fr || '') : (fr || en || '');
     }
 

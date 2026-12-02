@@ -149,8 +149,11 @@
     }
 
     function language() {
-        var lang = String(document.documentElement.lang || '').toLowerCase();
-        return lang.indexOf('en') === 0 ? 'en' : 'fr';
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === 'function') {
+            try { return window.PMKConfig.getLanguage() === 'en' ? 'en' : 'fr'; } catch (_) {}
+        }
+        const value = String(document.documentElement.lang || navigator.language || 'fr').toLowerCase();
+        return value.startsWith('en') ? 'en' : 'fr';
     }
 
     function t(fr, en) {

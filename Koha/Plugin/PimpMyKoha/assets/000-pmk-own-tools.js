@@ -13,10 +13,14 @@
     let queued = false;
 
     function french() {
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === 'function') {
+            try { return window.PMKConfig.getLanguage() !== 'en'; } catch (_) {}
+        }
         return !String(document.documentElement.lang || '').toLowerCase().startsWith('en');
     }
 
     function text(fr, en) {
+        if (window.PMKConfig && typeof window.PMKConfig.tr === 'function') return window.PMKConfig.tr(fr, en);
         return french() ? fr : en;
     }
 

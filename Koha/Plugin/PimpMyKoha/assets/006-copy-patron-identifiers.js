@@ -1069,28 +1069,46 @@
 
     function copyToast(message, ok, rule, value) {
         if (!rule || rule.feedbackEnabled === false) return;
+        const duration = Math.max(300, Math.min(15000, Number(rule.feedbackDurationMs) || 2500));
+        const style = {position:'fixed', top:'auto', bottom:'1rem', right:'1rem', left:'auto',
+            zIndex:'11000', padding:'.85rem 1rem', margin:'0', borderRadius:'.5rem', boxShadow:'0 4px 18px #0003',
+            background:'var(--bs-body-bg, #fff)', border:'1px solid currentColor', width:'max-content',
+            maxWidth:'min(32rem, calc(100vw - 2rem))', fontSize:cleanText(rule.feedbackFontSize) || '0.95rem',
+            color:cleanText(ok ? rule.feedbackSuccessColor : rule.feedbackErrorColor) || (ok ? '#2e7d32' : '#dc3545')};
+        const render = function (toast) {
+            const title = document.createElement('strong');
+            title.textContent = message;
+            title.style.fontWeight = cleanText(rule.feedbackFontWeight) || '600';
+            toast.appendChild(title);
+            if (ok && value !== undefined && value !== '') {
+                const detail = document.createElement('div');
+                detail.textContent = String(value);
+                Object.assign(detail.style, {whiteSpace:'pre-wrap', overflowWrap:'anywhere', maxHeight:'12rem', overflow:'auto', marginTop:'.3rem', color:'var(--bs-body-color, #222)'});
+                toast.appendChild(detail);
+            }
+        };
+        if (window.PMKToast) {
+            return window.PMKToast.show(message, {
+                kind: ok ? 'ok' : 'error',
+                duration: duration,
+                className: FEEDBACK_CLASS + ' pmk-copy-toast ' + (ok ? 'is-ok' : 'is-error'),
+                replaceSelector: '.' + FEEDBACK_CLASS,
+                style: style,
+                role: ok ? 'status' : 'alert',
+                ariaLive: ok ? 'polite' : 'assertive',
+                removeOnClose: true,
+                render: render
+            });
+        }
         document.querySelectorAll('.' + FEEDBACK_CLASS).forEach(node => node.remove());
         const toast = document.createElement('div');
         toast.className = FEEDBACK_CLASS + ' pmk-copy-toast ' + (ok ? 'is-ok' : 'is-error');
         toast.setAttribute('role', ok ? 'status' : 'alert');
         toast.setAttribute('aria-live', ok ? 'polite' : 'assertive');
-        Object.assign(toast.style, {position:'fixed', top:'auto', bottom:'1rem', right:'1rem', left:'auto',
-            zIndex:'11000', padding:'.85rem 1rem', margin:'0', borderRadius:'.5rem', boxShadow:'0 4px 18px #0003',
-            background:'var(--bs-body-bg, #fff)', border:'1px solid currentColor', width:'max-content',
-            maxWidth:'min(32rem, calc(100vw - 2rem))', fontSize:cleanText(rule.feedbackFontSize) || '0.95rem',
-            color:cleanText(ok ? rule.feedbackSuccessColor : rule.feedbackErrorColor) || (ok ? '#2e7d32' : '#dc3545')});
-        const title = document.createElement('strong');
-        title.textContent = message;
-        title.style.fontWeight=cleanText(rule.feedbackFontWeight) || '600';
-        toast.appendChild(title);
-        if (ok && value !== undefined && value !== '') {
-            const detail = document.createElement('div');
-            detail.textContent = String(value);
-            Object.assign(detail.style, {whiteSpace:'pre-wrap', overflowWrap:'anywhere', maxHeight:'12rem', overflow:'auto', marginTop:'.3rem', color:'var(--bs-body-color, #222)'});
-            toast.appendChild(detail);
-        }
+        Object.assign(toast.style, style);
+        render(toast);
         document.body.appendChild(toast);
-        window.setTimeout(() => toast.remove(), Math.max(300, Math.min(15000, Number(rule.feedbackDurationMs) || 2500)));
+        window.setTimeout(() => toast.remove(), duration);
     }
 
     function showFeedback(anchor, ok, rule, value) {

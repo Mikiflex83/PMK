@@ -203,16 +203,11 @@
     }
 
     function language() {
-        const api = pmkApi();
-        if (api && typeof api.getLanguage === "function") {
-            try {
-                const lang = String(api.getLanguage() || "").toLowerCase();
-                if (lang.startsWith("en")) return "en";
-                if (lang.startsWith("fr")) return "fr";
-            } catch (_) {}
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
         }
-        const htmlLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
-        return htmlLang.startsWith("en") ? "en" : "fr";
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function t(fr, en) {

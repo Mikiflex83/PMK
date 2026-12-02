@@ -159,13 +159,22 @@
         D.head.append(el);
     }
     function notify(message, error) {
+        if (error) lastError = message;
+        if (window.PMKToast) {
+            return window.PMKToast.show(message, {
+                kind: error ? 'error' : 'ok',
+                duration: 5500,
+                className: 'pmka150-toast',
+                style: { borderLeftColor: error ? '#b42318' : '#16734e' },
+                removeOnClose: true
+            });
+        }
         const el = D.createElement('div');
         el.className = 'pmka150-toast';
         el.textContent = message;
         el.style.borderLeftColor = error ? '#b42318' : '#16734e';
         D.body.append(el);
         setTimeout(() => el.remove(), 5500);
-        if (error) lastError = message;
     }
     function modal(title, build, urgent) {
         const cover = D.createElement('div');

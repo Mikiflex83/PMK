@@ -143,11 +143,15 @@
     }
 
     function lang() {
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
+        }
         const value = String(document.documentElement.lang || "fr").toLowerCase();
         return value.indexOf("en") === 0 ? "en" : "fr";
     }
 
     function text(fr, en) {
+        if (window.PMKConfig && typeof window.PMKConfig.tr === "function") return window.PMKConfig.tr(fr, en);
         return lang() === "en" ? (en || fr || "") : (fr || en || "");
     }
 
