@@ -436,7 +436,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = className;
-        button.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i> <span></span>';
+        button.innerHTML = escapeHTML`<i class="${icon}" aria-hidden="true"></i> <span></span>`;
         button.querySelector("span").textContent = label;
         return button;
     }
@@ -445,7 +445,7 @@
         const link = document.createElement("a");
         link.className = "btn btn-sm btn-link";
         link.href = editItemUrl(item);
-        link.innerHTML = '<i class="fa fa-pencil" aria-hidden="true"></i> <span></span>';
+        link.innerHTML = escapeHTML`<i class="fa fa-pencil" aria-hidden="true"></i> <span></span>`;
         link.querySelector("span").textContent = t("Modifier l’exemplaire", "Edit item");
         return link;
     }
@@ -571,10 +571,10 @@
 
     async function performAvailabilityUpdate(ui, item, status, statusLabel) {
         ui.card.className = "alert alert-info pmk051-card";
-        ui.meta.innerHTML = "";
+        ui.meta.innerHTML = escapeHTML``;
         const working = document.createElement("span");
         working.className = "pmk051-working";
-        working.innerHTML = '<i class="fa fa-spinner fa-spin" aria-hidden="true"></i><span></span>';
+        working.innerHTML = escapeHTML`<i class="fa fa-spinner fa-spin" aria-hidden="true"></i><span></span>`;
         working.querySelector("span").textContent = t(
             "Vérification de l’exemplaire avant modification…",
             "Checking item before update…"

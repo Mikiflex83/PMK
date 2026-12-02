@@ -348,64 +348,64 @@
         root.setAttribute("role", "dialog");
         root.setAttribute("aria-modal", "true");
         root.setAttribute("aria-labelledby", "pmk138-title");
-        root.innerHTML = `
+        root.innerHTML = escapeHTML`
             <div class="pmk138-panel">
                 <div class="pmk138-head">
-                    <h2 id="pmk138-title"><i class="fa fa-file-import" aria-hidden="true"></i> ${escapeHtml(t.title)}</h2>
-                    <button type="button" class="pmk138-x" id="pmk138-close-x" aria-label="${escapeHtml(t.close)}">&times;</button>
+                    <h2 id="pmk138-title"><i class="fa fa-file-import" aria-hidden="true"></i> ${t.title}</h2>
+                    <button type="button" class="pmk138-x" id="pmk138-close-x" aria-label="${t.close}">&times;</button>
                 </div>
                 <div class="pmk138-body">
                     <div id="pmk138-message" class="pmk138-message" hidden></div>
                     <div class="pmk138-grid">
                         <div>
                             <div class="pmk138-field">
-                                <label for="pmk138-category">${escapeHtml(t.category)}</label>
-                                <select id="pmk138-category"><option value="">${escapeHtml(t.loadingCategories)}</option></select>
+                                <label for="pmk138-category">${t.category}</label>
+                                <select id="pmk138-category"><option value="">${t.loadingCategories}</option></select>
                             </div>
                             <div class="pmk138-field">
-                                <span class="pmk138-label">${escapeHtml(t.source)}</span>
+                                <span class="pmk138-label">${t.source}</span>
                                 <div class="pmk138-modes">
-                                    <label><input type="radio" name="pmk138-mode" value="lines" checked> ${escapeHtml(t.linesMode)}</label>
-                                    <label><input type="radio" name="pmk138-mode" value="csv"> ${escapeHtml(t.csvMode)}</label>
+                                    <label><input type="radio" name="pmk138-mode" value="lines" checked> ${t.linesMode}</label>
+                                    <label><input type="radio" name="pmk138-mode" value="csv"> ${t.csvMode}</label>
                                 </div>
                             </div>
                             <div class="pmk138-field" id="pmk138-file-field" hidden>
-                                <label for="pmk138-file">${escapeHtml(t.file)}</label>
+                                <label for="pmk138-file">${t.file}</label>
                                 <input type="file" id="pmk138-file" accept=".csv,text/csv,text/plain">
                             </div>
                             <div class="pmk138-field">
-                                <label><input type="checkbox" id="pmk138-copy-opac"> ${escapeHtml(t.copyOpac)}</label>
+                                <label><input type="checkbox" id="pmk138-copy-opac"> ${t.copyOpac}</label>
                             </div>
                         </div>
                         <div>
                             <div class="pmk138-field">
-                                <label for="pmk138-source">${escapeHtml(t.content)}</label>
-                                <textarea id="pmk138-source" spellcheck="false" placeholder="${escapeHtml(t.exampleLines)}"></textarea>
-                                <div class="pmk138-hint" id="pmk138-source-hint">${escapeHtml(t.linesHint)}</div>
+                                <label for="pmk138-source">${t.content}</label>
+                                <textarea id="pmk138-source" spellcheck="false" placeholder="${t.exampleLines}"></textarea>
+                                <div class="pmk138-hint" id="pmk138-source-hint">${t.linesHint}</div>
                             </div>
                         </div>
                     </div>
                     <div class="pmk138-actions">
-                        <button type="button" class="btn btn-primary" id="pmk138-preview-btn"><i class="fa fa-eye" aria-hidden="true"></i> ${escapeHtml(t.preview)}</button>
-                        <button type="button" class="btn btn-success" id="pmk138-import-btn" disabled><i class="fa fa-file-import" aria-hidden="true"></i> ${escapeHtml(t.import)}</button>
+                        <button type="button" class="btn btn-primary" id="pmk138-preview-btn"><i class="fa fa-eye" aria-hidden="true"></i> ${t.preview}</button>
+                        <button type="button" class="btn btn-success" id="pmk138-import-btn" disabled><i class="fa fa-file-import" aria-hidden="true"></i> ${t.import}</button>
                     </div>
                     <div id="pmk138-preview-section" hidden>
-                        <h3>${escapeHtml(t.previewTitle)}</h3>
+                        <h3>${t.previewTitle}</h3>
                         <div id="pmk138-summary" class="pmk138-summary"></div>
 
                         <div id="pmk138-existing-section" class="alert alert-warning" hidden>
                             <h4 style="margin-top:0">
                                 <i class="fa fa-triangle-exclamation" aria-hidden="true"></i>
-                                ${escapeHtml(t.existingTitle)}
+                                ${t.existingTitle}
                             </h4>
-                            <p>${escapeHtml(t.existingIntro)}</p>
+                            <p>${t.existingIntro}</p>
                             <div class="pmk138-preview-wrap" style="max-height:220px;background:#fff">
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th>${escapeHtml(t.id)}</th>
-                                            <th>${escapeHtml(t.label)}</th>
-                                            <th>${escapeHtml(t.opac)}</th>
+                                            <th>${t.id}</th>
+                                            <th>${t.label}</th>
+                                            <th>${t.opac}</th>
                                         </tr>
                                     </thead>
                                     <tbody id="pmk138-existing-body"></tbody>
@@ -417,10 +417,10 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>${escapeHtml(t.status)}</th>
-                                        <th>${escapeHtml(t.id)}</th>
-                                        <th>${escapeHtml(t.label)}</th>
-                                        <th>${escapeHtml(t.opac)}</th>
+                                        <th>${t.status}</th>
+                                        <th>${t.id}</th>
+                                        <th>${t.label}</th>
+                                        <th>${t.opac}</th>
                                     </tr>
                                 </thead>
                                 <tbody id="pmk138-preview-body"></tbody>
@@ -434,8 +434,8 @@
                     </div>
                 </div>
                 <div class="pmk138-footer">
-                    <button type="button" class="btn btn-default" id="pmk138-refresh" hidden><i class="fa fa-rotate" aria-hidden="true"></i> ${escapeHtml(t.refresh)}</button>
-                    <button type="button" class="btn btn-default" id="pmk138-close">${escapeHtml(t.close)}</button>
+                    <button type="button" class="btn btn-default" id="pmk138-refresh" hidden><i class="fa fa-rotate" aria-hidden="true"></i> ${t.refresh}</button>
+                    <button type="button" class="btn btn-default" id="pmk138-close">${t.close}</button>
                 </div>
             </div>
         `;
@@ -577,16 +577,16 @@
         document.body.style.overflow = "hidden";
         showMessage("", "info");
         const select = root.querySelector("#pmk138-category");
-        select.innerHTML = `<option value="">${escapeHtml(t.loadingCategories)}</option>`;
+        select.innerHTML = escapeHTML`<option value="">${t.loadingCategories}</option>`;
         const categories = await loadCategories();
         if (!categories.length) {
-            select.innerHTML = `<option value="">${escapeHtml(t.noCategory)}</option>`;
+            select.innerHTML = escapeHTML`<option value="">${t.noCategory}</option>`;
             showMessage(t.noCategory, "error");
             return;
         }
-        select.innerHTML = '<option value=""></option>' + categories.map(function (category) {
+        select.innerHTML = escapeHTML`<option value=""></option>${categories.map(function (category) {
             return `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`;
-        }).join("");
+        }).join("")}`;
 
         const current = new URLSearchParams(window.location.search).get("searchfield");
         if (current && categories.includes(current)) select.value = current;
@@ -844,20 +844,20 @@
         const counts = countPreview(rows);
         const body = document.getElementById("pmk138-preview-body");
 
-        body.innerHTML = rows.map(function (row) {
+        pmkSetHTML(body, rows.map(function (row) {
             return `<tr>
                 <td>${statusMarkup(row)}</td>
                 <td>${escapeHtml(row.id)}</td>
                 <td>${escapeHtml(row.label)}</td>
                 <td>${escapeHtml(row.opac)}</td>
             </tr>`;
-        }).join("");
+        }).join(""));
 
-        document.getElementById("pmk138-summary").innerHTML = `
-            <span class="pmk138-chip"><strong>${counts.ready}</strong>&nbsp;${escapeHtml(t.summaryReady)}</span>
-            <span class="pmk138-chip"><strong>${counts.existing}</strong>&nbsp;${escapeHtml(t.summaryExisting)}</span>
-            <span class="pmk138-chip"><strong>${counts.duplicate}</strong>&nbsp;${escapeHtml(t.summaryDuplicate)}</span>
-            <span class="pmk138-chip"><strong>${counts.error}</strong>&nbsp;${escapeHtml(t.summaryErrors)}</span>
+        document.getElementById("pmk138-summary").innerHTML = escapeHTML`
+            <span class="pmk138-chip"><strong>${counts.ready}</strong>&nbsp;${t.summaryReady}</span>
+            <span class="pmk138-chip"><strong>${counts.existing}</strong>&nbsp;${t.summaryExisting}</span>
+            <span class="pmk138-chip"><strong>${counts.duplicate}</strong>&nbsp;${t.summaryDuplicate}</span>
+            <span class="pmk138-chip"><strong>${counts.error}</strong>&nbsp;${t.summaryErrors}</span>
         `;
 
         const existingSection = document.getElementById("pmk138-existing-section");
@@ -868,16 +868,16 @@
 
         if (existingSection && existingBody) {
             if (existingRows.length) {
-                existingBody.innerHTML = existingRows.map(function (row) {
+                pmkSetHTML(existingBody, existingRows.map(function (row) {
                     return `<tr>
                         <td><strong>${escapeHtml(row.id)}</strong></td>
                         <td>${escapeHtml(row.label)}</td>
                         <td>${escapeHtml(row.opac)}</td>
                     </tr>`;
-                }).join("");
+                }).join(""));
                 existingSection.hidden = false;
             } else {
-                existingBody.innerHTML = "";
+                existingBody.innerHTML = escapeHTML``;
                 existingSection.hidden = true;
             }
         }
@@ -969,7 +969,7 @@
         const log = document.getElementById("pmk138-log");
         if (!log) return;
         const line = document.createElement("div");
-        line.innerHTML = html;
+        pmkSetHTML(line, html);
         log.appendChild(line);
         log.scrollTop = log.scrollHeight;
     }
@@ -1023,7 +1023,7 @@
         closeBtn.disabled = true;
         closeX.disabled = true;
         document.getElementById("pmk138-progress").hidden = false;
-        document.getElementById("pmk138-log").innerHTML = "";
+        document.getElementById("pmk138-log").innerHTML = escapeHTML``;
         updateProgress(0, ready.length);
         showMessage(t.importing, "info");
 
@@ -1168,7 +1168,7 @@
         link.id = "pmk138-export-download";
         link.href = url;
         link.download = filename;
-        link.innerHTML = `<i class="fa fa-download" aria-hidden="true"></i> ${escapeHtml(t.exportDownload)}`;
+        link.innerHTML = escapeHTML`<i class="fa fa-download" aria-hidden="true"></i> ${t.exportDownload}`;
         link.dataset.objectUrl = url;
         return link;
     }
@@ -1192,26 +1192,26 @@
         root.hidden = true;
         root.setAttribute("role", "dialog");
         root.setAttribute("aria-modal", "true");
-        root.innerHTML = `
+        root.innerHTML = escapeHTML`
             <div class="pmk138-panel" style="max-width:720px">
                 <div class="pmk138-head">
-                    <h2><i class="fa fa-file-export" aria-hidden="true"></i> ${escapeHtml(t.exportTitle)}</h2>
-                    <button type="button" class="pmk138-x" id="pmk138-export-close-x" aria-label="${escapeHtml(t.exportClose)}">&times;</button>
+                    <h2><i class="fa fa-file-export" aria-hidden="true"></i> ${t.exportTitle}</h2>
+                    <button type="button" class="pmk138-x" id="pmk138-export-close-x" aria-label="${t.exportClose}">&times;</button>
                 </div>
                 <div class="pmk138-body">
                     <div id="pmk138-export-message" class="pmk138-message alert alert-info">
-                        ${escapeHtml(t.exportTitle)}
+                        ${t.exportTitle}
                     </div>
 
                     <div class="pmk138-actions">
                         <button type="button" class="btn btn-primary" id="pmk138-export-prepare-current">
                             <i class="fa fa-download" aria-hidden="true"></i>
-                            ${escapeHtml(t.exportPrepareCurrent)}
+                            ${t.exportPrepareCurrent}
                         </button>
 
                         <button type="button" class="btn btn-default" id="pmk138-export-prepare-all">
                             <i class="fa fa-file-export" aria-hidden="true"></i>
-                            ${escapeHtml(t.exportPrepareAll)}
+                            ${t.exportPrepareAll}
                         </button>
                     </div>
 
@@ -1225,7 +1225,7 @@
 
                 <div class="pmk138-footer">
                     <button type="button" class="btn btn-default" id="pmk138-export-close">
-                        ${escapeHtml(t.exportClose)}
+                        ${t.exportClose}
                     </button>
                 </div>
             </div>
@@ -1272,7 +1272,7 @@
         revokeExportUrl(root);
 
         const result = document.getElementById("pmk138-export-result");
-        if (result) result.innerHTML = "";
+        if (result) result.innerHTML = escapeHTML``;
 
         const progress = document.getElementById("pmk138-export-progress");
         if (progress) progress.hidden = true;
@@ -1296,7 +1296,7 @@
         info.style.marginBottom = "10px";
         info.textContent = `${t.exportReady} ${rows.length} ${t.exportRows}.`;
 
-        result.innerHTML = "";
+        result.innerHTML = escapeHTML``;
         result.appendChild(info);
         result.appendChild(link);
         showExportMessage(t.exportReady, "success");
@@ -1439,7 +1439,7 @@
         button.id = id;
         button.className = "btn btn-default";
         button.style.marginRight = "6px";
-        button.innerHTML = `<i class="fa ${icon}" aria-hidden="true"></i> ${escapeHtml(label)}`;
+        button.innerHTML = escapeHTML`<i class="fa ${icon}" aria-hidden="true"></i> ${label}`;
         button.addEventListener("click", handler);
         return button;
     }

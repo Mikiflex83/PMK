@@ -477,69 +477,7 @@
         var panel = document.createElement("div");
         panel.id = PANEL_ID;
         panel.innerHTML =
-            '<div class="btp-header">' +
-            "<div>" +
-            '<div class="btp-title">Transfert en lot</div>' +
-            '<div class="btp-subtitle">Collez ou scannez une liste, choisissez la destination, lancez</div>' +
-            "</div>" +
-            '<button type="button" class="btp-toggle" title="Réduire / agrandir" aria-label="Réduire">_</button>' +
-            "</div>" +
-            '<div class="btp-body">' +
-            "<div>" +
-            '<label for="btp-tobranch">Bibliothèque de destination</label>' +
-            '<select id="btp-tobranch"></select>' +
-            "</div>" +
-            "<div>" +
-            '<label for="btp-barcodes">Codes-barres (un par ligne)</label>' +
-            '<textarea id="btp-barcodes" placeholder="B00001&#10;B00002&#10;B00003"></textarea>' +
-            "</div>" +
-            '<div class="btp-checks">' +
-            '<div class="btp-checkbox">' +
-            '<input type="checkbox" id="btp-skiploan" />' +
-            '<label for="btp-skiploan">Ne pas transférer les exemplaires actuellement empruntés ' +
-            "(recommandé : sinon ils seront rendus automatiquement)</label>" +
-            "</div>" +
-            '<div class="btp-checkbox">' +
-            '<input type="checkbox" id="btp-skiptransfer" />' +
-            '<label for="btp-skiptransfer">Ignorer les exemplaires déjà en transfert ' +
-            "(décochez pour forcer un nouveau transfert)</label>" +
-            "</div>" +
-            '<div class="btp-checkbox">' +
-            '<input type="checkbox" id="btp-skipnfl" />' +
-            '<label for="btp-skipnfl">Ne pas transférer les exemplaires exclus du prêt</label>' +
-            "</div>" +
-            "</div>" +
-            '<p class="btp-help">Aussi ignorés automatiquement : introuvable, déjà sur place, ' +
-            "réservé, retiré, perdu, ou transfert non autorisé entre bibliothèques.</p>" +
-            '<div class="btp-actions">' +
-            '<button type="button" id="btp-start">Démarrer</button>' +
-            '<button type="button" id="btp-stop" disabled>Arrêter</button>' +
-            '<button type="button" id="btp-copy-ignored" class="btp-secondary" disabled>Copier les ignorés</button>' +
-            '<button type="button" id="btp-copy-errors" class="btp-secondary" disabled>Copier les erreurs</button>' +
-            '<button type="button" id="btp-retry-errors" class="btp-secondary" disabled>Préparer la reprise des erreurs</button>' +
-            '<button type="button" id="btp-cancel-oks" class="btp-secondary" disabled title="Annuler les transferts réussis de cette liste">Annuler les réussis</button>' +
-            "</div>" +
-            '<p class="btp-help" id="btp-cancel-help">' +
-            "Si vous annulez un transfert : l'exemplaire sera considéré comme étant sur " +
-            "<strong>votre site actuel</strong> (la bibliothèque où vous êtes connecté), " +
-            "pas sur son site d'origine.</p>" +
-            '<div class="btp-progress" id="btp-progress">Prêt.</div>' +
-            '<div class="btp-summary" id="btp-summary"></div>' +
-            '<div class="btp-logwrap">' +
-            '<div class="btp-loghead"><span>Résultats</span><span id="btp-logcount">0</span></div>' +
-            '<div class="btp-log" id="btp-log" aria-live="polite"></div>' +
-            "</div>" +
-            "</div>" +
-            '<div class="btp-notice-layer" id="btp-notice-layer" aria-hidden="true">' +
-            '<div class="btp-notice btp-notice-ok" role="dialog" aria-modal="true">' +
-            '<div class="btp-notice-icon">✓</div>' +
-            '<div class="btp-notice-title" id="btp-notice-title">Copie</div>' +
-            '<div class="btp-notice-text" id="btp-notice-text"></div>' +
-            '<textarea id="btp-notice-codes" class="btp-notice-codes" spellcheck="false"></textarea>' +
-            '<button type="button" class="btp-notice-close" id="btp-notice-close">Fermer</button>' +
-            "</div>" +
-            "</div>" +
-            '<textarea id="btp-clipboard-helper" tabindex="-1" aria-hidden="true"></textarea>';
+            escapeHTML`<div class="btp-header"><div><div class="btp-title">Transfert en lot</div><div class="btp-subtitle">Collez ou scannez une liste, choisissez la destination, lancez</div></div><button type="button" class="btp-toggle" title="Réduire / agrandir" aria-label="Réduire">_</button></div><div class="btp-body"><div><label for="btp-tobranch">Bibliothèque de destination</label><select id="btp-tobranch"></select></div><div><label for="btp-barcodes">Codes-barres (un par ligne)</label><textarea id="btp-barcodes" placeholder="B00001&#10;B00002&#10;B00003"></textarea></div><div class="btp-checks"><div class="btp-checkbox"><input type="checkbox" id="btp-skiploan" /><label for="btp-skiploan">Ne pas transférer les exemplaires actuellement empruntés (recommandé : sinon ils seront rendus automatiquement)</label></div><div class="btp-checkbox"><input type="checkbox" id="btp-skiptransfer" /><label for="btp-skiptransfer">Ignorer les exemplaires déjà en transfert (décochez pour forcer un nouveau transfert)</label></div><div class="btp-checkbox"><input type="checkbox" id="btp-skipnfl" /><label for="btp-skipnfl">Ne pas transférer les exemplaires exclus du prêt</label></div></div><p class="btp-help">Aussi ignorés automatiquement : introuvable, déjà sur place, réservé, retiré, perdu, ou transfert non autorisé entre bibliothèques.</p><div class="btp-actions"><button type="button" id="btp-start">Démarrer</button><button type="button" id="btp-stop" disabled>Arrêter</button><button type="button" id="btp-copy-ignored" class="btp-secondary" disabled>Copier les ignorés</button><button type="button" id="btp-copy-errors" class="btp-secondary" disabled>Copier les erreurs</button><button type="button" id="btp-retry-errors" class="btp-secondary" disabled>Préparer la reprise des erreurs</button><button type="button" id="btp-cancel-oks" class="btp-secondary" disabled title="Annuler les transferts réussis de cette liste">Annuler les réussis</button></div><p class="btp-help" id="btp-cancel-help">Si vous annulez un transfert : l'exemplaire sera considéré comme étant sur <strong>votre site actuel</strong> (la bibliothèque où vous êtes connecté), pas sur son site d'origine.</p><div class="btp-progress" id="btp-progress">Prêt.</div><div class="btp-summary" id="btp-summary"></div><div class="btp-logwrap"><div class="btp-loghead"><span>Résultats</span><span id="btp-logcount">0</span></div><div class="btp-log" id="btp-log" aria-live="polite"></div></div></div><div class="btp-notice-layer" id="btp-notice-layer" aria-hidden="true"><div class="btp-notice btp-notice-ok" role="dialog" aria-modal="true"><div class="btp-notice-icon">✓</div><div class="btp-notice-title" id="btp-notice-title">Copie</div><div class="btp-notice-text" id="btp-notice-text"></div><textarea id="btp-notice-codes" class="btp-notice-codes" spellcheck="false"></textarea><button type="button" class="btp-notice-close" id="btp-notice-close">Fermer</button></div></div><textarea id="btp-clipboard-helper" tabindex="-1" aria-hidden="true"></textarea>`;
 
         document.body.appendChild(panel);
 
@@ -553,9 +491,12 @@
         var realSelect = document.getElementById("tobranchcd");
         var ourSelect = document.getElementById("btp-tobranch");
         if (realSelect) {
-            ourSelect.innerHTML = realSelect.innerHTML;
+            ourSelect.textContent = "";
+            Array.prototype.forEach.call(realSelect.children, function (child) {
+                ourSelect.appendChild(child.cloneNode(true));
+            });
         } else {
-            ourSelect.innerHTML = '<option value="">Chargement…</option>';
+            ourSelect.innerHTML = escapeHTML`<option value="">Chargement…</option>`;
             loadLibrariesInto(ourSelect);
         }
 
@@ -608,7 +549,7 @@
                 return r.json();
             })
             .then(function (libs) {
-                select.innerHTML = '<option value="">— Choisir —</option>';
+                select.innerHTML = escapeHTML`<option value="">— Choisir —</option>`;
                 (libs || []).forEach(function (lib) {
                     var opt = document.createElement("option");
                     opt.value = lib.library_id;
@@ -617,7 +558,7 @@
                 });
             })
             .catch(function () {
-                select.innerHTML = '<option value="">Impossible de charger les bibliothèques</option>';
+                select.innerHTML = escapeHTML`<option value="">Impossible de charger les bibliothèques</option>`;
             });
     }
 
@@ -642,18 +583,9 @@
             if (canBulkCancelEntry(e)) cancellable++;
         });
         box.innerHTML =
-            '<span class="btp-pill">OK <strong>' +
-            ok +
-            "</strong></span>" +
-            '<span class="btp-pill">Ignorés <strong>' +
-            ignore +
-            "</strong></span>" +
-            '<span class="btp-pill">Erreurs <strong>' +
-            err +
-            "</strong></span>" +
-            (cancelled
+            escapeHTML`<span class="btp-pill">OK <strong>${ok}</strong></span><span class="btp-pill">Ignorés <strong>${ignore}</strong></span><span class="btp-pill">Erreurs <strong>${err}</strong></span>${cancelled
                 ? '<span class="btp-pill">Annulés <strong>' + cancelled + "</strong></span>"
-                : "");
+                : ""}`;
 
         var copyIgnored = document.getElementById("btp-copy-ignored");
         var copyErrors = document.getElementById("btp-copy-errors");
@@ -686,17 +618,7 @@
         }
 
         row.innerHTML =
-            '<div><span class="btp-badge ' +
-            statusClass(entry.status) +
-            '">' +
-            statusLabel(entry.status) +
-            "</span></div>" +
-            '<div class="btp-msg">' +
-            itemLinkHtml(entry.barcode, entry.itemId) +
-            " — " +
-            escapeHtml(entry.message) +
-            "</div>" +
-            actions;
+            escapeHTML`<div><span class="btp-badge ${statusClass(entry.status)}">${statusLabel(entry.status)}</span></div><div class="btp-msg">${itemLinkHtml(entry.barcode, entry.itemId)} — ${entry.message}</div>${actions}`;
 
         var cancelBtn = row.querySelector(".btp-cancel-one");
         if (cancelBtn) {
@@ -731,17 +653,7 @@
             actions = "<div></div>";
         }
         row.innerHTML =
-            '<div><span class="btp-badge ' +
-            statusClass(entry.status) +
-            '">' +
-            statusLabel(entry.status) +
-            "</span></div>" +
-            '<div class="btp-msg">' +
-            itemLinkHtml(entry.barcode, entry.itemId) +
-            " — " +
-            escapeHtml(entry.message) +
-            "</div>" +
-            actions;
+            escapeHTML`<div><span class="btp-badge ${statusClass(entry.status)}">${statusLabel(entry.status)}</span></div><div class="btp-msg">${itemLinkHtml(entry.barcode, entry.itemId)} — ${entry.message}</div>${actions}`;
         var cancelBtn = row.querySelector(".btp-cancel-one");
         if (cancelBtn) {
             cancelBtn.addEventListener("click", function () {
@@ -754,7 +666,7 @@
     function renderLog(job) {
         var log = document.getElementById("btp-log");
         if (!log) return;
-        log.innerHTML = "";
+        log.innerHTML = escapeHTML``;
         (job.log || []).forEach(function (entry, idx) {
             appendResultRow(entry, idx);
         });
@@ -1812,7 +1724,7 @@
         setJob(job);
         window.__btpLastJob = job;
         renderRunning();
-        document.getElementById("btp-log").innerHTML = "";
+        document.getElementById("btp-log").innerHTML = escapeHTML``;
         document.getElementById("btp-logcount").textContent = "0";
         updateSummary(job);
         setProgress("Démarrage — 0 / " + job.total + "…");

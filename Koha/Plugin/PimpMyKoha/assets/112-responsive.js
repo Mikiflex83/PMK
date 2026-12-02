@@ -38,7 +38,7 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
     if (!document.getElementById(STYLE_ID)) {
         const style = document.createElement('style');
         style.id = STYLE_ID;
-        style.innerHTML = `
+        style.innerHTML = escapeHTML`
             /* === Wrapper et bouton sobre === */
             .quagga-wrapper {
                 position: relative;
@@ -294,7 +294,7 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
         svg.setAttribute('stroke-width', '1.8');
         svg.setAttribute('stroke-linecap', 'round');
         svg.setAttribute('stroke-linejoin', 'round');
-        svg.innerHTML = `
+        svg.innerHTML = escapeHTML`
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
             <circle cx="12" cy="13" r="4" />
         `;
@@ -362,7 +362,7 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
         overlay = document.createElement('div');
         overlay.id = OVERLAY_ID;
 
-        overlay.innerHTML = `
+        overlay.innerHTML = escapeHTML`
             <div id="koha-quagga-topbar">
                 <div id="koha-quagga-topbar-left">
                     <strong>📷 Scanner</strong>
@@ -562,7 +562,7 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
 
     function updateMessage(text) {
         const msg = document.getElementById(MSG_ID);
-        if (msg) msg.innerHTML = text;
+        if (msg) pmkSetHTML(msg, text);
     }
 
     function stopCurrentScan() {
@@ -888,7 +888,7 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
             // Créer le bouton
             var showBtn = document.createElement('button');
             showBtn.className = 'btn-show-more';
-            showBtn.innerHTML = 'Afficher plus <span class="arrow">▼</span>';
+            showBtn.innerHTML = escapeHTML`Afficher plus <span class="arrow">▼</span>`;
             showBtn.setAttribute('aria-expanded', 'false');
             
             showBtn.addEventListener('click', function(e) {
@@ -896,9 +896,11 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
                 e.stopPropagation();
                 
                 var isVisible = detailsContainer.classList.toggle('visible');
-                this.innerHTML = isVisible ? 
-                    'Afficher moins <span class="arrow open">▲</span>' : 
-                    'Afficher plus <span class="arrow">▼</span>';
+                if (isVisible) {
+                    this.innerHTML = escapeHTML`Afficher moins <span class="arrow open">▲</span>`;
+                } else {
+                    this.innerHTML = escapeHTML`Afficher plus <span class="arrow">▼</span>`;
+                }
                 this.setAttribute('aria-expanded', isVisible);
                 
                 var rowId = row.id || 'row-' + Math.random().toString(36).substr(2, 9);
@@ -918,7 +920,7 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
             var expandedState = JSON.parse(localStorage.getItem('expandedRows') || '{}');
             if (expandedState[rowId]) {
                 detailsContainer.classList.add('visible');
-                showBtn.innerHTML = 'Afficher moins <span class="arrow open">▲</span>';
+                showBtn.innerHTML = escapeHTML`Afficher moins <span class="arrow open">▲</span>`;
                 showBtn.setAttribute('aria-expanded', 'true');
             }
 

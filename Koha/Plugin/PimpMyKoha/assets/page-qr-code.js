@@ -462,7 +462,7 @@
         close.type = 'button';
         close.className = 'pmk086-modal-close';
         close.setAttribute('aria-label', localized('Fermer', 'Close'));
-        close.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+        close.innerHTML = escapeHTML`<i class="fa-solid fa-xmark" aria-hidden="true"></i>`;
         close.addEventListener('click', closeModal);
 
         const img = document.createElement('img');
@@ -564,7 +564,7 @@
         close.type = 'button';
         close.className = 'pmk086-close';
         close.setAttribute('aria-label', localized('Fermer', 'Close'));
-        close.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+        close.innerHTML = escapeHTML`<i class="fa-solid fa-xmark" aria-hidden="true"></i>`;
         close.addEventListener('click', closePanel);
         header.appendChild(title);
         header.appendChild(close);
@@ -587,7 +587,7 @@
             expand.className = 'btn btn-default btn-sm';
             expand.setAttribute('data-pmk086-action', 'expand');
             expand.disabled = true;
-            expand.innerHTML = '<i class="fa-solid fa-expand" aria-hidden="true"></i><span>' + localized('Agrandir', 'Enlarge') + '</span>';
+            expand.innerHTML = escapeHTML`<i class="fa-solid fa-expand" aria-hidden="true"></i><span>${localized('Agrandir', 'Enlarge')}</span>`;
             actions.appendChild(expand);
         }
 
@@ -596,12 +596,12 @@
             copy.type = 'button';
             copy.className = 'btn btn-default btn-sm';
             copy.setAttribute('data-pmk086-action', 'copy');
-            copy.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span>' + localized('Copier le lien', 'Copy link') + '</span>';
+            copy.innerHTML = escapeHTML`<i class="fa-solid fa-link" aria-hidden="true"></i><span>${localized('Copier le lien', 'Copy link')}</span>`;
             copy.addEventListener('click', function () {
                 const original = copy.innerHTML;
                 copyText(window.location.href).then(function () {
-                    copy.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i><span>' + localized('Copié', 'Copied') + '</span>';
-                    window.setTimeout(function () { copy.innerHTML = original; }, 1300);
+                    copy.innerHTML = escapeHTML`<i class="fa-solid fa-check" aria-hidden="true"></i><span>${localized('Copié', 'Copied')}</span>`;
+                    window.setTimeout(function () { pmkSetHTML(copy, original); }, 1300);
                 }).catch(function () {});
             });
             actions.appendChild(copy);
@@ -665,8 +665,7 @@
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', PANEL_ID);
         button.setAttribute('title', localized(currentConfig.button.titleFr, currentConfig.button.titleEn));
-        button.innerHTML = '<i class="fa-solid fa-qrcode" aria-hidden="true"></i>' +
-            (currentConfig.button.showText ? '<span class="pmk086-label"></span>' : '');
+        button.innerHTML = escapeHTML`<i class="fa-solid fa-qrcode" aria-hidden="true"></i>${currentConfig.button.showText ? '<span class="pmk086-label"></span>' : ''}`;
         const label = button.querySelector('.pmk086-label');
         if (label) label.textContent = localized(currentConfig.button.labelFr, currentConfig.button.labelEn);
         if (!currentConfig.button.showText) button.setAttribute('aria-label', localized(currentConfig.button.labelFr, currentConfig.button.labelEn));

@@ -1325,7 +1325,7 @@
                     return preparePreviewFragment(finishUriEncodingPreview(fragment, prepared.__pmk136UriMarkers));
                 }
                 const template = document.createElement("template");
-                template.innerHTML = new XMLSerializer().serializeToString(outputDoc);
+                pmkSetHTML(template, new XMLSerializer().serializeToString(outputDoc));
                 return preparePreviewFragment(finishUriEncodingPreview(template.content, prepared.__pmk136UriMarkers));
             }
         } catch (e) {
@@ -1395,24 +1395,24 @@
         const requestToken = {}; target.__pmkPreviewRequest = requestToken;
         const isCurrent = function () { return target.isConnected && target.__pmkPreviewRequest === requestToken && currentProject && currentProject.id === requestProjectId && projectEpoch === requestEpoch && projectContentFingerprint() === requestFingerprint; };
         target.setAttribute("aria-busy","true");
-        target.innerHTML = '<div role="status" class="pmk135-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Chargement ' + (kind === "authority" ? "de l’autorité" : "de la notice") + '…</div>';
+        target.innerHTML = escapeHTML`<div role="status" class="pmk135-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Chargement ${kind === "authority" ? "de l’autorité" : "de la notice"}…</div>`;
         try {
             const marc = await fetchMarcXmlCached(recordId, kind, !!options.forceMarcReload);
             if (!isCurrent()) return;
-            target.innerHTML = "";
+            target.innerHTML = escapeHTML``;
             if (compare && currentProject && currentProject.sourceXml) {
                 const grid = document.createElement("div");
                 grid.className = "pmk135-preview-compare";
                 const before = document.createElement("div");
                 before.className = "pmk135-preview-column";
-                before.innerHTML = "<strong>Avant — XSLT importé</strong>";
+                before.innerHTML = escapeHTML`<strong>Avant — XSLT importé</strong>`;
                 const after = document.createElement("div");
                 after.className = "pmk135-preview-column";
-                after.innerHTML = "<strong>Après — vos modifications</strong>";
+                after.innerHTML = escapeHTML`<strong>Après — vos modifications</strong>`;
                 try { before.appendChild(transformRecord(parseXml(currentProject.sourceXml), marc, { interactive: false })); }
-                catch (e) { before.insertAdjacentHTML("beforeend", '<div class="alert alert-warning">' + esc(e.message) + '</div>'); }
+                catch (e) { before.insertAdjacentHTML("beforeend", escapeHTML`<div class="alert alert-warning">${e.message}</div>`); }
                 try { after.appendChild(transformRecord(workingDoc, marc, { interactive: !!options.interactive })); }
-                catch (e) { after.insertAdjacentHTML("beforeend", '<div class="alert alert-warning">' + esc(e.message) + '</div>'); }
+                catch (e) { after.insertAdjacentHTML("beforeend", escapeHTML`<div class="alert alert-warning">${e.message}</div>`); }
                 grid.appendChild(before); grid.appendChild(after); target.appendChild(grid);
             } else {
                 target.appendChild(transformRecord(workingDoc, marc, { interactive: !!options.interactive }));
@@ -1425,7 +1425,7 @@
             if (status && options.live) status.textContent = "Mis à jour à " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         } catch (e) {
             if (!isCurrent()) return;
-            target.innerHTML = '<div class="alert alert-warning"><strong>Aperçu réel indisponible.</strong><br>' + esc(e.message) + '<br><small>Le XSLT reste éditable et copiable. Certains XSLT Koha dépendent de paramètres ou inclusions fournis par Koha et ne peuvent pas être reproduits intégralement dans le navigateur.</small></div>';
+            target.innerHTML = escapeHTML`<div class="alert alert-warning"><strong>Aperçu réel indisponible.</strong><br>${e.message}<br><small>Le XSLT reste éditable et copiable. Certains XSLT Koha dépendent de paramètres ou inclusions fournis par Koha et ne peuvent pas être reproduits intégralement dans le navigateur.</small></div>`;
             const status = app && app.querySelector("#pmk136-live-preview-status");
             if (status && options.live) status.textContent = "Aperçu en erreur";
         } finally {if(target.__pmkPreviewRequest===requestToken)target.setAttribute("aria-busy","false");}
@@ -1442,7 +1442,7 @@
         const target = app.querySelector("#pmk136-live-preview");
         if (!target) return;
         if (!id) {
-            target.innerHTML = '<div class="pmk136-live-preview-empty"><i class="fa fa-eye" aria-hidden="true"></i><strong>Voir le résultat de vos modifications</strong><span>Indiquez ' + (kind === "authority" ? "un numéro d’autorité" : "un numéro de notice") + ' ci-dessus. PMK réutilisera ensuite cette ' + (kind === "authority" ? "autorité" : "notice") + ' après chaque modification.</span></div>';
+            target.innerHTML = escapeHTML`<div class="pmk136-live-preview-empty"><i class="fa fa-eye" aria-hidden="true"></i><strong>Voir le résultat de vos modifications</strong><span>Indiquez ${kind === "authority" ? "un numéro d’autorité" : "un numéro de notice"} ci-dessus. PMK réutilisera ensuite cette ${kind === "authority" ? "autorité" : "notice"} après chaque modification.</span></div>`;
             const status = app.querySelector("#pmk136-live-preview-status");
             if (status) status.textContent = "En attente d’un document test";
             return;
@@ -1673,7 +1673,7 @@
     function importDependencyManually(dep) {
         if (!dep) return;
         const wrap = document.createElement('div');
-        wrap.innerHTML = '<div class="alert alert-light">Collez le contenu complet du fichier <code>' + esc(dep.href) + '</code>.</div>';
+        wrap.innerHTML = escapeHTML`<div class="alert alert-light">Collez le contenu complet du fichier <code>${dep.href}</code>.</div>`;
         const fileInput = document.createElement('input'); fileInput.type='file'; fileInput.className='form-control form-control-sm'; fileInput.accept='.xsl,.xslt,.xml,application/xml,text/xml,application/xslt+xml,text/xsl';
         wrap.appendChild(makeField('Fichier local', fileInput, 'Ou collez le contenu ci-dessous. Ce fichier sert uniquement à l’aperçu.'));
         const ta = document.createElement('textarea'); ta.className='form-control'; ta.rows=18; ta.spellcheck=false; wrap.appendChild(ta);
@@ -1693,7 +1693,7 @@
 
     function renderProjectOptions(select) {
         const index = loadIndex();
-        select.innerHTML = "";
+        select.innerHTML = escapeHTML``;
         if (!index.length) {
             const option = document.createElement("option");
             option.value = "";
@@ -1715,7 +1715,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = cls || "btn btn-sm btn-outline-secondary";
-        button.innerHTML = (icon ? '<i class="' + esc(icon) + '" aria-hidden="true"></i> ' : "") + esc(label);
+        button.innerHTML = escapeHTML`${icon ? '<i class="' + esc(icon) + '" aria-hidden="true"></i> ' : ""}${label}`;
         button.addEventListener("click", handler);
         return button;
     }
@@ -1791,13 +1791,13 @@
         if (!app) return;
         const bar = app.querySelector(".pmk135-topbar");
         if (!bar) return;
-        bar.innerHTML = "";
+        bar.innerHTML = escapeHTML``;
         app.classList.toggle("pmk136-mode-simple", currentUiMode() === "simple");
         app.classList.toggle("pmk136-mode-advanced", currentUiMode() === "advanced");
 
         const brand = document.createElement("div");
         brand.className = "pmk135-brand";
-        brand.innerHTML = '<i class="fa fa-code" aria-hidden="true"></i><span>Éditeur XSLT</span>';
+        brand.innerHTML = escapeHTML`<i class="fa fa-code" aria-hidden="true"></i><span>Éditeur XSLT</span>`;
         bar.appendChild(brand);
 
         const projectSelect = document.createElement("select");
@@ -1879,13 +1879,7 @@
         const stats = currentProject && currentProject.visualRecognition ? currentProject.visualRecognition : recognizeVisualDocument(workingDoc);
         const box = document.createElement("div");
         box.className = "pmk135-section";
-        box.innerHTML = '<h4><i class="fa fa-eye" aria-hidden="true"></i> Analyse de l’interface générée</h4>' +
-            '<div class="alert alert-light">' +
-            '<strong>' + (stats.recognized || 0) + ' élément(s) éditable(s)</strong><br>' +
-            '<span class="badge badge-success">' + (stats.recognized || 0) + ' reconnus</span> ' +
-            '<span class="badge badge-warning">' + (stats.partial || 0) + ' partiellement éditables</span> ' +
-            '<span class="badge badge-dark">' + (stats.advanced || 0) + ' blocs XSLT avancés préservés</span>' +
-            '<div class="pmk135-muted" style="margin-top:.45rem">Les blocs avancés sont conservés sans réécriture automatique tant que vous ne les modifiez pas.</div></div>';
+        box.innerHTML = escapeHTML`<h4><i class="fa fa-eye" aria-hidden="true"></i> Analyse de l’interface générée</h4><div class="alert alert-light"><strong>${stats.recognized || 0} élément(s) éditable(s)</strong><br><span class="badge badge-success">${stats.recognized || 0} reconnus</span> <span class="badge badge-warning">${stats.partial || 0} partiellement éditables</span> <span class="badge badge-dark">${stats.advanced || 0} blocs XSLT avancés préservés</span><div class="pmk135-muted" style="margin-top:.45rem">Les blocs avancés sont conservés sans réécriture automatique tant que vous ne les modifiez pas.</div></div>`;
         return box;
     }
 
@@ -1975,7 +1969,7 @@
             document.documentElement.style.userSelect = "none";
             const ghost = document.createElement("div");
             ghost.className = "pmk136-drag-ghost";
-            ghost.innerHTML = '<i class="fa fa-grip-vertical" aria-hidden="true"></i> ' + esc(recognitionTitle(dragged));
+            ghost.innerHTML = escapeHTML`<i class="fa fa-grip-vertical" aria-hidden="true"></i> ${recognitionTitle(dragged)}`;
             document.body.appendChild(ghost);
             state.ghost = ghost;
             const hint = document.createElement("div");
@@ -2080,10 +2074,10 @@
         if (!app) return;
         const pane = app.querySelector(".pmk135-pane-structure");
         if (!pane) return;
-        pane.innerHTML = "";
+        pane.innerHTML = escapeHTML``;
         const head = document.createElement("div");
         head.className = "pmk135-pane-head";
-        head.innerHTML = "<strong>Blocs de l’affichage</strong>";
+        head.innerHTML = escapeHTML`<strong>Blocs de l’affichage</strong>`;
         if (workingDoc && activeWorkspaceStep === "build") head.appendChild(createButton("Ajouter un élément", "btn btn-sm btn-primary", openAddElementMenu, "fa fa-plus"));
         if(workingDoc && activeWorkspaceStep==='build') {
             for(const [label,direction,icon] of [['Monter le bloc',-1,'fa fa-arrow-up'],['Descendre le bloc',1,'fa fa-arrow-down']]) {
@@ -2099,7 +2093,7 @@
         pane.appendChild(body);
 
         if (!workingDoc) {
-            body.innerHTML = '<div class="pmk135-empty"><i class="fa fa-sitemap"></i>Chargez un XSLT pour afficher sa structure.</div>';
+            body.innerHTML = escapeHTML`<div class="pmk135-empty"><i class="fa fa-sitemap"></i>Chargez un XSLT pour afficher sa structure.</div>`;
             return;
         }
 
@@ -2113,7 +2107,7 @@
         search.value = structureFilterText;
         const mode = document.createElement("select");
         mode.className = "form-control form-control-sm";
-        mode.innerHTML = '<option value="all">Tous</option><option value="editable">Éditables</option><option value="advanced">Avancés</option>';
+        mode.innerHTML = escapeHTML`<option value="all">Tous</option><option value="editable">Éditables</option><option value="advanced">Avancés</option>`;
         mode.value = structureFilterMode;
         search.addEventListener("input", function () {
             structureFilterText = search.value;
@@ -2133,7 +2127,7 @@
 
         let nodes = getLiteralNodes();
         if (!nodes.length) {
-            body.insertAdjacentHTML("beforeend", '<div class="pmk135-empty">Aucun élément de sortie HTML détecté.</div>');
+            body.insertAdjacentHTML("beforeend", escapeHTML`<div class="pmk135-empty">Aucun élément de sortie HTML détecté.</div>`);
             return;
         }
 
@@ -2149,7 +2143,7 @@
         });
 
         if (!nodes.length) {
-            body.insertAdjacentHTML("beforeend", '<div class="pmk135-empty">Aucun bloc ne correspond au filtre.</div>');
+            body.insertAdjacentHTML("beforeend", escapeHTML`<div class="pmk135-empty">Aucun bloc ne correspond au filtre.</div>`);
             return;
         }
 
@@ -2159,7 +2153,7 @@
             if (templateLabel !== lastTemplate) {
                 const title = document.createElement("div");
                 title.className = "pmk136-template-title";
-                title.innerHTML = '<i class="fa ' + (collapsedTemplates.has(templateLabel) ? 'fa-chevron-right' : 'fa-chevron-down') + ' fa-fw" aria-hidden="true"></i> ' + esc(templateLabel);
+                title.innerHTML = escapeHTML`<i class="fa ${collapsedTemplates.has(templateLabel) ? 'fa-chevron-right' : 'fa-chevron-down'} fa-fw" aria-hidden="true"></i> ${templateLabel}`;
                 title.title = "Replier / déplier cette section";
                 title.addEventListener("click", function () {
                     if (collapsedTemplates.has(templateLabel)) collapsedTemplates.delete(templateLabel);
@@ -2180,9 +2174,9 @@
             card.style.marginLeft = (depth * 10) + "px";
             const condition = conditionWrapperFor(node);
             const state = node.getAttribute("data-pmk-xslt-recognition") || "advanced";
-            card.innerHTML = '<div class="pmk135-card-title"><span class="pmk135-drag" title="Glisser pour déplacer cet élément"><i class="fa fa-grip-vertical" aria-hidden="true"></i></span><strong>' + esc(recognitionTitle(node)) + '</strong></div><div class="pmk135-node-meta">' + esc(nodeSummary(node)) + '</div>';
-            if (condition) card.insertAdjacentHTML("beforeend", '<small class="pmk135-muted">Affiché sous condition</small>');
-            if (currentUiMode() === "advanced") card.insertAdjacentHTML("beforeend", '<div class="pmk135-node-meta">&lt;' + esc(node.localName) + '&gt; · ' + esc(node.getAttribute("class") || "") + ' · ' + esc(state) + '</div>');
+            card.innerHTML = escapeHTML`<div class="pmk135-card-title"><span class="pmk135-drag" title="Glisser pour déplacer cet élément"><i class="fa fa-grip-vertical" aria-hidden="true"></i></span><strong>${recognitionTitle(node)}</strong></div><div class="pmk135-node-meta">${nodeSummary(node)}</div>`;
+            if (condition) card.insertAdjacentHTML("beforeend", escapeHTML`<small class="pmk135-muted">Affiché sous condition</small>`);
+            if (currentUiMode() === "advanced") card.insertAdjacentHTML("beforeend", escapeHTML`<div class="pmk135-node-meta">&lt;${node.localName}&gt; · ${node.getAttribute("class") || ""} · ${state}</div>`);
             card.setAttribute("role", "button"); card.tabIndex = 0;
             card.setAttribute("aria-label", recognitionTitle(node) + ". " + nodeSummary(node));
             card.addEventListener("keydown", function (event) { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); card.click(); } });
@@ -2221,10 +2215,10 @@
     function sourceControl() {
         const wrap = document.createElement("div");
         wrap.className = "pmk135-section";
-        wrap.innerHTML = '<h4>Ouvrir une feuille XSLT</h4><p>Une feuille XSLT décrit la façon dont Koha affiche les informations d’une notice. Ouvrez votre fichier actuel ou collez son contenu complet.</p><p class="pmk135-muted">Vos projets sont enregistrés dans ce navigateur. L’éditeur ne modifie pas les préférences ni les fichiers de votre Koha.</p>';
+        wrap.innerHTML = escapeHTML`<h4>Ouvrir une feuille XSLT</h4><p>Une feuille XSLT décrit la façon dont Koha affiche les informations d’une notice. Ouvrez votre fichier actuel ou collez son contenu complet.</p><p class="pmk135-muted">Vos projets sont enregistrés dans ce navigateur. L’éditeur ne modifie pas les préférences ni les fichiers de votre Koha.</p>`;
         const use = document.createElement("select");
         use.className = "form-control";
-        use.innerHTML = '<option value="">Notice bibliographique — usage général</option>' + KNOWN_PREFS.map(function (pref) { return '<option value="' + esc(pref.id) + '">' + esc(pref.label) + '</option>'; }).join("");
+        use.innerHTML = escapeHTML`<option value="">Notice bibliographique — usage général</option>${KNOWN_PREFS.map(function (pref) { return '<option value="' + esc(pref.id) + '">' + esc(pref.label) + '</option>'; }).join("")}`;
         use.value = currentProject.syspref || "";
         use.addEventListener("change", function () { currentProject.syspref = use.value; saveProject(currentProject); });
         wrap.appendChild(makeField("Quel affichage modifiez-vous ?", use, "Ce choix détermine le type de notice utilisé pour l’aperçu."));
@@ -2246,7 +2240,7 @@
             if (deps.length) {
                 const extra = document.createElement("details");
                 extra.style.marginTop = "1rem";
-                extra.innerHTML = '<summary>Fichiers complémentaires pour l’aperçu (facultatif)</summary><p>Si l’aperçu réclame un fichier comme Utils.xsl, collez son contenu ici. Le XSLT final conserve ses références d’origine.</p>';
+                extra.innerHTML = escapeHTML`<summary>Fichiers complémentaires pour l’aperçu (facultatif)</summary><p>Si l’aperçu réclame un fichier comme Utils.xsl, collez son contenu ici. Le XSLT final conserve ses références d’origine.</p>`;
                 deps.forEach(function (dep) {
                     const row = document.createElement("div"); row.className = "pmk135-toolbar";
                     const name = document.createElement("span"); name.textContent = dependencyBasename(dep.href) + (clean(dep.customXml || dep.sourceXml) ? " — ajouté" : " — non ajouté");
@@ -2301,7 +2295,7 @@
         live.className = "pmk135-section pmk136-live-preview-section";
         const liveHead = document.createElement("div");
         liveHead.className = "pmk136-live-preview-head";
-        liveHead.innerHTML = '<h4><i class="fa fa-eye" aria-hidden="true"></i> Aperçu en direct</h4><span id="pmk136-live-preview-status" class="pmk136-live-preview-status">Automatique</span>';
+        liveHead.innerHTML = escapeHTML`<h4><i class="fa fa-eye" aria-hidden="true"></i> Aperçu en direct</h4><span id="pmk136-live-preview-status" class="pmk136-live-preview-status">Automatique</span>`;
         live.appendChild(liveHead);
 
         const controls = document.createElement("div");
@@ -2360,7 +2354,7 @@
 
         const hint = document.createElement("div");
         hint.className = "alert alert-light";
-        hint.innerHTML = '<strong>Édition visuelle :</strong> l’aperçu se met à jour après chaque changement. Survolez puis cliquez directement sur un élément du rendu pour sélectionner le bloc XSLT qui le génère.';
+        hint.innerHTML = escapeHTML`<strong>Édition visuelle :</strong> l’aperçu se met à jour après chaque changement. Survolez puis cliquez directement sur un élément du rendu pour sélectionner le bloc XSLT qui le génère.`;
         live.appendChild(hint);
 
         const livePreview = document.createElement("div");
@@ -2374,7 +2368,7 @@
 
     function renderPublishStep(body) {
         const section = document.createElement("div"); section.className = "pmk135-section";
-        section.innerHTML = '<h4>Vérifier et récupérer le résultat</h4><p>Vérifiez le document, puis téléchargez le fichier XSLT ou copiez son code complet. Exportez d’abord cette copie nommée. Le fichier conserve les modèles, les conditions et les références aux fichiers complémentaires. Le remplacement d’une feuille Koha se fait ensuite, à partir de cette copie.</p>';
+        section.innerHTML = escapeHTML`<h4>Vérifier et récupérer le résultat</h4><p>Vérifiez le document, puis téléchargez le fichier XSLT ou copiez son code complet. Exportez d’abord cette copie nommée. Le fichier conserve les modèles, les conditions et les références aux fichiers complémentaires. Le remplacement d’une feuille Koha se fait ensuite, à partir de cette copie.</p>`;
         const tools = document.createElement("div"); tools.className = "pmk135-toolbar";
         tools.appendChild(createButton('Télécharger le fichier XSLT','btn btn-primary',downloadXslt,'fa fa-download'));
         tools.appendChild(createButton('Sauvegarder le projet','btn btn-outline-secondary',downloadProject,'fa fa-save'));
@@ -2390,7 +2384,7 @@
         section.appendChild(ta);
         const checks = document.createElement("details"); checks.style.marginTop = "1rem";
         checks.open=true;
-        checks.innerHTML = '<summary>Vérifications avant utilisation dans Koha</summary><p>Le contrôle vérifie le code et, si une notice de test est choisie, sa transformation. Les fonctions et fichiers fournis par Koha peuvent nécessiter une vérification dans Koha.</p>';
+        checks.innerHTML = escapeHTML`<summary>Vérifications avant utilisation dans Koha</summary><p>Le contrôle vérifie le code et, si une notice de test est choisie, sa transformation. Les fonctions et fichiers fournis par Koha peuvent nécessiter une vérification dans Koha.</p>`;
         checks.appendChild(createButton("Lancer les vérifications", "btn btn-sm btn-outline-secondary", validateCurrent));
         checks.appendChild(renderValidationReport()); section.appendChild(checks);
         body.appendChild(section);
@@ -2406,7 +2400,7 @@
         if (activeWorkspaceStep === "build" && pane.dataset.step === "build" && pane.dataset.project === currentProject.id && pane.querySelector("#pmk136-live-preview")) {
             scheduleAutoPreview(false); return;
         }
-        pane.innerHTML = "";
+        pane.innerHTML = escapeHTML``;
         pane.dataset.step = activeWorkspaceStep; pane.dataset.project = currentProject.id;
         const navigation=app.querySelector(".pmk136-navigation");if(navigation)navigation.replaceChildren(renderStepBar());
         const body = document.createElement("div"); body.className = "pmk135-workspace"; pane.appendChild(body);
@@ -2447,19 +2441,19 @@
         if (!pane) return;
         const wantedTab = tab || pane.dataset.activeTab || "properties";
         pane.dataset.activeTab = wantedTab;
-        pane.innerHTML = "";
+        pane.innerHTML = escapeHTML``;
 
         const head = document.createElement("div");
         head.className = "pmk135-pane-head";
-        head.innerHTML = "<strong>Réglages du bloc sélectionné</strong>";
+        head.innerHTML = escapeHTML`<strong>Réglages du bloc sélectionné</strong>`;
         pane.appendChild(head);
 
         if (!workingDoc) {
-            pane.insertAdjacentHTML("beforeend", '<div class="pmk135-empty">Les propriétés apparaîtront après chargement d’un XSLT.</div>');
+            pane.insertAdjacentHTML("beforeend", escapeHTML`<div class="pmk135-empty">Les propriétés apparaîtront après chargement d’un XSLT.</div>`);
             return;
         }
         if (activeWorkspaceStep !== "build") {
-            pane.insertAdjacentHTML("beforeend", '<div class="pmk135-empty"><i class="fa fa-sliders-h"></i>Cliquez sur un élément dans « Modifier l’affichage » pour accéder à ses réglages.</div>');
+            pane.insertAdjacentHTML("beforeend", escapeHTML`<div class="pmk135-empty"><i class="fa fa-sliders-h"></i>Cliquez sur un élément dans « Modifier l’affichage » pour accéder à ses réglages.</div>`);
             return;
         }
 
@@ -2488,7 +2482,7 @@
         const effectiveTab = (wantedTab === "raw" && currentUiMode() !== "advanced") ? "properties" : wantedTab;
         const node = findNode(selectedNodeId);
         if (effectiveTab !== "raw" && !node) {
-            body.innerHTML = '<div class="pmk135-empty">Choisissez un bloc dans la liste à gauche ou cliquez sur son rendu dans l’aperçu. Ses réglages apparaîtront ici.</div>';
+            body.innerHTML = escapeHTML`<div class="pmk135-empty">Choisissez un bloc dans la liste à gauche ou cliquez sur son rendu dans l’aperçu. Ses réglages apparaîtront ici.</div>`;
             return;
         }
 
@@ -2503,10 +2497,10 @@
     function renderPropertiesTab(body, node) {
         const section = document.createElement("div");
         section.className = "pmk135-section";
-        section.innerHTML = '<h4>Élément sélectionné</h4>';
+        section.innerHTML = escapeHTML`<h4>Élément sélectionné</h4>`;
         const info = document.createElement("div");
-        info.innerHTML = '<strong>' + esc(recognitionTitle(node)) + '</strong><p class="pmk135-muted">' + esc(nodeSummary(node)) + '</p>';
-        if (currentUiMode() === "advanced") info.insertAdjacentHTML("beforeend", '<p>Balise HTML : &lt;' + esc(node.localName) + '&gt;</p>');
+        info.innerHTML = escapeHTML`<strong>${recognitionTitle(node)}</strong><p class="pmk135-muted">${nodeSummary(node)}</p>`;
+        if (currentUiMode() === "advanced") info.insertAdjacentHTML("beforeend", escapeHTML`<p>Balise HTML : &lt;${node.localName}&gt;</p>`);
         section.appendChild(info);
         const name = document.createElement("input"); name.className = "form-control form-control-sm";
         name.value = node.getAttribute("data-pmk-xslt-display-name") || ""; name.placeholder = recognitionTitle(node);
@@ -2514,7 +2508,7 @@
         section.appendChild(makeField("Nom dans la liste des éléments", name, "Un repère pour vous : ce nom n’apparaît pas dans Koha."));
         const display = document.createElement("select");
         display.className = "form-control form-control-sm";
-        display.innerHTML = '<option value="">Valeur du XSLT / CSS existant</option><option value="inline">En ligne</option><option value="inline-block">En ligne avec dimensions</option><option value="block">Bloc / nouvelle ligne</option><option value="none">Masqué</option>';
+        display.innerHTML = escapeHTML`<option value="">Valeur du XSLT / CSS existant</option><option value="inline">En ligne</option><option value="inline-block">En ligne avec dimensions</option><option value="block">Bloc / nouvelle ligne</option><option value="none">Masqué</option>`;
         display.value = getStyleValue(node, "display");
         display.addEventListener("change", function () { setStyleValue(node, "display", display.value); saveWorking(); renderWorkspace(); });
         section.appendChild(makeField("Disposition", display, "Permet de forcer l’affichage sur la même ligne ou en bloc sans modifier la structure XSLT."));
@@ -2523,7 +2517,7 @@
         if (visualKind === "field") {
             const refs = directMarcRefs(node);
             if (refs.length === 1) {
-                const fieldBox = document.createElement("div"); fieldBox.className = "pmk135-section"; fieldBox.style.marginTop = ".75rem"; fieldBox.innerHTML = "<h4>Donnée de la notice</h4>";
+                const fieldBox = document.createElement("div"); fieldBox.className = "pmk135-section"; fieldBox.style.marginTop = ".75rem"; fieldBox.innerHTML = escapeHTML`<h4>Donnée de la notice</h4>`;
                 const fg = document.createElement("div"); fg.className = "pmk135-grid2";
                 const tagInput = document.createElement("input"); tagInput.className = "form-control form-control-sm"; tagInput.value = refs[0].tag;
                 const subInput = document.createElement("input"); subInput.className = "form-control form-control-sm"; subInput.value = refs[0].subfield;
@@ -2541,7 +2535,7 @@
         } else if (visualKind === "composite") {
             const refs = descendantMarcRefs(node);
             if (refs.length) {
-                const compBox = document.createElement("div"); compBox.className = "pmk135-section"; compBox.style.marginTop = ".75rem"; compBox.innerHTML = "<h4>Zones du groupe de données détecté</h4>";
+                const compBox = document.createElement("div"); compBox.className = "pmk135-section"; compBox.style.marginTop = ".75rem"; compBox.innerHTML = escapeHTML`<h4>Zones du groupe de données détecté</h4>`;
                 refs.slice(0, 12).forEach(function (ref, index) {
                     const row = document.createElement("div"); row.className = "pmk135-grid2";
                     const tagInput = document.createElement("input"); tagInput.className="form-control form-control-sm"; tagInput.value=ref.tag;
@@ -2561,13 +2555,13 @@
         } else if (["text", "group", "group-label", "button", "link"].includes(visualKind)) {
             const textNodes = Array.from(node.childNodes || []).filter(function (c) { return c.nodeType === 3; });
             if (textNodes.length && descendantMarcRefs(node).length === 0) {
-                const textBox=document.createElement("div"); textBox.className="pmk135-section"; textBox.style.marginTop=".75rem"; textBox.innerHTML="<h4>Texte détecté</h4>";
+                const textBox=document.createElement("div"); textBox.className="pmk135-section"; textBox.style.marginTop=".75rem"; textBox.innerHTML=escapeHTML`<h4>Texte détecté</h4>`;
                 const ta=document.createElement("textarea"); ta.className="form-control"; ta.rows=4; ta.value=textNodes.map(function(c){return c.nodeValue||"";}).join("");
                 ta.addEventListener("input",function(){ textNodes[0].nodeValue=ta.value; textNodes.slice(1).forEach(function(c){c.remove();}); saveWorking(); renderStructure(); renderWorkspace(); });
                 textBox.appendChild(makeField("Texte affiché",ta,"Modifie uniquement le texte de ce bloc, sans toucher aux conditions XSLT.")); section.appendChild(textBox);
             }
         } else if (visualKind === "image" && node.localName === "img") {
-            const imageBox=document.createElement("div"); imageBox.className="pmk135-section"; imageBox.style.marginTop=".75rem"; imageBox.innerHTML="<h4>Image détectée</h4>";
+            const imageBox=document.createElement("div"); imageBox.className="pmk135-section"; imageBox.style.marginTop=".75rem"; imageBox.innerHTML=escapeHTML`<h4>Image détectée</h4>`;
             const ig=document.createElement("div"); ig.className="pmk135-grid2";
             const src=document.createElement("input"); src.className="form-control form-control-sm"; src.value=node.getAttribute("src")||"";
             const alt=document.createElement("input"); alt.className="form-control form-control-sm"; alt.value=node.getAttribute("alt")||"";
@@ -2580,7 +2574,7 @@
             const custom = document.createElement("div");
             custom.className = "pmk135-section";
             custom.style.marginTop = ".75rem";
-            custom.innerHTML = "<h4>Contenu du bloc personnalisé</h4>";
+            custom.innerHTML = escapeHTML`<h4>Contenu du bloc personnalisé</h4>`;
 
             function directCustomRole(role) {
                 return Array.from(node.children || []).find(function (child) {
@@ -2676,7 +2670,7 @@
     function renderStyleTab(body, node) {
         const section = document.createElement("div");
         section.className = "pmk135-section";
-        section.innerHTML = '<h4>Présentation visuelle</h4>';
+        section.innerHTML = escapeHTML`<h4>Présentation visuelle</h4>`;
 
         const cls = document.createElement("input");
         cls.type = "text"; cls.className = "form-control form-control-sm";
@@ -2712,13 +2706,13 @@
         section.appendChild(grid);
 
         const borderStyle = document.createElement("select"); borderStyle.className = "form-control form-control-sm";
-        borderStyle.innerHTML = '<option value="">Aucune / existante</option><option value="solid">Continue</option><option value="dashed">Tirets</option><option value="dotted">Pointillée</option><option value="double">Double</option>';
+        borderStyle.innerHTML = escapeHTML`<option value="">Aucune / existante</option><option value="solid">Continue</option><option value="dashed">Tirets</option><option value="dotted">Pointillée</option><option value="double">Double</option>`;
         borderStyle.value = getStyleValue(node, "border-style");
         borderStyle.addEventListener("change", function () { setStyleValue(node, "border-style", borderStyle.value); saveWorking(); renderWorkspace(); });
         section.appendChild(makeField("Style de bordure", borderStyle));
 
         const align = document.createElement("select"); align.className = "form-control form-control-sm";
-        align.innerHTML = '<option value="">Par défaut</option><option value="left">Gauche</option><option value="center">Centré</option><option value="right">Droite</option><option value="justify">Justifié</option>';
+        align.innerHTML = escapeHTML`<option value="">Par défaut</option><option value="left">Gauche</option><option value="center">Centré</option><option value="right">Droite</option><option value="justify">Justifié</option>`;
         align.value = getStyleValue(node, "text-align");
         align.addEventListener("change", function () { setStyleValue(node, "text-align", align.value); saveWorking(); renderWorkspace(); });
         section.appendChild(makeField("Alignement", align));
@@ -2751,9 +2745,9 @@
 
         const icon = getIconMeta(node);
         const iconGrid = document.createElement("div"); iconGrid.className = "pmk135-grid2";
-        const iconType = document.createElement("select"); iconType.className = "form-control form-control-sm"; iconType.innerHTML = '<option value="none">Aucune</option><option value="fa">Font Awesome</option><option value="image">Image</option>'; iconType.value = icon.type || "none";
+        const iconType = document.createElement("select"); iconType.className = "form-control form-control-sm"; iconType.innerHTML = escapeHTML`<option value="none">Aucune</option><option value="fa">Font Awesome</option><option value="image">Image</option>`; iconType.value = icon.type || "none";
         const iconValue = document.createElement("input"); iconValue.className = "form-control form-control-sm"; iconValue.value = icon.value || ""; iconValue.placeholder = "fa fa-book ou URL image";
-        const iconPos = document.createElement("select"); iconPos.className = "form-control form-control-sm"; iconPos.innerHTML = '<option value="before">Avant</option><option value="after">Après</option>'; iconPos.value = icon.position || "before";
+        const iconPos = document.createElement("select"); iconPos.className = "form-control form-control-sm"; iconPos.innerHTML = escapeHTML`<option value="before">Avant</option><option value="after">Après</option>`; iconPos.value = icon.position || "before";
         const iconSize = document.createElement("input"); iconSize.className = "form-control form-control-sm"; iconSize.type = "number"; iconSize.min = "8"; iconSize.max = "96"; iconSize.value = icon.size || ""; iconSize.placeholder = "16";
         function updateIcon() { applyIcon(node, { type: iconType.value, value: iconValue.value, position: iconPos.value, size: iconSize.value }); saveWorking(); renderWorkspace(); }
         [iconType,iconValue,iconPos,iconSize].forEach(function (c) { c.addEventListener(c.tagName === "SELECT" ? "change" : "input", updateIcon); });
@@ -2765,7 +2759,7 @@
     function renderTooltipTab(body, node) {
         const section = document.createElement("div");
         section.className = "pmk135-section";
-        section.innerHTML = '<h4>Infobulle et accessibilité</h4>';
+        section.innerHTML = escapeHTML`<h4>Infobulle et accessibilité</h4>`;
 
         const text = document.createElement("textarea"); text.className = "form-control form-control-sm"; text.rows = 3;
         text.value = node.getAttribute("title") || ""; text.placeholder = "Texte affiché au survol…";
@@ -2777,7 +2771,7 @@
         section.appendChild(makeField("aria-label", aria));
 
         const position = document.createElement("select"); position.className = "form-control form-control-sm";
-        position.innerHTML = '<option value="auto">Automatique</option><option value="top">Haut</option><option value="right">Droite</option><option value="bottom">Bas</option><option value="left">Gauche</option>';
+        position.innerHTML = escapeHTML`<option value="auto">Automatique</option><option value="top">Haut</option><option value="right">Droite</option><option value="bottom">Bas</option><option value="left">Gauche</option>`;
         position.value = node.getAttribute("data-pmk-xslt-tooltip-position") || "auto";
         position.addEventListener("change", function () { node.setAttribute("data-pmk-xslt-tooltip-position", position.value); saveWorking(); });
         section.appendChild(makeField("Position souhaitée", position, "Mémorisée pour un futur moteur d’infobulles PMK ; title natif reste le repli universel."));
@@ -2795,7 +2789,7 @@
 
         const source = document.createElement("select");
         source.className = "form-control form-control-sm";
-        source.innerHTML = '<option value="marc">Champ MARC</option>' + ((currentUiMode() === "advanced" || rule.source === "xpath") ? '<option value="xpath">XPath avancé</option>' : '');
+        source.innerHTML = escapeHTML`<option value="marc">Champ MARC</option>${(currentUiMode() === "advanced" || rule.source === "xpath") ? '<option value="xpath">XPath avancé</option>' : ''}`;
         source.value = rule.source || "marc";
         source.addEventListener("change", function () { rule.source = source.value; rerender(); });
         row.appendChild(source);
@@ -2830,7 +2824,7 @@
             ["starts-with", "commence par"]
         ];
         if (currentUiMode() === "advanced" || rule.operator === "custom") operatorOptions.push(["custom", "XPath personnalisé"]);
-        operator.innerHTML = operatorOptions.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join("");
+        pmkSetHTML(operator, operatorOptions.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(""));
         operator.value = rule.operator || "not-empty";
         operator.addEventListener("change", function () { rule.operator = operator.value; rerender(); });
         row.appendChild(operator);
@@ -2881,7 +2875,7 @@
 
         const section = document.createElement("div");
         section.className = "pmk135-section";
-        section.innerHTML = '<h4>Affichage conditionnel</h4>';
+        section.innerHTML = escapeHTML`<h4>Affichage conditionnel</h4>`;
 
         const enabled = document.createElement("input");
         enabled.type = "checkbox";
@@ -2896,7 +2890,7 @@
 
         const join = document.createElement("select");
         join.className = "form-control form-control-sm";
-        join.innerHTML = '<option value="and">Toutes les conditions (ET)</option><option value="or">Au moins une condition (OU)</option>';
+        join.innerHTML = escapeHTML`<option value="and">Toutes les conditions (ET)</option><option value="or">Au moins une condition (OU)</option>`;
         join.value = meta.join || "and";
         section.appendChild(makeField("Combinaison", join));
 
@@ -2906,7 +2900,7 @@
         function rerenderRows() {
             meta.enabled = enabled.checked;
             meta.join = join.value;
-            list.innerHTML = "";
+            list.innerHTML = escapeHTML``;
             if (!meta.rules.length) {
                 const empty = document.createElement("div");
                 empty.className = "pmk135-muted";
@@ -2934,7 +2928,7 @@
         const explanation = document.createElement("div");
         explanation.className = "alert alert-light";
         explanation.style.marginTop = ".7rem";
-        explanation.innerHTML = '<strong>Libellé vide :</strong> la condition entoure le bloc complet. Si le bloc contient par exemple « Auteur : » + la valeur MARC, ni le libellé ni l’espace ne seront affichés lorsque le champ est vide.';
+        explanation.innerHTML = escapeHTML`<strong>Libellé vide :</strong> la condition entoure le bloc complet. Si le bloc contient par exemple « Auteur : » + la valeur MARC, ni le libellé ni l’espace ne seront affichés lorsque le champ est vide.`;
         section.appendChild(explanation);
 
         body.appendChild(section);
@@ -2945,7 +2939,7 @@
         const meta = getLinkMeta(node);
         const section = document.createElement("div");
         section.className = "pmk135-section";
-        section.innerHTML = '<h4>Lien du bloc / segment</h4>';
+        section.innerHTML = escapeHTML`<h4>Lien du bloc / segment</h4>`;
 
         const enabled = document.createElement("input");
         enabled.type = "checkbox";
@@ -2958,7 +2952,7 @@
 
         const mode = document.createElement("select");
         mode.className = "form-control form-control-sm";
-        mode.innerHTML = '<option value="koha">Recherche catalogue Koha</option><option value="external">URL externe dynamique</option><option value="fixed">URL fixe</option>';
+        mode.innerHTML = escapeHTML`<option value="koha">Recherche catalogue Koha</option><option value="external">URL externe dynamique</option><option value="fixed">URL fixe</option>`;
         mode.value = meta.mode || "koha";
         section.appendChild(makeField("Type de lien", mode));
 
@@ -2966,12 +2960,12 @@
         section.appendChild(dynamic);
 
         function renderDynamic() {
-            dynamic.innerHTML = "";
+            dynamic.innerHTML = escapeHTML``;
             if (mode.value === "koha") {
                 const g = document.createElement("div"); g.className = "pmk135-grid2";
                 const index = document.createElement("input"); index.className = "form-control form-control-sm"; index.value = meta.index || "kw"; index.setAttribute("list", "pmk135-koha-indexes"); index.placeholder = "kw, au, ti, su, se…";
                 const dl = document.createElement("datalist"); dl.id = "pmk135-koha-indexes"; ["kw","ti","au","su","se","nb","bc","callnum","pb","yr","itype","branch"].forEach(function (v) { const o=document.createElement("option");o.value=v;dl.appendChild(o); });
-                const qtype = document.createElement("select"); qtype.className = "form-control form-control-sm"; qtype.innerHTML = '<option value="contains">Recherche normale</option><option value="exact">Expression exacte</option><option value="starts">Commence par</option><option value="custom">Syntaxe personnalisée</option>'; qtype.value = meta.queryType || "contains";
+                const qtype = document.createElement("select"); qtype.className = "form-control form-control-sm"; qtype.innerHTML = escapeHTML`<option value="contains">Recherche normale</option><option value="exact">Expression exacte</option><option value="starts">Commence par</option><option value="custom">Syntaxe personnalisée</option>`; qtype.value = meta.queryType || "contains";
                 const tpl = document.createElement("input"); tpl.className = "form-control form-control-sm"; tpl.value = meta.valueTemplate || "{200$a}"; tpl.placeholder = "{700$a} ou {225$a} {225$v}";
                 g.appendChild(makeField("Index Koha", index, "Liste proposée + saisie libre : tout index accepté."));
                 g.appendChild(makeField("Type de recherche", qtype));
@@ -2999,8 +2993,8 @@
                 fixed.addEventListener("input", function () { meta.fixedUrl = fixed.value; save(); });
             }
 
-            const target = document.createElement("select"); target.className = "form-control form-control-sm"; target.innerHTML = '<option value="same">Même onglet</option><option value="new">Nouvel onglet</option>'; target.value = meta.target || "same";
-            const missing = document.createElement("select"); missing.className = "form-control form-control-sm"; missing.innerHTML = '<option value="plain">Si donnée absente : garder le texte non cliquable</option><option value="hide">Si donnée absente : masquer le contenu lié</option>'; missing.value = meta.missingBehavior || "plain";
+            const target = document.createElement("select"); target.className = "form-control form-control-sm"; target.innerHTML = escapeHTML`<option value="same">Même onglet</option><option value="new">Nouvel onglet</option>`; target.value = meta.target || "same";
+            const missing = document.createElement("select"); missing.className = "form-control form-control-sm"; missing.innerHTML = escapeHTML`<option value="plain">Si donnée absente : garder le texte non cliquable</option><option value="hide">Si donnée absente : masquer le contenu lié</option>`; missing.value = meta.missingBehavior || "plain";
             dynamic.appendChild(makeField("Ouverture", target)); dynamic.appendChild(makeField("Donnée manquante", missing));
             const extraCondition = document.createElement("input"); extraCondition.className = "form-control form-control-sm"; extraCondition.value = meta.conditionXPath || ""; extraCondition.placeholder = "XPath optionnel, ex. marc:datafield[@tag='099']/marc:subfield[@code='a']";
             dynamic.appendChild(makeField("Condition supplémentaire du lien", extraCondition, "Le lien n’est créé que si les données dynamiques et cette condition XPath sont vraies."));
@@ -3024,7 +3018,7 @@
         renderDynamic();
 
         const help = document.createElement("div"); help.className = "alert alert-light"; help.style.marginTop = ".65rem";
-        help.innerHTML = '<strong>Exemples UNIMARC :</strong> <code>{700$a}</code> vers l’index auteur, <code>{225$a}</code> vers l’index collection, <code>{010$a}</code> pour l’ISBN. En MARC21 : <code>{100$a}</code>, <code>{490$a}</code>, <code>{020$a}</code>. Un service externe reste facultatif.';
+        help.innerHTML = escapeHTML`<strong>Exemples UNIMARC :</strong> <code>{700$a}</code> vers l’index auteur, <code>{225$a}</code> vers l’index collection, <code>{010$a}</code> pour l’ISBN. En MARC21 : <code>{100$a}</code>, <code>{490$a}</code>, <code>{020$a}</code>. Un service externe reste facultatif.`;
         section.appendChild(help);
         body.appendChild(section);
     }
@@ -3032,7 +3026,7 @@
     function renderRawTab(body) {
         const section = document.createElement("div");
         section.className = "pmk135-section";
-        section.innerHTML = '<h4>XSLT complet</h4>';
+        section.innerHTML = escapeHTML`<h4>XSLT complet</h4>`;
         const ta = document.createElement("textarea");
         ta.className = "form-control pmk135-code";
         ta.spellcheck = false;
@@ -3061,7 +3055,7 @@
         box.className = "pmk135-dialog";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",title);
         const head = document.createElement("div");
         head.className = "pmk135-dialog-head";
-        head.innerHTML = "<strong>" + esc(title) + "</strong>";
+        head.innerHTML = escapeHTML`<strong>${title}</strong>`;
         head.appendChild(createButton("Fermer", "btn btn-sm btn-outline-secondary", function () { backdrop.remove(); }, "fa fa-times"));
         box.appendChild(head);
         const body = document.createElement("div");
@@ -3085,7 +3079,7 @@
         const projectId = currentProject && currentProject.id;
         const epoch = projectEpoch;
         const wrap = document.createElement("div");
-        wrap.innerHTML = '<p>Ouvrez un fichier XSLT ou collez le code complet ci-dessous.</p>';
+        wrap.innerHTML = escapeHTML`<p>Ouvrez un fichier XSLT ou collez le code complet ci-dessous.</p>`;
         const file = document.createElement("input");
         file.type = "file"; file.className = "form-control";
         file.accept = ".xsl,.xslt,.xml,.txt,application/xml,text/xml,text/plain";
@@ -3138,8 +3132,7 @@
         if (!selected) return null;
         const select = document.createElement("select");
         select.className = "form-control form-control-sm";
-        select.innerHTML = '<option value="after">Après le bloc sélectionné</option><option value="before">Avant le bloc sélectionné</option>' +
-            (canSafelyContainAddedBlocks(selected) ? '<option value="inside">À l’intérieur du bloc sélectionné</option>' : '');
+        select.innerHTML = escapeHTML`<option value="after">Après le bloc sélectionné</option><option value="before">Avant le bloc sélectionné</option>${canSafelyContainAddedBlocks(selected) ? '<option value="inside">À l’intérieur du bloc sélectionné</option>' : ''}`;
         const field = makeField("Emplacement", select, "Par défaut, le nouveau bloc est ajouté après le bloc sélectionné. L’ajout à l’intérieur n’est proposé que pour les conteneurs adaptés.");
         return { selected: selected, select: select, field: field };
     }
@@ -3185,10 +3178,10 @@
         const separator = input(" ; ", " ; ");
         const wrapperTag = document.createElement("select");
         wrapperTag.className = "form-control form-control-sm";
-        wrapperTag.innerHTML = '<option value="span">Sur la même ligne</option><option value="div">Sur une nouvelle ligne</option><option value="li">Élément de liste</option><option value="p">Paragraphe</option>';
+        wrapperTag.innerHTML = escapeHTML`<option value="span">Sur la même ligne</option><option value="div">Sur une nouvelle ligne</option><option value="li">Élément de liste</option><option value="p">Paragraphe</option>`;
         const repeat = document.createElement("select");
         repeat.className = "form-control form-control-sm";
-        repeat.innerHTML = '<option value="first">Première valeur</option><option value="all">Toutes les valeurs</option>';
+        repeat.innerHTML = escapeHTML`<option value="first">Première valeur</option><option value="all">Toutes les valeurs</option>`;
         const hideEmpty = document.createElement("input");
         hideEmpty.type = "checkbox";
         hideEmpty.checked = true;
@@ -3286,7 +3279,7 @@
         wrap.appendChild(insertion.field);
         const intro = document.createElement("div");
         intro.className = "alert alert-light";
-        intro.innerHTML = '<strong>Encadré avec titre et texte.</strong> Créez un encadré ou une zone éditoriale indépendante de la notice, avec un titre facultatif et du texte multiligne. Les placeholders MARC comme <code>{200$a}</code> restent possibles si vous souhaitez mêler texte fixe et donnée dynamique.';
+        intro.innerHTML = escapeHTML`<strong>Encadré avec titre et texte.</strong> Créez un encadré ou une zone éditoriale indépendante de la notice, avec un titre facultatif et du texte multiligne. Les placeholders MARC comme <code>{200$a}</code> restent possibles si vous souhaitez mêler texte fixe et donnée dynamique.`;
         wrap.appendChild(intro);
 
         function input(value, placeholder) {
@@ -3302,13 +3295,13 @@
         const titleInput = input("", "ex. À savoir");
         const wrapper = document.createElement("select");
         wrapper.className = "form-control form-control-sm";
-        wrapper.innerHTML = '<option value="div">div</option><option value="section">section</option><option value="aside">aside</option>';
+        wrapper.innerHTML = escapeHTML`<option value="div">div</option><option value="section">section</option><option value="aside">aside</option>`;
         const titleTag = document.createElement("select");
         titleTag.className = "form-control form-control-sm";
-        titleTag.innerHTML = '<option value="h3">h3</option><option value="h4" selected>h4</option><option value="h5">h5</option><option value="strong">strong</option><option value="div">div</option>';
+        titleTag.innerHTML = escapeHTML`<option value="h3">h3</option><option value="h4" selected>h4</option><option value="h5">h5</option><option value="strong">strong</option><option value="div">div</option>`;
         const bodyTag = document.createElement("select");
         bodyTag.className = "form-control form-control-sm";
-        bodyTag.innerHTML = '<option value="div">div</option><option value="p">p</option>';
+        bodyTag.innerHTML = escapeHTML`<option value="div">div</option><option value="p">p</option>`;
         const cls = input("pmk-xslt-custom-block", "classe CSS du bloc");
         const htmlId = input("", "id HTML optionnel");
         const tooltip = input("", "infobulle du bloc");
@@ -3385,36 +3378,36 @@
         wrap.appendChild(insertion.field);
         const intro = document.createElement("div");
         intro.className = "alert alert-light";
-        intro.innerHTML = '<strong>Éléments sans données de notice.</strong> Ajoutez des titres de groupe, textes, images, icônes, boutons, séparateurs, espacements ou conteneurs. Ils restent ensuite configurables dans les onglets Au clic, Mise en forme, Texte au survol et Quand l’afficher.';
+        intro.innerHTML = escapeHTML`<strong>Éléments sans données de notice.</strong> Ajoutez des titres de groupe, textes, images, icônes, boutons, séparateurs, espacements ou conteneurs. Ils restent ensuite configurables dans les onglets Au clic, Mise en forme, Texte au survol et Quand l’afficher.`;
         wrap.appendChild(intro);
 
         const grid = document.createElement("div"); grid.className = "pmk135-grid2"; wrap.appendChild(grid);
         function input(value, placeholder) { const i=document.createElement("input"); i.className="form-control form-control-sm"; i.value=value||""; i.placeholder=placeholder||""; return i; }
 
         const type=document.createElement("select"); type.className="form-control form-control-sm";
-        type.innerHTML='<option value="custom-block">Encadré avec titre et texte</option><option value="group-label">Titre de section</option><option value="text">Texte libre</option><option value="image">Image</option><option value="icon">Icône Font Awesome</option><option value="button">Bouton</option><option value="separator">Ligne de séparation</option><option value="spacer">Espacement</option><option value="container">Groupe vide pour regrouper des éléments</option>';
+        type.innerHTML=escapeHTML`<option value="custom-block">Encadré avec titre et texte</option><option value="group-label">Titre de section</option><option value="text">Texte libre</option><option value="image">Image</option><option value="icon">Icône Font Awesome</option><option value="button">Bouton</option><option value="separator">Ligne de séparation</option><option value="spacer">Espacement</option><option value="container">Groupe vide pour regrouper des éléments</option>`;
         const textValue=input("","Texte affiché");
         const cls=input("","classe CSS libre");
         const htmlId=input("","id HTML optionnel");
         const tooltip=input("","infobulle");
         const tag=document.createElement("select"); tag.className="form-control form-control-sm";
-        tag.innerHTML='<option value="h3">Titre de section</option><option value="h4">Sous-titre</option><option value="div">Zone sur une nouvelle ligne</option><option value="span">Texte sur la même ligne</option><option value="p">Paragraphe</option><option value="strong">Texte en gras</option>';
+        tag.innerHTML=escapeHTML`<option value="h3">Titre de section</option><option value="h4">Sous-titre</option><option value="div">Zone sur une nouvelle ligne</option><option value="span">Texte sur la même ligne</option><option value="p">Paragraphe</option><option value="strong">Texte en gras</option>`;
         grid.appendChild(makeField("Type",type)); grid.appendChild(makeField("Présentation",tag));
         grid.appendChild(makeField("Texte",textValue)); grid.appendChild(makeField("Classe CSS",cls));
         grid.appendChild(makeField("ID HTML",htmlId)); grid.appendChild(makeField("Infobulle",tooltip));
 
         const detail=document.createElement("div"); wrap.appendChild(detail);
-        const linkBox=document.createElement("div"); linkBox.className="pmk135-section"; linkBox.innerHTML='<h4>Lien initial (facultatif)</h4>'; wrap.appendChild(linkBox);
+        const linkBox=document.createElement("div"); linkBox.className="pmk135-section"; linkBox.innerHTML=escapeHTML`<h4>Lien initial (facultatif)</h4>`; wrap.appendChild(linkBox);
         const linkEnabled=document.createElement("input"); linkEnabled.type="checkbox";
         const linkEnabledLabel=document.createElement("label"); linkEnabledLabel.className="pmk135-toggle-line"; linkEnabledLabel.appendChild(linkEnabled); linkEnabledLabel.appendChild(document.createTextNode("Rendre l’élément cliquable dès sa création")); linkBox.appendChild(linkEnabledLabel);
-        const linkMode=document.createElement("select"); linkMode.className="form-control form-control-sm"; linkMode.innerHTML='<option value="fixed">URL fixe</option><option value="external">URL externe dynamique</option><option value="koha">Recherche catalogue Koha</option>';
+        const linkMode=document.createElement("select"); linkMode.className="form-control form-control-sm"; linkMode.innerHTML=escapeHTML`<option value="fixed">URL fixe</option><option value="external">URL externe dynamique</option><option value="koha">Recherche catalogue Koha</option>`;
         const linkValue=input("","https://… ou modèle {200$a}");
         const linkIndex=input("kw","kw / ti / au / index libre");
-        const linkTarget=document.createElement("select"); linkTarget.className="form-control form-control-sm"; linkTarget.innerHTML='<option value="same">Même onglet</option><option value="new">Nouvel onglet</option>';
+        const linkTarget=document.createElement("select"); linkTarget.className="form-control form-control-sm"; linkTarget.innerHTML=escapeHTML`<option value="same">Même onglet</option><option value="new">Nouvel onglet</option>`;
         const linkGrid=document.createElement("div"); linkGrid.className="pmk135-grid2"; linkGrid.appendChild(makeField("Type de lien",linkMode)); linkGrid.appendChild(makeField("URL / valeur",linkValue,"Les placeholders MARC comme {700$a} sont autorisés.")); linkGrid.appendChild(makeField("Index Koha",linkIndex)); linkGrid.appendChild(makeField("Ouverture",linkTarget)); linkBox.appendChild(linkGrid);
 
         function renderDetail(){
-            detail.innerHTML="";
+            detail.innerHTML=escapeHTML``;
             const t=type.value;
             if(t==="image"){
                 const g=document.createElement("div"); g.className="pmk135-grid2";
@@ -3430,7 +3423,7 @@
                 const btnClass=input("btn btn-sm btn-outline-primary","classes du bouton"); btnClass.dataset.role="button-class"; g.appendChild(makeField("Classes CSS du bouton",btnClass)); detail.appendChild(g);
             } else if(t==="separator"){
                 const g=document.createElement("div"); g.className="pmk135-grid2";
-                const thickness=input("1px","1px"); const style=document.createElement("select"); style.className="form-control form-control-sm"; style.innerHTML='<option value="solid">Continu</option><option value="dashed">Tirets</option><option value="dotted">Pointillé</option><option value="double">Double</option>'; const color=input("#ced4da","#ced4da"); thickness.dataset.role="sep-thickness"; style.dataset.role="sep-style"; color.dataset.role="sep-color";
+                const thickness=input("1px","1px"); const style=document.createElement("select"); style.className="form-control form-control-sm"; style.innerHTML=escapeHTML`<option value="solid">Continu</option><option value="dashed">Tirets</option><option value="dotted">Pointillé</option><option value="double">Double</option>`; const color=input("#ced4da","#ced4da"); thickness.dataset.role="sep-thickness"; style.dataset.role="sep-style"; color.dataset.role="sep-color";
                 g.appendChild(makeField("Épaisseur",thickness)); g.appendChild(makeField("Style",style)); g.appendChild(makeField("Couleur",color)); detail.appendChild(g);
             } else if(t==="spacer"){
                 const height=input("1rem","1rem"); height.dataset.role="spacer-height"; detail.appendChild(makeField("Hauteur de l’espace",height));
@@ -3499,13 +3492,13 @@
         const blockLabel=input("", "ex. Collection : ");
         const blockClass=input("pmk-xslt-composite", "classe CSS");
         const tooltip=input("", "infobulle du bloc");
-        const layout=document.createElement("select"); layout.className="form-control form-control-sm"; layout.innerHTML='<option value="inline">Même ligne</option><option value="lines">Une ligne par segment</option>';
-        const wrapper=document.createElement("select"); wrapper.className="form-control form-control-sm"; wrapper.innerHTML='<option value="span">Sur la même ligne</option><option value="div">Sur une nouvelle ligne</option><option value="p">Paragraphe</option><option value="li">Élément de liste</option>';
+        const layout=document.createElement("select"); layout.className="form-control form-control-sm"; layout.innerHTML=escapeHTML`<option value="inline">Même ligne</option><option value="lines">Une ligne par segment</option>`;
+        const wrapper=document.createElement("select"); wrapper.className="form-control form-control-sm"; wrapper.innerHTML=escapeHTML`<option value="span">Sur la même ligne</option><option value="div">Sur une nouvelle ligne</option><option value="p">Paragraphe</option><option value="li">Élément de liste</option>`;
         const hideEmpty=document.createElement("input"); hideEmpty.type="checkbox"; hideEmpty.checked=true;
         top.appendChild(makeField("Texte avant les données",blockLabel)); top.appendChild(makeField("Classe CSS",blockClass)); top.appendChild(makeField("Disposition",layout)); top.appendChild(makeField("Balise HTML (technique)",wrapper)); top.appendChild(makeField("Infobulle",tooltip));
         const he=document.createElement("label"); he.className="pmk135-toggle-line"; he.appendChild(hideEmpty); he.appendChild(document.createTextNode("Masquer le bloc complet et son libellé si toutes les zones sont vides")); top.appendChild(he); wrap.appendChild(top);
 
-        const intro=document.createElement("div"); intro.className="alert alert-light"; intro.innerHTML='Chaque segment peut avoir sa propre zone/sous-zone, son libellé, son séparateur de répétition et son séparateur avant. Les séparateurs sont générés conditionnellement pour éviter les <strong>« ; » orphelins</strong>.'; wrap.appendChild(intro);
+        const intro=document.createElement("div"); intro.className="alert alert-light"; intro.innerHTML=escapeHTML`Chaque segment peut avoir sa propre zone/sous-zone, son libellé, son séparateur de répétition et son séparateur avant. Les séparateurs sont générés conditionnellement pour éviter les <strong>« ; » orphelins</strong>.`; wrap.appendChild(intro);
         const list=document.createElement("div"); list.className="pmk135-segment-list"; wrap.appendChild(list);
         const segments=[
             {type:"marc",tag:"225",subfield:"a",label:"",before:"",repeat:"first",repeatSeparator:" ; ",className:""},
@@ -3513,19 +3506,19 @@
         ];
 
         function renderSegments() {
-            list.innerHTML="";
+            list.innerHTML=escapeHTML``;
             segments.forEach(function(seg,index){
                 const row=document.createElement("div"); row.className="pmk135-segment-row";
-                const head=document.createElement("div"); head.className="pmk135-segment-head"; head.innerHTML='<i class="fa fa-grip-vertical"></i><strong>Segment '+(index+1)+'</strong>';
+                const head=document.createElement("div"); head.className="pmk135-segment-head"; head.innerHTML=escapeHTML`<i class="fa fa-grip-vertical"></i><strong>Segment ${index}${1}</strong>`;
                 head.appendChild(createButton("↑","btn btn-sm btn-outline-secondary",function(){ if(index>0){ const x=segments.splice(index,1)[0]; segments.splice(index-1,0,x); renderSegments(); }}));
                 head.appendChild(createButton("↓","btn btn-sm btn-outline-secondary",function(){ if(index<segments.length-1){ const x=segments.splice(index,1)[0]; segments.splice(index+1,0,x); renderSegments(); }}));
                 head.appendChild(createButton("","btn btn-sm btn-outline-danger",function(){ segments.splice(index,1); renderSegments(); },"fa fa-times")); row.appendChild(head);
                 const g=document.createElement("div"); g.className="pmk135-grid2";
-                const type=document.createElement("select"); type.className="form-control form-control-sm"; type.innerHTML='<option value="marc">Zone MARC</option><option value="text">Texte fixe</option><option value="break">Retour à la ligne</option>'; type.value=seg.type;
+                const type=document.createElement("select"); type.className="form-control form-control-sm"; type.innerHTML=escapeHTML`<option value="marc">Zone MARC</option><option value="text">Texte fixe</option><option value="break">Retour à la ligne</option>`; type.value=seg.type;
                 type.addEventListener("change",function(){seg.type=type.value;renderSegments();}); g.appendChild(makeField("Type",type));
                 if(seg.type==="marc"){
                     const tag=input(seg.tag||"","200"); const sub=input(seg.subfield||"","a"); const lab=input(seg.label||"","libellé propre"); const before=input(seg.before||""," ; "); const repSep=input(seg.repeatSeparator||" ; "," ; "); const cls=input(seg.className||"","classe CSS du segment");
-                    const repeat=document.createElement("select"); repeat.className="form-control form-control-sm"; repeat.innerHTML='<option value="first">Première valeur</option><option value="all">Toutes les occurrences</option>'; repeat.value=seg.repeat||"first";
+                    const repeat=document.createElement("select"); repeat.className="form-control form-control-sm"; repeat.innerHTML=escapeHTML`<option value="first">Première valeur</option><option value="all">Toutes les occurrences</option>`; repeat.value=seg.repeat||"first";
                     [[tag,"tag"],[sub,"subfield"],[lab,"label"],[before,"before"],[repSep,"repeatSeparator"],[cls,"className"]].forEach(function(pair){pair[0].addEventListener("input",function(){seg[pair[1]]=pair[0].value;});}); repeat.addEventListener("change",function(){seg.repeat=repeat.value;});
                     g.appendChild(makeField("Zone",tag)); g.appendChild(makeField("Sous-zone",sub)); g.appendChild(makeField("Libellé segment",lab)); g.appendChild(makeField("Séparateur avant",before,"Émis uniquement si ce segment et un segment précédent ont une valeur.")); g.appendChild(makeField("Répétitions",repeat)); g.appendChild(makeField("Séparateur entre occurrences",repSep)); g.appendChild(makeField("Classe CSS",cls));
                 } else if(seg.type==="text"){
@@ -3593,14 +3586,14 @@
         const d=dialog("Choisir une vraie notice",wrap,[
             {label:"Fermer",className:"btn btn-sm btn-outline-secondary",icon:"fa fa-times",run:function(x){x.remove();}},
             {label:"Rechercher",className:"btn btn-sm btn-primary",icon:"fa fa-search",run:async function(){
-                results.innerHTML='<div class="pmk135-muted"><i class="fa fa-spinner fa-spin"></i> Recherche…</div>';
+                results.innerHTML=escapeHTML`<div class="pmk135-muted"><i class="fa fa-spinner fa-spin"></i> Recherche…</div>`;
                 try{
                     currentProject.previewSearchIndex=clean(index.value)||"kw"; saveProject(currentProject);
-                    const rows=await searchPreviewRecords(term.value,index.value); results.innerHTML="";
-                    if(!rows.length){results.innerHTML='<div class="pmk135-muted">Aucune notice trouvée.</div>';return;}
+                    const rows=await searchPreviewRecords(term.value,index.value); results.innerHTML=escapeHTML``;
+                    if(!rows.length){results.innerHTML=escapeHTML`<div class="pmk135-muted">Aucune notice trouvée.</div>`;return;}
                     rows.forEach(function(r){ const row=document.createElement("div"); row.className="pmk135-result"; const label=document.createElement("span"); label.textContent=r.label+" — "+r.id; row.appendChild(label);
                         row.appendChild(createButton("Choisir","btn btn-sm btn-outline-primary",async function(){ targetInput.value=r.id; currentProject.previewBiblionumber=r.id; if(!currentProject.previewRecords.some(function(x){return x.id===r.id && (x.kind || "biblio") === "biblio";})) currentProject.previewRecords.push({ id:r.id, label:r.label, kind:"biblio" }); saveProject(currentProject); d.remove(); if(options.auto){ scheduleAutoPreview(true); } else { await renderRecordPreview(previewTarget,r.id,true); } },"fa fa-check")); results.appendChild(row); });
-                }catch(e){results.innerHTML='<div class="alert alert-warning">'+esc(e.message)+'</div>';}
+                }catch(e){results.innerHTML=escapeHTML`<div class="alert alert-warning">${e.message}</div>`;}
             }}
         ]);
         window.setTimeout(function(){term.focus();},0);
@@ -3725,19 +3718,24 @@
         const wrap = document.createElement("div");
         wrap.style.marginTop = ".65rem";
         if (!currentProject || !currentProject.lastValidation) {
-            wrap.innerHTML = '<div class="alert alert-info">Aucun contrôle complet n’a encore été exécuté sur cette version du projet.</div>';
+            wrap.innerHTML = escapeHTML`<div class="alert alert-info">Aucun contrôle complet n’a encore été exécuté sur cette version du projet.</div>`;
             return wrap;
         }
         const result = currentProject.lastValidation;
         const stale = result.fingerprint !== validationFingerprint();
         if (stale) {
-            wrap.innerHTML = '<div class="alert alert-warning"><strong>Validation obsolète.</strong> Le XSLT ou une dépendance a été modifié depuis les derniers contrôles.</div>';
+            wrap.innerHTML = escapeHTML`<div class="alert alert-warning"><strong>Validation obsolète.</strong> Le XSLT ou une dépendance a été modifié depuis les derniers contrôles.</div>`;
             return wrap;
         }
         const summary = document.createElement("div");
         summary.className = result.status === "ok" ? "alert alert-success" : (result.status === "warn" ? "alert alert-warning" : "alert alert-danger");
-        summary.innerHTML = result.status === "ok" ? '<strong>Contrôles disponibles réussis.</strong> Aucun problème détecté par les contrôles disponibles.' :
-            (result.status === "warn" ? '<strong>Validation avec avertissements.</strong> Relisez les points ci-dessous avant copie.' : '<strong>Erreurs détectées.</strong> Corrigez les erreurs ci-dessous.');
+        if (result.status === "ok") {
+            summary.innerHTML = escapeHTML`<strong>Contrôles disponibles réussis.</strong> Aucun problème détecté par les contrôles disponibles.`;
+        } else if (result.status === "warn") {
+            summary.innerHTML = escapeHTML`<strong>Validation avec avertissements.</strong> Relisez les points ci-dessous avant copie.`;
+        } else {
+            summary.innerHTML = escapeHTML`<strong>Erreurs détectées.</strong> Corrigez les erreurs ci-dessous.`;
+        }
         wrap.appendChild(summary);
         const list = document.createElement("div");
         list.className = "pmk136-validation";
@@ -3745,7 +3743,7 @@
             const row = document.createElement("div");
             row.className = "pmk136-check " + check.level;
             const icon = check.level === "ok" ? "fa fa-check-circle" : (check.level === "warn" ? "fa fa-exclamation-triangle" : "fa fa-times-circle");
-            row.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i><div><strong>' + esc(check.label) + '</strong>' + (check.detail ? '<small>' + esc(check.detail) + '</small>' : '') + '</div>';
+            row.innerHTML = escapeHTML`<i class="${icon}" aria-hidden="true"></i><div><strong>${check.label}</strong>${check.detail ? '<small>' + esc(check.detail) + '</small>' : ''}</div>`;
             list.appendChild(row);
         });
         wrap.appendChild(list);
@@ -3838,12 +3836,7 @@
         if (app) return;
         app = document.createElement("div");
         app.className = "pmk135-overlay";
-        app.innerHTML = '<div class="pmk135-topbar"></div><nav class="pmk136-navigation" aria-label="Étapes de l’édition XSLT"></nav>' +
-            '<div class="pmk135-main">' +
-            '<section class="pmk135-pane pmk135-pane-structure"></section>' +
-            '<section class="pmk135-pane pmk135-pane-workspace"></section>' +
-            '<section class="pmk135-pane pmk135-pane-inspector"></section>' +
-            '</div>';
+        app.innerHTML = escapeHTML`<div class="pmk135-topbar"></div><nav class="pmk136-navigation" aria-label="Étapes de l’édition XSLT"></nav><div class="pmk135-main"><section class="pmk135-pane pmk135-pane-structure"></section><section class="pmk135-pane pmk135-pane-workspace"></section><section class="pmk135-pane pmk135-pane-inspector"></section></div>`;
         document.body.appendChild(app);
         pageContext?.setInformationHost?.(app);
         previousOverflow=document.documentElement.style.overflow;
@@ -3960,7 +3953,7 @@
                 if (window.PMKPages && typeof window.PMKPages.isSuperlibrarian === "function" && !isSuperlibrarian()) {
                     const denied = document.createElement("div");
                     denied.className = "pmk135-overlay";
-                    denied.innerHTML = '<div style="max-width:760px;margin:60px auto;padding:22px;border:1px solid #9d2936;border-radius:8px;background:#fff;color:#9d2936"><strong>Accès réservé.</strong><br>L’éditeur XSLT est accessible uniquement aux superlibrarians Koha.<div style="margin-top:1rem"><a class="btn btn-default btn-sm" href="/cgi-bin/koha/mainpage.pl"><i class="fa fa-home"></i> Accueil Koha</a></div></div>';
+                    denied.innerHTML = escapeHTML`<div style="max-width:760px;margin:60px auto;padding:22px;border:1px solid #9d2936;border-radius:8px;background:#fff;color:#9d2936"><strong>Accès réservé.</strong><br>L’éditeur XSLT est accessible uniquement aux superlibrarians Koha.<div style="margin-top:1rem"><a class="btn btn-default btn-sm" href="/cgi-bin/koha/mainpage.pl"><i class="fa fa-home"></i> Accueil Koha</a></div></div>`;
                     document.body.appendChild(denied);
                     return;
                 }

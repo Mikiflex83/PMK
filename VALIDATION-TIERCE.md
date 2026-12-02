@@ -122,17 +122,16 @@ Variables d’environnement (aucune valeur machine-auteur hardcodée) :
 perlcritic --profile dev/perlcritic-prevent-sqli.rc \
   Koha/Plugin/PimpMyKoha.pm Koha/Plugin/PimpMyKoha/*.pm
 
-# eslint + no-unsanitized sur le runtime plugin (hors assets/)
+# eslint + no-unsanitized sur le JS shippé (runtime + assets/)
 ( cd tests && npm ci )
-npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/*.js
+npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js
 # équivalent : ( cd tests && npm run lint:security )
 ```
 
-Voir [SECURITY.md](SECURITY.md) pour NEDAP/`Mojo::UserAgent` et la dette XSS des modules sous `assets/`.
+Voir [SECURITY.md](SECURITY.md) pour NEDAP/`Mojo::UserAgent` et l’usage de `escapeHTML`.
 
 ## 6. Hors périmètre de cette procédure
 
-- Remédiation exhaustive `innerHTML` sur les modules sous `assets/` (dette documentée)
 - osv-scanner / cpan-audit (à ajouter si BibLibre les active)
 - Split multi-plugins (exclu volontairement : un seul plugin)
 

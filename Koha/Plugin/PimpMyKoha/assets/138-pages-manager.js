@@ -362,9 +362,9 @@
 
     function toolbar(title) {
         const bar=document.createElement('div');bar.className='pmk138-toolbar';
-        const back=document.createElement('a');back.className='btn btn-default btn-sm';back.href=urlFor(HUB_ID);back.innerHTML='<i class="fa fa-arrow-left" aria-hidden="true"></i> Pages & outils internes';
+        const back=document.createElement('a');back.className='btn btn-default btn-sm';back.href=urlFor(HUB_ID);back.innerHTML=escapeHTML`<i class="fa fa-arrow-left" aria-hidden="true"></i> Pages & outils internes`;
         const t=document.createElement('div');t.className='pmk138-title';t.textContent=title || '';
-        const home=document.createElement('a');home.className='btn btn-default btn-sm';home.href='/cgi-bin/koha/mainpage.pl';home.innerHTML='<i class="fa fa-home" aria-hidden="true"></i> Accueil Koha';
+        const home=document.createElement('a');home.className='btn btn-default btn-sm';home.href='/cgi-bin/koha/mainpage.pl';home.innerHTML=escapeHTML`<i class="fa fa-home" aria-hidden="true"></i> Accueil Koha`;
         if(canOpen(HUB_ID) && requestedPage()!==HUB_ID)bar.appendChild(back);bar.append(t,home);
         const pageId=requestedPage();
         const configurable=pageId==='hub'||pageId==='authorities'||!!window.PMKPagesSettings?.catalog?.[pageId];
@@ -383,7 +383,7 @@
         host.replaceChildren();
         host.appendChild(toolbar('Pages & outils internes'));
         const wrap=document.createElement('div');wrap.className='pmk138-hub';
-        const head=document.createElement('div');head.className='pmk138-hub-head';head.innerHTML='<h1>Pages & outils internes</h1><p>Retrouvez les outils accessibles avec votre compte Koha.</p>';
+        const head=document.createElement('div');head.className='pmk138-hub-head';head.innerHTML=escapeHTML`<h1>Pages & outils internes</h1><p>Retrouvez les outils accessibles avec votre compte Koha.</p>`;
         wrap.appendChild(head);
         const search=document.createElement('input');search.type='search';search.className='form-control';search.placeholder='Rechercher un outil';search.setAttribute('aria-label','Rechercher un outil');wrap.appendChild(search);
         const empty=document.createElement('p');empty.textContent='Aucun outil ne correspond à cette recherche.';empty.hidden=true;
@@ -400,7 +400,7 @@
             const grid=document.createElement('div');grid.className='pmk138-grid';
             manifest.filter(x=>x.group===group && canOpen(x.id)).forEach(item => {
                 const card=document.createElement('div');card.className='pmk138-card';
-                const h3=document.createElement('h3');h3.innerHTML='<i class="fa '+item.icon+' fa-fw" aria-hidden="true"></i> '+escapeHtml(item.title);
+                const h3=document.createElement('h3');h3.innerHTML=escapeHTML`<i class="fa ${item.icon} fa-fw" aria-hidden="true"></i> ${item.title}`;
                 const p=document.createElement('p');p.textContent=item.desc;
                 const a=document.createElement('a');a.className='btn btn-primary btn-sm';a.href=urlFor(item.id);a.textContent='Ouvrir';
                 card.append(h3,p);
@@ -448,7 +448,7 @@
     async function mountLegacyHtml(container, source) {
         const context=container.__pmkPageContext;
         if(context?.signal.aborted)return;
-        container.innerHTML=source;
+        pmkSetHTML(container, source);
         const scripts=Array.from(container.querySelectorAll('script'));
         for(const script of scripts){
             if(context?.signal.aborted)return;
@@ -540,7 +540,7 @@
 
     function requestedPage() { return location.pathname === '/cgi-bin/koha/mainpage.pl' ? new URLSearchParams(window.location.search).get(ROUTE_PARAM) : null; }
 
-    function renderDenied(host) { host.innerHTML='<div class="pmk138-denied"><strong>Accès réservé.</strong><br>Cette page exige le rôle superlibrarian Koha.<p><a href="/cgi-bin/koha/mainpage.pl">Retour à l’accueil Koha</a></p></div>'; }
+    function renderDenied(host) { host.innerHTML=escapeHTML`<div class="pmk138-denied"><strong>Accès réservé.</strong><br>Cette page exige le rôle superlibrarian Koha.<p><a href="/cgi-bin/koha/mainpage.pl">Retour à l’accueil Koha</a></p></div>`; }
 
     function renderPmkLauncher(ctx) {
         const wrap=document.createElement('div');

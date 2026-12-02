@@ -4783,8 +4783,7 @@ body.kx-search-results-page
 
             if (original) {
 
-                button.innerHTML =
-                    original.html;
+                pmkSetHTML(button, original.html);
 
 
                 if (
@@ -7754,7 +7753,7 @@ body.kx-search-results-page
             barcode;
 
 
-        card.innerHTML = `
+        card.innerHTML = escapeHTML`
 
 <div class="kxri-main">
 
@@ -7768,21 +7767,17 @@ body.kx-search-results-page
 
                 <div class="kxri-library">
 
-                    ${escapeHtml(
-                        holding
+                    ${holding
                         ||
-                        pmkLabel("unknownSiteFr", "unknownSiteEn")
-                    )}
+                        pmkLabel("unknownSiteFr", "unknownSiteEn")}
 
-                    ${
-                        local
+                    ${local
                             ? `
 <span class="kxri-local-badge">
     ${escapeHtml(pmkLabel("mySiteFr", "mySiteEn"))}
 </span>
                               `
-                            : ""
-                    }
+                            : ""}
 
                 </div>
 
@@ -7794,14 +7789,13 @@ body.kx-search-results-page
         <span
             class="kxri-status is-${status.key}"
         >
-            ${escapeHtml(status.label)}
+            ${status.label}
         </span>
 
     </div>
 
 
-    ${
-        locationParts.length
+    ${locationParts.length
 
             ? `
 <div class="kxri-location-line">
@@ -7809,15 +7803,13 @@ body.kx-search-results-page
 </div>
               `
 
-            : ""
-    }
+            : ""}
 
 
     ${collectionHtml}
 
 
-    ${
-        pmkFeature("items.barcodeVisible")
+    ${pmkFeature("items.barcodeVisible")
             ? `
     <div class="kxri-barcode-line">
 
@@ -7845,8 +7837,7 @@ ${
 
     </div>
               `
-            : ""
-    }
+            : ""}
 
 
     ${quickStatsHtml}
@@ -7855,8 +7846,7 @@ ${
     ${ownerHtml}
 
 
-    ${
-        pmkFeature("items.itemTypeVisible") && itemTypeLabel
+    ${pmkFeature("items.itemTypeVisible") && itemTypeLabel
 
             ? `
 <div class="kxri-secondary">
@@ -7864,12 +7854,10 @@ ${
 </div>
               `
 
-            : ""
-    }
+            : ""}
 
 
-    ${
-        pmkFeature("items.dueDateVisible") && dueDate
+    ${pmkFeature("items.dueDateVisible") && dueDate
 
             ? `
 <div class="kxri-due">
@@ -7882,8 +7870,7 @@ ${
 </div>
               `
 
-            : ""
-    }
+            : ""}
 
 </div>
 
@@ -8263,7 +8250,7 @@ ${pmkFeature("items.detailsEnabled") ? `
             "kxri-summary";
 
 
-        summary.innerHTML = `
+        summary.innerHTML = escapeHTML`
 
 <span class="kxri-summary-total">
     ${items.length}
@@ -8271,8 +8258,7 @@ ${pmkFeature("items.detailsEnabled") ? `
 </span>
 
 
-${
-    counts.available
+${counts.available
 
         ? `
 <span class="kxri-summary-badge is-available">
@@ -8281,12 +8267,10 @@ ${
 </span>
           `
 
-        : ""
-}
+        : ""}
 
 
-${
-    counts.loan
+${counts.loan
 
         ? `
 <span class="kxri-summary-badge is-loan">
@@ -8295,12 +8279,10 @@ ${
 </span>
           `
 
-        : ""
-}
+        : ""}
 
 
-${
-    counts.unavailable
+${counts.unavailable
 
         ? `
 <span class="kxri-summary-badge is-unavailable">
@@ -8309,8 +8291,7 @@ ${
 </span>
           `
 
-        : ""
-}
+        : ""}
 
         `;
 
@@ -8522,7 +8503,7 @@ ${
             "kxri-panel";
 
 
-        panel.innerHTML = `
+        panel.innerHTML = escapeHTML`
 
 <div class="kxri-loading">
     Chargement des exemplaires…
@@ -8691,18 +8672,11 @@ ${
         );
 
 
-        button.innerHTML =
-            allExemplairesExpanded
-
-                ? `
-<i class="fa fa-list-alt"></i>
-${escapeHtml(pmkLabel("hideAllFr", "hideAllEn"))}
-                  `
-
-                : `
-<i class="fa fa-list-alt"></i>
-${escapeHtml(pmkLabel("showAllFr", "showAllEn"))}
-                  `;
+        if (allExemplairesExpanded) {
+            button.innerHTML = escapeHTML`<i class="fa fa-list-alt"></i> ${pmkLabel("hideAllFr", "hideAllEn")}`;
+        } else {
+            button.innerHTML = escapeHTML`<i class="fa fa-list-alt"></i> ${pmkLabel("showAllFr", "showAllEn")}`;
+        }
     }
 
 
@@ -9714,7 +9688,7 @@ ${escapeHtml(pmkLabel("showAllFr", "showAllEn"))}
             catch (_) { return "Historique de prêt"; }
         })();
         button.innerHTML =
-            '<i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> ' + loanLabel;
+            escapeHTML`<i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> ${loanLabel}`;
 
         button.addEventListener("click", event => {
             event.preventDefault();

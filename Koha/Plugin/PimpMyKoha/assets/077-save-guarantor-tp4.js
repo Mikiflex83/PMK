@@ -356,13 +356,14 @@
             "</style></head><body>" + titleHtml + cloneTable.outerHTML + "</body></html>";
 
         try {
-            printWindow.document.open();
-            printWindow.document.write(html);
-            printWindow.document.close();
-            printWindow.focus();
+            var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            var blobUrl = URL.createObjectURL(blob);
+            printWindow.location.href = blobUrl;
             window.setTimeout(function () {
+                try { printWindow.focus(); } catch (_) {}
                 try { printWindow.print(); } catch (_) {}
-            }, 150);
+                try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+            }, 250);
         } catch (_) {
             try { printWindow.close(); } catch (__) {}
         }
@@ -442,7 +443,7 @@
         button.type = "button";
         button.id = BUTTON_ID;
         button.className = "btn btn-default btn-sm";
-        button.innerHTML = '<i class="fa fa-print" aria-hidden="true"></i> <span></span>';
+        button.innerHTML = escapeHTML`<i class="fa fa-print" aria-hidden="true"></i> <span></span>`;
         button.querySelector("span").textContent = label("buttonFr", "buttonEn") || "Imprimer le tableau";
         button.addEventListener("click", printTable);
 

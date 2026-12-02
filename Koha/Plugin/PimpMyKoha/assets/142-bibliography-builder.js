@@ -1665,7 +1665,7 @@
 
         if (button) {
             button.disabled = true;
-            button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Chargement…';
+            button.innerHTML = escapeHTML`<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Chargement…`;
         }
 
         try {
@@ -1696,7 +1696,7 @@
         } finally {
             if (button && document.contains(button)) {
                 button.disabled = false;
-                button.innerHTML = originalHtml;
+                pmkSetHTML(button, originalHtml);
             }
         }
     }
@@ -1771,8 +1771,7 @@
             button.className = 'btn btn-default pmk142-bundle-bibliography';
             button.dataset.bundleItem = bundleItemId;
             button.innerHTML =
-                '<i class="fa-solid fa-file-lines" aria-hidden="true"></i> ' +
-                'Créer une bibliographie';
+                escapeHTML`<i class="fa-solid fa-file-lines" aria-hidden="true"></i> Créer une bibliographie`;
             button.title = 'Créer une bibliographie à partir des exemplaires de ce paquet';
 
             button.addEventListener('click', () => openBundleBibliography(bundleItemId, button));
@@ -2121,7 +2120,7 @@
         button.id = 'pmk142-koha-list-button';
         button.type = 'button';
         button.className = 'btn btn-default';
-        button.innerHTML = '<i class="fa-solid fa-file-lines" aria-hidden="true"></i> Créer une bibliographie';
+        button.innerHTML = escapeHTML`<i class="fa-solid fa-file-lines" aria-hidden="true"></i> Créer une bibliographie`;
 
         button.addEventListener('click', () => {
             const entries = collectNativeKohaListEntries();
@@ -2215,8 +2214,7 @@
         button.type = 'button';
         button.className = 'btn btn-default';
         button.innerHTML =
-            '<i class="fa-solid fa-file-lines" aria-hidden="true"></i> ' +
-            'Créer une bibliographie';
+            escapeHTML`<i class="fa-solid fa-file-lines" aria-hidden="true"></i> Créer une bibliographie`;
         button.title = 'Créer une bibliographie avec le contenu du panier Koha';
 
         button.addEventListener('click', () => {
@@ -2378,8 +2376,7 @@
         button.type = 'button';
         button.className = 'btn btn-default';
         button.innerHTML =
-            '<i class="fa-solid fa-file-lines" aria-hidden="true"></i> ' +
-            'Créer une bibliographie';
+            escapeHTML`<i class="fa-solid fa-file-lines" aria-hidden="true"></i> Créer une bibliographie`;
         button.title = 'Créer une bibliographie à partir des réserves de ce cours';
 
         button.addEventListener('click', () => {
@@ -2430,7 +2427,7 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'kx-tl-action is-wide pmk142-open-builder';
-            button.innerHTML = '<i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Créer une bibliographie</span>';
+            button.innerHTML = escapeHTML`<i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Créer une bibliographie</span>`;
             button.addEventListener('click', () => openActivePmkList(tab === 'items' ? 'item' : 'notice'));
             actions.appendChild(button);
         });
@@ -3085,7 +3082,7 @@
             document.body.appendChild(root);
         }
 
-        root.innerHTML = `
+        root.innerHTML = escapeHTML`
             <div class="pmk142-topbar">
                 <button type="button" data-action="close">← Koha</button>
                 <div class="pmk142-title">
@@ -3139,7 +3136,7 @@
         const lists=listChoices;
         if(!isSessionSource) void listOptions().then(choices=>{
             const select=document.querySelector('#'+ROOT_ID+' [data-control="source-list"]');
-            if(select)select.innerHTML=sourceListOptionsHtml(choices);
+            if(select)pmkSetHTML(select, sourceListOptionsHtml(choices));
         }).catch(error=>setStatus('Listes PMK indisponibles : '+error.message));
 
         const sourceKindLabel = {
@@ -3168,7 +3165,7 @@
                 <div class="pmk142-muted">Une liste Koha ou un panier Koha suffit.</div><div class="pmk142-muted">${current.entries.length} entrée(s) chargée(s)</div>
             `;
 
-        zone.innerHTML = `
+        zone.innerHTML = escapeHTML`
             <div class="pmk142-section">
                 <h3>Source</h3>
                 ${sourceControlHtml}
@@ -3229,7 +3226,7 @@
             <div class="pmk142-section">
                 <h3>Document</h3>
                 <label>Titre de la publication</label>
-                <input type="text" data-control="doc-title" value="${esc(current.title)}">
+                <input type="text" data-control="doc-title" value="${current.title}">
 
                 <label style="font-weight:600">
                     <input type="checkbox" data-control="show-biblionumber"${current.showBiblionumber ? ' checked' : ''}>
@@ -3284,7 +3281,7 @@
                     ${FIELD_CATALOG.map(f => `<option value="${esc(f.key)}"${current.groupBy === f.key ? ' selected' : ''}>${esc(f.label)}</option>`).join('')}
                 </select>
                 <label>Filtre texte</label>
-                <input type="text" data-control="filter-text" placeholder="Titre, auteur, cote, code-barres…" value="${esc(current.filterText)}">
+                <input type="text" data-control="filter-text" placeholder="Titre, auteur, cote, code-barres…" value="${current.filterText}">
             </div>
 
             <div class="pmk142-section">
@@ -3305,17 +3302,17 @@
     function renderBlocks() {
         const zone = document.querySelector('#' + ROOT_ID + ' [data-zone="blocks"]');
         if (!zone || !current.workingTemplate) return;
-        zone.innerHTML = '';
+        zone.innerHTML = escapeHTML``;
 
         current.workingTemplate.blocks.forEach((b, index) => {
             const el = document.createElement('div');
             el.className = 'pmk142-block' + (current.selectedBlockId === b.id ? ' is-selected' : '');
             el.draggable = true;
             el.dataset.blockId = b.id;
-            el.innerHTML = `
+            el.innerHTML = escapeHTML`
                 <span class="grab">⋮⋮</span>
-                <span class="name">${esc(b.label || b.type)}<br><small>${esc(b.field || b.type)}</small></span>
-                <button class="pmk142-btn" type="button" data-action="remove-block" data-block-id="${esc(b.id)}">×</button>
+                <span class="name">${b.label || b.type}<br><small>${b.field || b.type}</small></span>
+                <button class="pmk142-btn" type="button" data-action="remove-block" data-block-id="${b.id}">×</button>
             `;
             el.addEventListener('click', evt => {
                 if (evt.target.closest('button')) return;
@@ -3354,7 +3351,7 @@
 
         const b = current.workingTemplate?.blocks?.find(block => block.id === current.selectedBlockId);
         if (!b) {
-            zone.innerHTML = `
+            zone.innerHTML = escapeHTML`
                 <div class="pmk142-section">
                     <h3>Propriétés</h3>
                     <p class="pmk142-muted">Sélectionnez un bloc à gauche pour modifier son contenu et son style.</p>
@@ -3367,12 +3364,12 @@
             return;
         }
 
-        zone.innerHTML = `
+        zone.innerHTML = escapeHTML`
             <div class="pmk142-section">
-                <h3>${esc(b.label || b.type)}</h3>
+                <h3>${b.label || b.type}</h3>
 
                 <label>Libellé interne</label>
-                <input type="text" data-block-control="label" value="${esc(b.label || '')}">
+                <input type="text" data-block-control="label" value="${b.label || ''}">
 
                 ${['field', 'qrcode'].includes(b.type) ? `
                     <label>Champ</label>
@@ -3692,7 +3689,7 @@
 
         const stats = contentVisibilityStats();
 
-        modal.innerHTML = `
+        modal.innerHTML = escapeHTML`
             <div class="pmk142-content-dialog" role="dialog" aria-modal="true" aria-label="Choisir le contenu publié">
                 <div class="pmk142-content-header">
                     <div>
@@ -3709,7 +3706,7 @@
                     <input type="text"
                            data-control="content-manager-search"
                            placeholder="Rechercher un titre, auteur, code-barres, cote…"
-                           value="${esc(current.contentManagerSearch)}">
+                           value="${current.contentManagerSearch}">
                     <button type="button" class="pmk142-btn" data-action="content-show-all">Tout afficher</button>
                     <button type="button" class="pmk142-btn" data-action="content-hide-all">Tout masquer</button>
                 </div>
@@ -4188,8 +4185,8 @@
             body = rows.map(renderRecordCard).join('');
         }
 
-        zone.innerHTML = `
-            <h1 class="pmk142-doc-title">${esc(current.title || current.list?.name || 'Bibliographie')}</h1>
+        zone.innerHTML = escapeHTML`
+            <h1 class="pmk142-doc-title">${current.title || current.list?.name || 'Bibliographie'}</h1>
             <div class="pmk142-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}mm">
                 ${body || '<div class="pmk142-muted">Aucun résultat à afficher.</div>'}
             </div>

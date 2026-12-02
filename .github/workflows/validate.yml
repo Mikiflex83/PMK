@@ -96,8 +96,8 @@ jobs:
             Koha/Plugin/PimpMyKoha.pm \
             Koha/Plugin/PimpMyKoha/*.pm
 
-      - name: ESLint no-unsanitized sur le runtime JS du plugin (hors assets/)
-        run: npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/*.js
+      - name: ESLint no-unsanitized sur le JS shippé du plugin (runtime + assets)
+        run: npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js
 
       - name: Construire les deux canaux du plugin
         run: |

@@ -836,7 +836,7 @@
         try {
             if (window.module_labels && window.module_labels[c]) {
                 const tmp = document.createElement("div");
-                tmp.innerHTML = String(window.module_labels[c]);
+                pmkSetHTML(tmp, String(window.module_labels[c]));
                 return clean(tmp.textContent) || c;
             }
         } catch (_) {}
@@ -849,13 +849,13 @@
             if (window.action_labels) {
                 if (window.action_labels[c]) {
                     const tmp = document.createElement("div");
-                    tmp.innerHTML = String(window.action_labels[c]);
+                    pmkSetHTML(tmp, String(window.action_labels[c]));
                     return clean(tmp.textContent) || c;
                 }
                 const upper = normalizeCode(c);
                 if (window.action_labels[upper]) {
                     const tmp2 = document.createElement("div");
-                    tmp2.innerHTML = String(window.action_labels[upper]);
+                    pmkSetHTML(tmp2, String(window.action_labels[upper]));
                     return clean(tmp2.textContent) || upper;
                 }
             }
@@ -869,7 +869,7 @@
         const keys = Object.keys(mapObject);
         for (let i = 0; i < keys.length; i += 1) {
             const tmp = document.createElement("div");
-            tmp.innerHTML = String(mapObject[keys[i]]);
+            pmkSetHTML(tmp, String(mapObject[keys[i]]));
             if (normalizeText(tmp.textContent) === wanted) return keys[i];
         }
         return "";

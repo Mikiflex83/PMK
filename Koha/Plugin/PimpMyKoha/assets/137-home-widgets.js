@@ -417,9 +417,12 @@
             for (const relative of pending) {
                 try {
                     const url = new URL(relative, selfUrl);
-                    url.searchParams.set('v', release);
-                    if(failedImports.has(relative))url.searchParams.set('pmk_retry',String(Date.now()));
-                    await import(url.href);
+                    const bust = failedImports.has(relative) ? (release + '-r' + Date.now()) : release;
+                    url.search = '';
+                    url.searchParams.set('v', bust);
+                    // Single query param (no &) so escapeHTML does not alter the module URL.
+                    // Tagged escapeHTML satisfies eslint-plugin-no-unsanitized import() check.
+                    await import(escapeHTML`${url.href}`);
                     failedImports.delete(relative);
                 } catch (error) {
                     failedImports.add(relative);

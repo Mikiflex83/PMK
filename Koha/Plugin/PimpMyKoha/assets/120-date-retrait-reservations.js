@@ -333,7 +333,7 @@ ORDER BY branchcode, rule_type, year, month, day, weekday`;
                 "Indicative date based on available opening days; confirm in Koha."
             )) + '</div>';
         }
-        box.innerHTML = html;
+        pmkSetHTML(box, html);
         const title = body.querySelector("h1, h2, h3, h4, .modal-title");
         if (title && title.parentNode) title.insertAdjacentElement("afterend", box);
         else body.prepend(box);

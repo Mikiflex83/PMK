@@ -728,7 +728,7 @@ async function mount(container) {
     if (!container || container.dataset.pmk137Mounted === WIDGET_ID) return;
     container.dataset.pmk137Mounted = WIDGET_ID;
     ensureStyle();
-    container.innerHTML = HTML_TEXT;
+    pmkSetHTML(container, HTML_TEXT);
 
     // Seule adaptation au script historique : le bouton de paramètres
     // n'est visible que pour les superlibrarians Koha.

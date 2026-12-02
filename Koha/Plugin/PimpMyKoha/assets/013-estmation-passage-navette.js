@@ -191,13 +191,13 @@ if (window.location.pathname.includes("moremember.pl") || window.location.pathna
             const site = (celluleSite.textContent || '').trim();
             const info = calculerProchaineDateNavette(site);
             if (!info || !info.date) {
-                nouvelleCellule.innerHTML = "Date d'arrivée estimée : <br/>N/A";
+                nouvelleCellule.innerHTML = escapeHTML`Date d'arrivée estimée : <br/>N/A`;
             } else {
                 const nombreDeJours = calculerNombreDeJours(info.date);
                 const prefixe = "Date d'arrivée estimée : <br/>";
                 const peri = info.periode ? ` (${info.periode})` : '';
                 const suffixe = Number.isFinite(nombreDeJours) ? `dans ${nombreDeJours} jours` : '';
-                nouvelleCellule.innerHTML = `${prefixe}${info.date.toLocaleDateString('fr-FR')}${peri} <br/>${suffixe}`;
+                nouvelleCellule.innerHTML = escapeHTML`${prefixe}${info.date.toLocaleDateString('fr-FR')}${peri} <br/>${suffixe}`;
                 nouvelleCellule.title = `Jour: ${info.jour}${peri} — ${info.date.toLocaleString('fr-FR')}`;
             }
 

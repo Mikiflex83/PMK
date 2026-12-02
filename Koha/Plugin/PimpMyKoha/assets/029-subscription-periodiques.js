@@ -1397,7 +1397,7 @@
             anchorDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
         }
 
-        panel.innerHTML = "";
+        panel.innerHTML = escapeHTML``;
 
         const header = document.createElement("div");
         header.className = "pmk029-calendar-header";
@@ -1427,15 +1427,13 @@
             toggle.className = "btn btn-default btn-sm";
             toggle.setAttribute("aria-controls", body.id);
             toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-            toggle.innerHTML = '<i class="fa fa-chevron-' + (expanded ? "up" : "down") + '" aria-hidden="true"></i> <span>' +
-                (expanded ? t("Replier", "Collapse") : t("Déplier", "Expand")) + "</span>";
+            toggle.innerHTML = escapeHTML`<i class="fa fa-chevron-${expanded ? "up" : "down"}" aria-hidden="true"></i> <span>${expanded ? t("Replier", "Collapse") : t("Déplier", "Expand")}</span>`;
             toggle.addEventListener("click", function () {
                 expanded = !expanded;
                 panel.dataset.expanded = expanded ? "1" : "0";
                 body.hidden = !expanded;
                 toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-                toggle.innerHTML = '<i class="fa fa-chevron-' + (expanded ? "up" : "down") + '" aria-hidden="true"></i> <span>' +
-                    (expanded ? t("Replier", "Collapse") : t("Déplier", "Expand")) + "</span>";
+                toggle.innerHTML = escapeHTML`<i class="fa fa-chevron-${expanded ? "up" : "down"}" aria-hidden="true"></i> <span>${expanded ? t("Replier", "Collapse") : t("Déplier", "Expand")}</span>`;
             });
             actions.appendChild(toggle);
         }
@@ -1452,7 +1450,7 @@
         const previous = document.createElement("button");
         previous.type = "button";
         previous.className = "btn btn-default btn-sm";
-        previous.innerHTML = '<i class="fa fa-chevron-left" aria-hidden="true"></i> ' + t("Précédent", "Previous");
+        previous.innerHTML = escapeHTML`<i class="fa fa-chevron-left" aria-hidden="true"></i> ${t("Précédent", "Previous")}`;
 
         const range = document.createElement("p");
         range.className = "pmk029-calendar-range";
@@ -1460,7 +1458,7 @@
         const next = document.createElement("button");
         next.type = "button";
         next.className = "btn btn-default btn-sm";
-        next.innerHTML = t("Suivant", "Next") + ' <i class="fa fa-chevron-right" aria-hidden="true"></i>';
+        next.innerHTML = escapeHTML`${t("Suivant", "Next")} <i class="fa fa-chevron-right" aria-hidden="true"></i>`;
 
         navigation.appendChild(previous);
         navigation.appendChild(range);
@@ -1478,8 +1476,8 @@
             const count = Math.min(12, Math.max(1, Number(currentConfig.calendar.months) || 6));
             const months = getWindowMonths(anchorDate.getFullYear(), anchorDate.getMonth(), count);
             const events = extractEvents(table);
-            desktop.innerHTML = "";
-            agenda.innerHTML = "";
+            desktop.innerHTML = escapeHTML``;
+            agenda.innerHTML = escapeHTML``;
             body.querySelectorAll(".pmk029-calendar-warning").forEach(function (node) { node.remove(); });
 
             if (!events.length && getDataRows(table).length) {
@@ -3781,7 +3779,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "btn btn-default btn-sm pmk029-subscription-calc";
-        button.innerHTML = '<i class="fa fa-calculator" aria-hidden="true"></i><span></span>';
+        button.innerHTML = escapeHTML`<i class="fa fa-calculator" aria-hidden="true"></i><span></span>`;
         button.querySelector("span").textContent = detectLanguage() === "en"
             ? String(cfg.buttonLabelEn || "Calculate")
             : String(cfg.buttonLabelFr || "Calculer");

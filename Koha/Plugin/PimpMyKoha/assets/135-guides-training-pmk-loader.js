@@ -675,7 +675,13 @@
             if (!element) return null;
             const selector = window.PMKConfig.elementPicker.stableSelector(element);
             if (!selector) return null;
-            const content = document.createElement('div'); content.innerHTML = step.intro || '';
+            const content = document.createElement('div');
+            try {
+                const doc = new DOMParser().parseFromString(String(step.intro || ''), 'text/html');
+                content.textContent = (doc.body && doc.body.textContent) || '';
+            } catch (_) {
+                content.textContent = String(step.intro || '').replace(/<[^>]+>/g, ' ');
+            }
             return {enabled: true, selector, title: step.title || '', text: content.textContent || '', position: step.position || 'bottom'};
         }).filter(Boolean);
         if (!copied.length) return {level: 'info', message: 'Aucune étape disponible sur cette page. Vous pouvez créer les étapes manuellement.'};

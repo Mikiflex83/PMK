@@ -164,7 +164,7 @@
 
         const el = qs("#pmk-bfc-counters");
         if (el) {
-            el.innerHTML = `
+            el.innerHTML = escapeHTML`
                 <span><strong>${total}</strong> notice(s)</span>
                 <span><strong>${ready}</strong> à modifier</span>
                 <span><strong>${same}</strong> déjà sur la grille cible</span>
@@ -185,7 +185,7 @@
         const tbody = qs("#pmk-bfc-table tbody");
         if (!tbody) return;
 
-        tbody.innerHTML = state.rows.map((row, idx) => {
+        pmkSetHTML(tbody, state.rows.map((row, idx) => {
             let badge = "";
             const labels = {
                 loading: "Analyse…",
@@ -213,7 +213,7 @@
                     <td class="pmk-bfc-message">${esc(row.message || "")}</td>
                 </tr>
             `;
-        }).join("");
+        }).join(""));
 
         updateCounters();
     }
@@ -552,7 +552,7 @@
         for (const framework of state.frameworks) {
             options.push(`<option value="${esc(framework.code)}">${esc(frameworkLabel(framework.code))}</option>`);
         }
-        select.innerHTML = options.join("");
+        pmkSetHTML(select, options.join(""));
         select.value = state.targetFramework === null ? CHOOSE_FRAMEWORK : String(state.targetFramework);
     }
 
@@ -1145,7 +1145,7 @@
 
         const app = document.createElement("div");
         app.id = "pmk-bfc-app";
-        app.innerHTML = `
+        app.innerHTML = escapeHTML`
             <div class="pmk-bfc-header">
                 <div>
                     <h1><i class="fa-solid fa-table-list" aria-hidden="true"></i> Modification de grille par lot</h1>
@@ -1154,7 +1154,7 @@
                         ou de codes-barres d'exemplaires.
                     </div>
                 </div>
-                <div class="pmk-bfc-muted">PimpMyKoha · ${esc(MODULE_VERSION)}</div>
+                <div class="pmk-bfc-muted">PimpMyKoha · ${MODULE_VERSION}</div>
             </div>
 
             <div id="pmk-bfc-status" class="pmk-bfc-alert pmk-bfc-info" hidden></div>
@@ -1308,7 +1308,7 @@
         const c1 = qs("#pmk-bfc-counters");
         const c2 = qs("#pmk-bfc-counters-copy");
         if (c1 && c2) {
-            new MutationObserver(() => { c2.innerHTML = c1.innerHTML; })
+            new MutationObserver(() => { pmkSetHTML(c2, c1.innerHTML); })
                 .observe(c1, { childList: true, subtree: true, characterData: true });
         }
 

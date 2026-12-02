@@ -673,7 +673,7 @@
             var cell = headerRow.cells[idx];
             var sortIcon = document.createElement('span');
             sortIcon.className = 'sort-icon grt-sort-icon ' + (col.asc ? 'asc' : 'desc');
-            sortIcon.innerHTML = col.asc ? '&#9650;' : '&#9660;';
+            if (col.asc) { sortIcon.textContent = '\u25b2'; } else { sortIcon.textContent = '\u25bc'; }
             cell.classList.add(col.asc ? 'asc' : 'desc');
             cell.appendChild(sortIcon);
           });
@@ -827,10 +827,7 @@
               document.body.appendChild(statsDiv);
             }
             var stats = calculerStats(selectedCells);
-            statsDiv.innerHTML = '<p>Somme : ' + stats.somme + '</p>' +
-              '<p>Moyenne : ' + stats.moyenne + '</p>' +
-              '<p>Minimum : ' + stats.minimum + '</p>' +
-              '<p>Maximum : ' + stats.maximum + '</p>';
+            statsDiv.innerHTML = escapeHTML`<p>Somme : ${stats.somme}</p><p>Moyenne : ${stats.moyenne}</p><p>Minimum : ${stats.minimum}</p><p>Maximum : ${stats.maximum}</p>`;
             statsDiv.style.display = 'block';
           } else if (statsDiv) {
             statsDiv.style.display = 'none';
@@ -946,7 +943,7 @@
         var chartDiv = document.querySelector('.clearfix#chart');
         if (chartDiv) {
           var newParagraph = document.createElement('p');
-          newParagraph.innerHTML = '';
+          newParagraph.innerHTML = escapeHTML``;
           chartDiv.appendChild(newParagraph);
         }
 

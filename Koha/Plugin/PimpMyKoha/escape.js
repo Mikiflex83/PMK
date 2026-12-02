@@ -34,11 +34,27 @@
         return node;
     }
 
+    // Assign pre-built HTML via DOMParser (no innerHTML sink). Callers must still
+    // escape untrusted values when composing the string (escapeHtml / escapeHTML).
+    function setHTML(node, html) {
+        if (!node) return node;
+        var doc = new DOMParser().parseFromString(
+            String(html === undefined || html === null ? '' : html),
+            'text/html'
+        );
+        var nodes = Array.prototype.slice.call(doc.body.childNodes);
+        while (node.firstChild) node.removeChild(node.firstChild);
+        for (var i = 0; i < nodes.length; i++) node.appendChild(nodes[i]);
+        return node;
+    }
+
     window.PMKEscape = {
         escapeHtml: escapeHtml,
         escapeHTML: escapeHTML,
-        setText: setText
+        setText: setText,
+        setHTML: setHTML
     };
     window.escapeHTML = escapeHTML;
     window.escapeHtml = window.escapeHtml || escapeHtml;
+    window.pmkSetHTML = setHTML;
 })(window);

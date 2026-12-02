@@ -1195,7 +1195,7 @@
         host.appendChild(intro);
         const table = document.createElement("table");
         table.className = "table table-sm table-striped";
-        table.innerHTML = "<thead><tr><th>" + t("Automatisme", "Automation") + "</th><th>" + t("Cibles", "Targets") + "</th><th>" + t("Effet prévu", "Expected effect") + "</th></tr></thead>";
+        table.innerHTML = escapeHTML`<thead><tr><th>${t("Automatisme", "Automation")}</th><th>${t("Cibles", "Targets")}</th><th>${t("Effet prévu", "Expected effect")}</th></tr></thead>`;
         const body = document.createElement("tbody");
         function add(name, selectors, effect) {
             const tr = document.createElement("tr");

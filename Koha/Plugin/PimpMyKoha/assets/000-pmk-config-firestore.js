@@ -305,15 +305,32 @@
         }
         return out;
     }
+    function setHTML(node, html) {
+        if (!node) return node;
+        var doc = new DOMParser().parseFromString(
+            String(html === undefined || html === null ? "" : html),
+            "text/html"
+        );
+        var nodes = Array.prototype.slice.call(doc.body.childNodes);
+        while (node.firstChild) node.removeChild(node.firstChild);
+        for (var i = 0; i < nodes.length; i++) node.appendChild(nodes[i]);
+        return node;
+    }
     if (!window.PMKEscape) {
-        window.PMKEscape = { escapeHtml: escapeHtml, escapeHTML: escapeHTML, setText: function (node, value) {
-            if (!node) return node;
-            node.textContent = value === undefined || value === null ? "" : String(value);
-            return node;
-        }};
+        window.PMKEscape = {
+            escapeHtml: escapeHtml,
+            escapeHTML: escapeHTML,
+            setText: function (node, value) {
+                if (!node) return node;
+                node.textContent = value === undefined || value === null ? "" : String(value);
+                return node;
+            },
+            setHTML: setHTML
+        };
     }
     window.escapeHTML = window.escapeHTML || escapeHTML;
     window.escapeHtml = window.escapeHtml || escapeHtml;
+    window.pmkSetHTML = window.pmkSetHTML || setHTML;
 
     function safeId(value) {
         return String(value || "")
@@ -946,7 +963,7 @@
         button.style.background = "transparent";
         button.style.width = "100%";
         button.style.textAlign = "left";
-        button.innerHTML = '<i class="fa fa-gear fa-fw" aria-hidden="true"></i> <span>PimpMyKoha</span>';
+        button.innerHTML = escapeHTML`<i class="fa fa-gear fa-fw" aria-hidden="true"></i> <span>PimpMyKoha</span>`;
         button.title = text({
             fr: "Ouvrir la configuration des modules PimpMyKoha",
             en: "Open PimpMyKoha module settings"
@@ -1731,9 +1748,11 @@
 
         if (save && !adminState.saving && !isHome) {
             save.disabled = adminState.loading || !dirty;
-            save.innerHTML = dirty
-                ? '<i class="fa fa-floppy-disk" aria-hidden="true"></i> ' + escapeHtml(text({ fr: "Enregistrer les modifications", en: "Save changes" }, lang))
-                : '<i class="fa fa-check" aria-hidden="true"></i> ' + escapeHtml(text({ fr: "À jour", en: "Up to date" }, lang));
+            if (dirty) {
+                save.innerHTML = escapeHTML`<i class="fa fa-floppy-disk" aria-hidden="true"></i> ${text({ fr: "Enregistrer les modifications", en: "Save changes" }, lang)}`;
+            } else {
+                save.innerHTML = escapeHTML`<i class="fa fa-check" aria-hidden="true"></i> ${text({ fr: "À jour", en: "Up to date" }, lang)}`;
+            }
         }
 
         if (cancel && !isHome) cancel.disabled = adminState.loading || !dirty;
@@ -2980,7 +2999,7 @@
             ? `<img class="pmk-config-brand-logo" src="${brandLogoUrl}" alt="PimpMyKoha">`
             : `<span class="pmk-config-brand-mark" aria-hidden="true">PMK</span>`;
 
-        overlay.innerHTML = `
+        overlay.innerHTML = escapeHTML`
             <div class="pmk-config-dialog">
                 <div class="pmk-config-header">
                     <div class="pmk-config-brand">
@@ -3240,15 +3259,12 @@
 
         const heading = document.createElement("div");
         heading.className = "pmk-repeater-heading";
-        heading.innerHTML = '<div class="pmk-repeater-title-line"><strong>' +
-            escapeHtml(text(field.label || {fr:"Groupes",en:"Groups"}, lang)) +
-            '</strong><span class="pmk-repeater-count">' + groups.length + '</span></div>';
+        heading.innerHTML = escapeHTML`<div class="pmk-repeater-title-line"><strong>${text(field.label || {fr:"Groupes",en:"Groups"}, lang)}</strong><span class="pmk-repeater-count">${groups.length}</span></div>`;
 
         const addGroup = document.createElement("button");
         addGroup.type = "button";
         addGroup.className = "btn btn-sm btn-outline-primary";
-        addGroup.innerHTML = '<i class="fa fa-plus" aria-hidden="true"></i> ' +
-            escapeHtml(text({fr:"Ajouter un groupe",en:"Add group"}, lang));
+        addGroup.innerHTML = escapeHTML`<i class="fa fa-plus" aria-hidden="true"></i> ${text({fr:"Ajouter un groupe",en:"Add group"}, lang)}`;
         heading.appendChild(addGroup);
         section.appendChild(heading);
 
@@ -3295,7 +3311,7 @@
             groupToggle.type = "button";
             groupToggle.className = "pmk-repeater-toggle";
             groupToggle.setAttribute("aria-label", text({fr:"Afficher ou masquer les réglages",en:"Show or hide settings"},lang));
-            groupToggle.innerHTML = '<i class="fa fa-chevron-right" aria-hidden="true"></i>';
+            groupToggle.innerHTML = escapeHTML`<i class="fa fa-chevron-right" aria-hidden="true"></i>`;
             head.appendChild(groupToggle);
             const title = document.createElement("div");
             title.className = "pmk-repeater-item-title";
@@ -3305,7 +3321,7 @@
             const actions = document.createElement("div"); actions.className="pmk-repeater-actions";
             const mkAction = function(icon, titleText, disabled, cb, danger){
                 const b=document.createElement("button"); b.type="button"; b.className="btn btn-sm btn-link"+(danger?" text-danger":"");
-                b.title=titleText; b.disabled=!!disabled; b.innerHTML='<i class="fa '+icon+'" aria-hidden="true"></i>'+(danger?'<span class="pmk-action-label"> '+escapeHtml(titleText)+'</span>':'');
+                b.title=titleText; b.disabled=!!disabled; b.innerHTML=escapeHTML`<i class="fa ${icon}" aria-hidden="true"></i>${danger?'<span class="pmk-action-label"> '+escapeHtml(titleText)+'</span>':''}`;
                 b.addEventListener("click", cb); return b;
             };
             actions.appendChild(mkAction("fa-arrow-up", text({fr:"Monter",en:"Move up"},lang), gi===0, function(){ if(gi<1)return; const x=groups.splice(gi,1)[0]; groups.splice(gi-1,0,x); rerender(); }));
@@ -3331,8 +3347,8 @@
 
             const messages=document.createElement("div"); messages.className="pmk-repeater pmk-message-list";
             const mh=document.createElement("div"); mh.className="pmk-repeater-heading";
-            mh.innerHTML='<div class="pmk-repeater-title-line"><strong>'+escapeHtml(text({fr:"Messages",en:"Messages"},lang))+'</strong><span class="pmk-repeater-count">'+group.messages.length+'</span></div>';
-            const addMessage=document.createElement("button"); addMessage.type="button"; addMessage.className="btn btn-sm btn-outline-primary"; addMessage.innerHTML='<i class="fa fa-plus" aria-hidden="true"></i> '+escapeHtml(text({fr:"Ajouter un message",en:"Add message"},lang));
+            mh.innerHTML=escapeHTML`<div class="pmk-repeater-title-line"><strong>${text({fr:"Messages",en:"Messages"},lang)}</strong><span class="pmk-repeater-count">${group.messages.length}</span></div>`;
+            const addMessage=document.createElement("button"); addMessage.type="button"; addMessage.className="btn btn-sm btn-outline-primary"; addMessage.innerHTML=escapeHTML`<i class="fa fa-plus" aria-hidden="true"></i> ${text({fr:"Ajouter un message",en:"Add message"},lang)}`;
             addMessage.addEventListener("click", function(){ const created={enabled:true,label:"",text:""}; group.messages.push(created); if(adminState){ if(!adminState.openRepeaterItems) adminState.openRepeaterItems=new WeakSet(); adminState.openRepeaterItems.add(group); adminState.openRepeaterItems.add(created); } rerender("message-label-"+gi+"-"+(group.messages.length-1)); });
             mh.appendChild(addMessage); messages.appendChild(mh);
 
@@ -3341,7 +3357,7 @@
                 if(!msg||typeof msg!=="object") msg=group.messages[mi]={enabled:true,label:"",text:""};
                 const row=document.createElement("div"); row.className="pmk-repeater-item pmk-message-card";
                 const rh=document.createElement("div"); rh.className="pmk-repeater-item-header";
-                const messageToggle=document.createElement("button"); messageToggle.type="button"; messageToggle.className="pmk-repeater-toggle"; messageToggle.setAttribute("aria-label",text({fr:"Afficher ou masquer les réglages",en:"Show or hide settings"},lang)); messageToggle.innerHTML='<i class="fa fa-chevron-right" aria-hidden="true"></i>'; rh.appendChild(messageToggle);
+                const messageToggle=document.createElement("button"); messageToggle.type="button"; messageToggle.className="pmk-repeater-toggle"; messageToggle.setAttribute("aria-label",text({fr:"Afficher ou masquer les réglages",en:"Show or hide settings"},lang)); messageToggle.innerHTML=escapeHTML`<i class="fa fa-chevron-right" aria-hidden="true"></i>`; rh.appendChild(messageToggle);
                 const rt=document.createElement("div"); rt.className="pmk-repeater-item-title"; rt.textContent=String(msg.label||"").trim()||"Message "+(mi+1); rh.appendChild(rt);
                 const ra=document.createElement("div"); ra.className="pmk-repeater-actions";
                 ra.appendChild(mkAction("fa-arrow-up",text({fr:"Monter",en:"Move up"},lang),mi===0,function(){if(mi<1)return;const x=group.messages.splice(mi,1)[0];group.messages.splice(mi-1,0,x);rerender();}));
@@ -3465,9 +3481,7 @@
             const eyeButton = document.createElement("button");
             eyeButton.type = "button";
             eyeButton.className = field.buttonClass || "btn btn-sm btn-outline-secondary";
-            eyeButton.innerHTML = '<i class="' + escapeHtml(field.iconClass || "fa fa-eyedropper") +
-                '" aria-hidden="true"></i> ' +
-                escapeHtml(text(field.buttonLabel || { fr: "Copier un style…", en: "Copy a style…" }, lang));
+            eyeButton.innerHTML = escapeHTML`<i class="${field.iconClass || "fa fa-eyedropper"}" aria-hidden="true"></i> ${text(field.buttonLabel || { fr: "Copier un style…", en: "Copy a style…" }, lang)}`;
             eyeButton.addEventListener("click", async function (event) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -3546,7 +3560,7 @@
             actionButton.type = "button";
             actionButton.className = field.buttonClass || "btn btn-sm btn-outline-secondary";
             const actionIcon = field.iconClass ? '<i class="' + escapeHtml(field.iconClass) + '" aria-hidden="true"></i> ' : "";
-            actionButton.innerHTML = actionIcon + escapeHtml(text(field.buttonLabel || field.label || { fr: "Exécuter", en: "Run" }, lang));
+            actionButton.innerHTML = escapeHTML`${actionIcon}${text(field.buttonLabel || field.label || { fr: "Exécuter", en: "Run" }, lang)}`;
             actionButton.addEventListener("click", async function (event) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -3704,14 +3718,13 @@
             const choose = document.createElement("button");
             choose.type = "button";
             choose.className = "btn btn-primary btn-sm";
-            choose.innerHTML = '<i class="fa fa-crosshairs" aria-hidden="true"></i> ' +
-                escapeHtml(text(
+            choose.innerHTML = escapeHTML`<i class="fa fa-crosshairs" aria-hidden="true"></i> ${text(
                     field.pickLabel || {
                         fr: "Choisir sur la page",
                         en: "Choose on page"
                     },
                     lang
-                ));
+                )}`;
             choose.addEventListener("click", async function (event) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -3797,11 +3810,10 @@
                 const clear = document.createElement("button");
                 clear.type = "button";
                 clear.className = "btn btn-outline-secondary btn-sm";
-                clear.innerHTML = '<i class="fa fa-times" aria-hidden="true"></i> ' +
-                    escapeHtml(text(
+                clear.innerHTML = escapeHTML`<i class="fa fa-times" aria-hidden="true"></i> ${text(
                         field.clearLabel || { fr: "Effacer", en: "Clear" },
                         lang
-                    ));
+                    )}`;
                 clear.addEventListener("click", function (event) {
                     event.preventDefault();
                     event.stopPropagation();
@@ -3956,7 +3968,7 @@
             };
 
             const refreshPreview = function () {
-                preview.innerHTML = "";
+                preview.innerHTML = escapeHTML``;
                 preview.classList.remove("is-empty");
 
                 const src = safeImageValue(input.value);
@@ -3969,7 +3981,7 @@
                 image.src = src;
                 image.alt = "";
                 image.addEventListener("error", function () {
-                    preview.innerHTML = "";
+                    preview.innerHTML = escapeHTML``;
                     preview.classList.add("is-empty");
                 }, { once: true });
                 preview.appendChild(image);
@@ -4009,7 +4021,7 @@
                 const copyButton = document.createElement("button");
                 copyButton.type = "button";
                 copyButton.className = "btn btn-sm btn-outline-secondary";
-                copyButton.innerHTML = '<i class="fa fa-copy" aria-hidden="true"></i> ' + escapeHtml(text({fr:"Copier",en:"Copy"},lang));
+                copyButton.innerHTML = escapeHTML`<i class="fa fa-copy" aria-hidden="true"></i> ${text({fr:"Copier",en:"Copy"},lang)}`;
                 copyButton.addEventListener("click", async function () {
                     const raw = value.textContent || "";
                     let ok = false;
@@ -4019,8 +4031,12 @@
                         try { ta = document.createElement("textarea"); ta.value = raw; ta.style.position = "fixed"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); }
                         catch (_) { ok = false; } finally { if (ta) ta.remove(); }
                     }
-                    copyButton.innerHTML = ok ? '<i class="fa fa-check" aria-hidden="true"></i> ' + escapeHtml(text({fr:"Copié",en:"Copied"},lang)) : '<i class="fa fa-exclamation-triangle" aria-hidden="true"></i> ' + escapeHtml(text({fr:"Échec",en:"Failed"},lang));
-                    window.setTimeout(function(){ copyButton.innerHTML = '<i class="fa fa-copy" aria-hidden="true"></i> ' + escapeHtml(text({fr:"Copier",en:"Copy"},lang)); }, 1300);
+                    if (ok) {
+                        copyButton.innerHTML = escapeHTML`<i class="fa fa-check" aria-hidden="true"></i> ${text({fr:"Copié",en:"Copied"},lang)}`;
+                    } else {
+                        copyButton.innerHTML = escapeHTML`<i class="fa fa-exclamation-triangle" aria-hidden="true"></i> ${text({fr:"Échec",en:"Failed"},lang)}`;
+                    }
+                    window.setTimeout(function(){ copyButton.innerHTML = escapeHTML`<i class="fa fa-copy" aria-hidden="true"></i> ${text({fr:"Copier",en:"Copy"},lang)}`; }, 1300);
                 });
                 actions.appendChild(copyButton);
                 wrapper.appendChild(actions);
@@ -4154,8 +4170,7 @@
             const addButton = document.createElement("button");
             addButton.type = "button";
             addButton.className = "btn btn-sm btn-outline-primary";
-            addButton.innerHTML = '<i class="fa fa-plus" aria-hidden="true"></i> ' +
-                escapeHtml(text(field.addLabel || { fr: "Ajouter", en: "Add" }, lang));
+            addButton.innerHTML = escapeHTML`<i class="fa fa-plus" aria-hidden="true"></i> ${text(field.addLabel || { fr: "Ajouter", en: "Add" }, lang)}`;
             addButton.addEventListener("click", async function () {
                 let newItem;
                 if (typeof field.newItem === "function") {
@@ -4262,7 +4277,7 @@
             toggle.type = "button";
             toggle.className = "pmk-repeater-toggle";
             toggle.setAttribute("aria-label", text({ fr: "Afficher ou masquer les réglages", en: "Show or hide settings" }, lang));
-            toggle.innerHTML = '<i class="fa fa-chevron-right" aria-hidden="true"></i>';
+            toggle.innerHTML = escapeHTML`<i class="fa fa-chevron-right" aria-hidden="true"></i>`;
             cardHeader.appendChild(toggle);
 
             const itemTitle = document.createElement("div");
@@ -4293,7 +4308,7 @@
                 up.type = "button";
                 up.className = "btn btn-sm btn-link";
                 up.title = text({ fr: "Monter", en: "Move up" }, lang);
-                up.innerHTML = '<i class="fa fa-arrow-up" aria-hidden="true"></i>';
+                up.innerHTML = escapeHTML`<i class="fa fa-arrow-up" aria-hidden="true"></i>`;
                 up.disabled = index === 0;
                 up.addEventListener("click", function (event) {
                     event.stopPropagation();
@@ -4309,7 +4324,7 @@
                 down.type = "button";
                 down.className = "btn btn-sm btn-link";
                 down.title = text({ fr: "Descendre", en: "Move down" }, lang);
-                down.innerHTML = '<i class="fa fa-arrow-down" aria-hidden="true"></i>';
+                down.innerHTML = escapeHTML`<i class="fa fa-arrow-down" aria-hidden="true"></i>`;
                 down.disabled = index === items.length - 1;
                 down.addEventListener("click", function (event) {
                     event.stopPropagation();
@@ -4327,8 +4342,7 @@
                 remove.type = "button";
                 remove.className = "btn btn-sm btn-link text-danger";
                 remove.title = text({ fr: "Retirer", en: "Remove" }, lang);
-                remove.innerHTML = '<i class="fa fa-trash" aria-hidden="true"></i><span class="pmk-action-label"> ' +
-                    escapeHtml(text({ fr: "Retirer", en: "Remove" }, lang)) + '</span>';
+                remove.innerHTML = escapeHTML`<i class="fa fa-trash" aria-hidden="true"></i><span class="pmk-action-label"> ${text({ fr: "Retirer", en: "Remove" }, lang)}</span>`;
                 remove.addEventListener("click", function (event) {
                     event.stopPropagation();
                     const question = text({
@@ -4478,7 +4492,7 @@
         const lang = detectLanguage();
         const enabled = isGloballyEnabled();
         host.classList.toggle("is-off", !enabled);
-        host.innerHTML = "";
+        host.innerHTML = escapeHTML``;
 
         if (!globalSettingsCache) {
             const loading = document.createElement("div");
@@ -4783,7 +4797,7 @@
             logoImg.className = "pmk-home-hero-logo-image";
             logo.appendChild(logoImg);
         } else {
-            logo.innerHTML = `
+            logo.innerHTML = escapeHTML`
                 <svg class="pmk-home-hero-logo-svg" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
                     <defs>
                         <linearGradient id="pmkHeroLogoGradientFallback" x1="0" y1="0" x2="1" y2="1">
@@ -4832,7 +4846,7 @@
         adminState.saving = false;
         adminState.dirty = false;
 
-        main.innerHTML = "";
+        main.innerHTML = escapeHTML``;
 
         const home = document.createElement("div");
         home.className = "pmk-home";
@@ -4853,7 +4867,7 @@
             logoImg.className = "pmk-home-hero-logo-image";
             logo.appendChild(logoImg);
         } else {
-            logo.innerHTML = `
+            logo.innerHTML = escapeHTML`
                 <svg class="pmk-home-hero-logo-svg" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
                     <defs>
                         <linearGradient id="pmkHeroLogoGradient" x1="0" y1="0" x2="1" y2="1">
@@ -4896,8 +4910,7 @@
             const legacy = document.createElement("section");
             legacy.className = "pmk-home-card";
             const legacyTitle = document.createElement("h4");
-            legacyTitle.innerHTML = '<i class="fa fa-upload" aria-hidden="true"></i> ' +
-                escapeHtml(text({ fr: "Ancienne installation", en: "Previous installation" }, lang));
+            legacyTitle.innerHTML = escapeHTML`<i class="fa fa-upload" aria-hidden="true"></i> ${text({ fr: "Ancienne installation", en: "Previous installation" }, lang)}`;
             legacy.appendChild(legacyTitle);
             const legacyHelp = document.createElement("p");
             legacyHelp.textContent = text({
@@ -4922,8 +4935,7 @@
         const settings = document.createElement("section");
         settings.className = "pmk-home-card";
         const settingsTitle = document.createElement("h4");
-        settingsTitle.innerHTML = '<i class="fa fa-sliders" aria-hidden="true"></i> ' +
-            escapeHtml(text({ fr: "Configuration générale", en: "General settings" }, lang));
+        settingsTitle.innerHTML = escapeHTML`<i class="fa fa-sliders" aria-hidden="true"></i> ${text({ fr: "Configuration générale", en: "General settings" }, lang)}`;
         settings.appendChild(settingsTitle);
 
         const settingsHelp = document.createElement("p");
@@ -5027,13 +5039,12 @@
         if (title) title.textContent = text({ fr: "Navigation", en: "Navigation" }, lang);
         if (count) count.textContent = String(Array.from(modules.values()).filter(function (def) { return !def.navigationHidden; }).length);
 
-        nav.innerHTML = "";
+        nav.innerHTML = escapeHTML``;
 
         const homeButton = document.createElement("button");
         homeButton.type = "button";
         homeButton.className = "pmk-home-nav-item" + (adminState.view === "home" ? " is-active" : "");
-        homeButton.innerHTML = '<i class="fa fa-home" aria-hidden="true"></i><span>' +
-            escapeHtml(text({ fr: "Accueil PimpMyKoha", en: "PimpMyKoha Home" }, lang)) + '</span>';
+        homeButton.innerHTML = escapeHTML`<i class="fa fa-home" aria-hidden="true"></i><span>${text({ fr: "Accueil PimpMyKoha", en: "PimpMyKoha Home" }, lang)}</span>`;
         homeButton.addEventListener("click", function () { selectAdminHome(); });
         nav.appendChild(homeButton);
 
@@ -5134,7 +5145,7 @@
                 '</span>');
             badges.push('<span class="badge text-bg-light pmk-storage-badge">' +
                 escapeHtml(text({ fr: modules.size + " modules", en: modules.size + " modules" }, lang)) + '</span>');
-            footerStatus.innerHTML = badges.join(" ");
+            pmkSetHTML(footerStatus, badges.join(" "));
             return;
         }
 
@@ -5157,7 +5168,7 @@
             badges.push('<span class="badge text-bg-warning pmk-storage-badge">' +
                 escapeHtml(text({ fr: "Modifications non enregistrées", en: "Unsaved changes" }, lang)) + '</span>');
         }
-        footerStatus.innerHTML = badges.join(" ");
+        pmkSetHTML(footerStatus, badges.join(" "));
     }
 
     async function selectAdminModule(moduleId, context) {
@@ -5192,9 +5203,7 @@
         const main = overlay.querySelector(".pmk-config-main");
         const lang = detectLanguage();
 
-        main.innerHTML = '<div class="d-flex align-items-center gap-2 text-muted p-3">' +
-            '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' +
-            '<span>' + escapeHtml(text({ fr: "Chargement des réglages…", en: "Loading settings…" }, lang)) + '</span></div>';
+        main.innerHTML = escapeHTML`<div class="d-flex align-items-center gap-2 text-muted p-3"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>${text({ fr: "Chargement des réglages…", en: "Loading settings…" }, lang)}</span></div>`;
 
         const config = await getConfig(moduleId, { force: true, ignoreGlobal: true });
         if (!adminState || adminState.moduleId !== moduleId) return;
@@ -5218,7 +5227,7 @@
         const lang = detectLanguage();
         adminState.view = "module";
 
-        main.innerHTML = "";
+        main.innerHTML = escapeHTML``;
 
         const hero = document.createElement("section");
         hero.className = "pmk-module-hero";
@@ -5243,8 +5252,7 @@
 
         const categoryBadge = document.createElement("span");
         categoryBadge.className = "pmk-module-category-badge";
-        categoryBadge.innerHTML = '<i class="fa fa-folder-open" aria-hidden="true"></i>&nbsp;' +
-            escapeHtml(text(def.category, lang));
+        categoryBadge.innerHTML = escapeHTML`<i class="fa fa-folder-open" aria-hidden="true"></i>&nbsp;${text(def.category, lang)}`;
         metaRow.appendChild(categoryBadge);
 
         if (def.id !== "patron-astrological-sign" && def.id !== "patron-overdues-print") {
@@ -5381,17 +5389,18 @@
         if (pageCount && !def.hidePageCount) {
             const pages = document.createElement("span");
             pages.className = "pmk-summary-pill";
-            pages.innerHTML = '<i class="fa fa-file" aria-hidden="true"></i> ' +
-                escapeHtml(text({ fr: "Pages actives : ", en: "Active pages: " }, lang) + pageCount);
+            pages.innerHTML = escapeHTML`<i class="fa fa-file" aria-hidden="true"></i> ${text({ fr: "Pages actives : ", en: "Active pages: " }, lang) + pageCount}`;
             tools.appendChild(pages);
         }
 
         const advanced = document.createElement("button");
         advanced.type = "button";
         advanced.className = "btn btn-sm btn-outline-secondary pmk-advanced-toggle";
-        advanced.innerHTML = adminState.showAdvanced
-            ? '<i class="fa fa-eye-slash" aria-hidden="true"></i> ' + escapeHtml(text({ fr: "Masquer les détails techniques", en: "Hide technical details" }, lang))
-            : '<i class="fa fa-gear" aria-hidden="true"></i> ' + escapeHtml(text({ fr: "Afficher les réglages avancés", en: "Show advanced settings" }, lang));
+        if (adminState.showAdvanced) {
+            advanced.innerHTML = escapeHTML`<i class="fa fa-eye-slash" aria-hidden="true"></i> ${text({ fr: "Masquer les détails techniques", en: "Hide technical details" }, lang)}`;
+        } else {
+            advanced.innerHTML = escapeHTML`<i class="fa fa-gear" aria-hidden="true"></i> ${text({ fr: "Afficher les réglages avancés", en: "Show advanced settings" }, lang)}`;
+        }
         advanced.addEventListener("click", function () {
             adminState.showAdvanced = !adminState.showAdvanced;
             renderSelectedModuleForm();
@@ -5490,17 +5499,14 @@
         if (previewButton) {
             if (visualEditorCanPreview(def.id, def)) {
                 previewButton.style.display = "";
-                previewButton.innerHTML = '<i class="fa fa-eye" aria-hidden="true"></i> ' +
-                    escapeHtml(text({ fr: "Aperçu sur la page", en: "Preview on page" }, lang));
+                previewButton.innerHTML = escapeHTML`<i class="fa fa-eye" aria-hidden="true"></i> ${text({ fr: "Aperçu sur la page", en: "Preview on page" }, lang)}`;
             } else {
                 previewButton.style.display = "none";
             }
         }
 
-        overlay.querySelector(".pmk-config-defaults").innerHTML = '<i class="fa fa-rotate-left" aria-hidden="true"></i> ' +
-            escapeHtml(text({ fr: "Valeurs par défaut", en: "Defaults" }, lang));
-        overlay.querySelector(".pmk-config-cancel").innerHTML = '<i class="fa fa-undo" aria-hidden="true"></i> ' +
-            escapeHtml(text({ fr: "Annuler les modifications", en: "Discard changes" }, lang));
+        overlay.querySelector(".pmk-config-defaults").innerHTML = escapeHTML`<i class="fa fa-rotate-left" aria-hidden="true"></i> ${text({ fr: "Valeurs par défaut", en: "Defaults" }, lang)}`;
+        overlay.querySelector(".pmk-config-cancel").innerHTML = escapeHTML`<i class="fa fa-undo" aria-hidden="true"></i> ${text({ fr: "Annuler les modifications", en: "Discard changes" }, lang)}`;
         overlay.querySelector(".pmk-config-close").setAttribute("aria-label", text({ fr: "Fermer", en: "Close" }, lang));
         overlay.querySelector(".pmk-config-close").title = text({ fr: "Fermer", en: "Close" }, lang);
 
@@ -5595,16 +5601,16 @@
         document.body.classList.remove("pmk-config-open");
         const toolbar = document.createElement("div");
         toolbar.id = "pmk-live-preview-toolbar";
-        toolbar.innerHTML = '<div class="pmk-preview-label"><i class="fa fa-eye" aria-hidden="true"></i> ' + escapeHtml(text({ fr: "Aperçu temporaire — les changements ne sont pas enregistrés", en: "Temporary preview — changes are not saved" }, lang)) + '</div><div class="pmk-preview-actions"></div>';
+        toolbar.innerHTML = escapeHTML`<div class="pmk-preview-label"><i class="fa fa-eye" aria-hidden="true"></i> ${text({ fr: "Aperçu temporaire — les changements ne sont pas enregistrés", en: "Temporary preview — changes are not saved" }, lang)}</div><div class="pmk-preview-actions"></div>`;
         const actions = toolbar.querySelector(".pmk-preview-actions");
         const back = document.createElement("button");
         back.type = "button"; back.className = "btn btn-sm btn-outline-secondary";
-        back.innerHTML = '<i class="fa fa-arrow-left" aria-hidden="true"></i> ' + escapeHtml(text({ fr: "Retour à la configuration", en: "Back to settings" }, lang));
+        back.innerHTML = escapeHTML`<i class="fa fa-arrow-left" aria-hidden="true"></i> ${text({ fr: "Retour à la configuration", en: "Back to settings" }, lang)}`;
         back.addEventListener("click", function () { stopAdminLivePreview({ reopen: true }); });
         actions.appendChild(back);
         const save = document.createElement("button");
         save.type = "button"; save.className = "btn btn-sm btn-primary";
-        save.innerHTML = '<i class="fa fa-save" aria-hidden="true"></i> ' + escapeHtml(text({ fr: "Enregistrer", en: "Save" }, lang));
+        save.innerHTML = escapeHTML`<i class="fa fa-save" aria-hidden="true"></i> ${text({ fr: "Enregistrer", en: "Save" }, lang)}`;
         save.addEventListener("click", async function () { stopAdminLivePreview({ reopen: true }); await saveCurrentAdminDraft(); });
         actions.appendChild(save);
         document.body.appendChild(toolbar);
@@ -5622,8 +5628,7 @@
 
         adminState.saving = true;
         saveButton.disabled = true;
-        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> ' +
-            escapeHtml(text({ fr: "Enregistrement…", en: "Saving…" }, lang));
+        saveButton.innerHTML = escapeHTML`<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> ${text({ fr: "Enregistrement…", en: "Saving…" }, lang)}`;
 
         try {
             const savedConfig = await saveConfig(moduleId, draft);
@@ -5770,7 +5775,7 @@
             en: "Configure " + text(def.name, "en")
         }, lang);
         button.setAttribute("aria-label", button.title);
-        button.innerHTML = '<i class="fa fa-gear" aria-hidden="true"></i>';
+        button.innerHTML = escapeHTML`<i class="fa fa-gear" aria-hidden="true"></i>`;
         button.addEventListener("click", function (event) {
             event.preventDefault();
             event.stopPropagation();
@@ -6817,7 +6822,7 @@
 
     function visualEditorRenderInto(container, moduleId, context) {
         if (!container) return;
-        container.innerHTML = "";
+        container.innerHTML = escapeHTML``;
         const adapter = visualEditorAdapter(moduleId);
         let rendered = null;
         try {
@@ -21211,27 +21216,27 @@
             const lang = ctx.language;
             const wrap = document.createElement("div");
             wrap.className = "pmk-tree-va-assistant";
-            wrap.innerHTML = `
+            wrap.innerHTML = escapeHTML`
                 <div class="alert alert-info" style="margin:0 0 .65rem 0">
-                    ${escapeHtml(text({
+                    ${text({
                         fr: "Sélectionnez un niveau ou un champ complémentaire, chargez les catégories de valeurs autorisées Koha puis appliquez la catégorie choisie. Aucun code de VA n'a besoin d'être saisi à la main.",
                         en: "Choose a level or additional field, load Koha authorised-value categories, then apply the selected category. No category code needs to be typed manually."
-                    }, lang))}
+                    }, lang)}
                 </div>
                 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.5rem;align-items:end">
                     <div>
-                        <label class="pmk-label">${escapeHtml(text({ fr: "Niveau / champ", en: "Level / field" }, lang))}</label>
+                        <label class="pmk-label">${text({ fr: "Niveau / champ", en: "Level / field" }, lang)}</label>
                         <select class="form-select form-select-sm" data-va-field></select>
                     </div>
                     <div>
-                        <label class="pmk-label">${escapeHtml(text({ fr: "Catégorie de VA Koha", en: "Koha authorised-value category" }, lang))}</label>
+                        <label class="pmk-label">${text({ fr: "Catégorie de VA Koha", en: "Koha authorised-value category" }, lang)}</label>
                         <select class="form-select form-select-sm" data-va-category disabled>
-                            <option value="">${escapeHtml(text({ fr: "Charger les catégories…", en: "Load categories…" }, lang))}</option>
+                            <option value="">${text({ fr: "Charger les catégories…", en: "Load categories…" }, lang)}</option>
                         </select>
                     </div>
                     <div style="display:flex;gap:.35rem;flex-wrap:wrap">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-load-va>${escapeHtml(text({ fr: "Charger", en: "Load" }, lang))}</button>
-                        <button type="button" class="btn btn-sm btn-primary" data-apply-va disabled>${escapeHtml(text({ fr: "Appliquer", en: "Apply" }, lang))}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-load-va>${text({ fr: "Charger", en: "Load" }, lang)}</button>
+                        <button type="button" class="btn btn-sm btn-primary" data-apply-va disabled>${text({ fr: "Appliquer", en: "Apply" }, lang)}</button>
                     </div>
                 </div>
                 <small class="pmk-field-help" data-va-status></small>
@@ -21317,30 +21322,30 @@
                 .filter(function (level) { return level && level.enabled !== false && level.id; });
 
             if (levels.length < 2) {
-                wrap.innerHTML = `<div class="alert alert-warning">${escapeHtml(text({
+                wrap.innerHTML = escapeHTML`<div class="alert alert-warning">${text({
                     fr: "Ajoutez au moins deux niveaux actifs pour configurer des relations.",
                     en: "Add at least two active levels to configure relationships."
-                }, lang))}</div>`;
+                }, lang)}</div>`;
                 return wrap;
             }
 
-            wrap.innerHTML = `
+            wrap.innerHTML = escapeHTML`
                 <div class="alert alert-light border" style="margin:0 0 .65rem 0">
-                    ${escapeHtml(text({
+                    ${text({
                         fr: "Pour chaque valeur parente, cochez les valeurs enfants autorisées. Une même valeur enfant peut être cochée pour plusieurs parents. Les relations sont stockées indépendamment des VA : ajouter ou retirer une relation ne modifie jamais les valeurs autorisées Koha.",
                         en: "For each parent value, check the allowed child values. The same child may belong to several parents. Relationships are stored separately from Koha authorised values."
-                    }, lang))}
+                    }, lang)}
                 </div>
                 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.5rem;align-items:end;margin-bottom:.6rem">
                     <div>
-                        <label class="pmk-label">${escapeHtml(text({ fr: "Niveau parent", en: "Parent level" }, lang))}</label>
+                        <label class="pmk-label">${text({ fr: "Niveau parent", en: "Parent level" }, lang)}</label>
                         <select class="form-select form-select-sm" data-rel-parent-level></select>
                     </div>
                     <div>
-                        <label class="pmk-label">${escapeHtml(text({ fr: "Niveau enfant", en: "Child level" }, lang))}</label>
+                        <label class="pmk-label">${text({ fr: "Niveau enfant", en: "Child level" }, lang)}</label>
                         <select class="form-select form-select-sm" data-rel-child-level></select>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-rel-load>${escapeHtml(text({ fr: "Charger les valeurs", en: "Load values" }, lang))}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-rel-load>${text({ fr: "Charger les valeurs", en: "Load values" }, lang)}</button>
                 </div>
                 <div data-rel-workspace></div>
                 <small class="pmk-field-help" data-rel-status></small>
@@ -21376,7 +21381,7 @@
                 const parentLevel = levels.find(function (level) { return level.id === parentLevelSelect.value; });
                 const childLevel = levels.find(function (level) { return level.id === childLevelSelect.value; });
                 if (!parentLevel || !childLevel || parentLevel.id === childLevel.id) {
-                    workspace.innerHTML = `<div class="alert alert-warning">${escapeHtml(text({ fr: "Choisissez deux niveaux différents.", en: "Choose two different levels." }, lang))}</div>`;
+                    workspace.innerHTML = escapeHTML`<div class="alert alert-warning">${text({ fr: "Choisissez deux niveaux différents.", en: "Choose two different levels." }, lang)}</div>`;
                     return;
                 }
 
@@ -21394,31 +21399,31 @@
                 }
 
                 if (!parentValues.length || !childValues.length) {
-                    workspace.innerHTML = `<div class="alert alert-warning">${escapeHtml(text({
+                    workspace.innerHTML = escapeHTML`<div class="alert alert-warning">${text({
                         fr: "Aucune valeur disponible pour l'un des niveaux. Pour Référentiel local, ouvrez cette configuration depuis addbiblio.pl afin que le 109 fournisse l'arborescence ; pour une VA Koha, vérifiez la catégorie choisie.",
                         en: "No values are available for one of the levels. For local reference, open this configuration from addbiblio.pl; for Koha authorised values, check the selected category."
-                    }, lang))}</div>`;
+                    }, lang)}</div>`;
                     status.textContent = "";
                     return;
                 }
 
-                workspace.innerHTML = `
+                workspace.innerHTML = escapeHTML`
                     <div style="display:grid;grid-template-columns:minmax(220px,.75fr) minmax(300px,1.5fr);gap:.75rem">
                         <div>
-                            <label class="pmk-label">${escapeHtml(text({ fr: "Valeur parente", en: "Parent value" }, lang))}</label>
-                            <input type="search" class="form-control form-control-sm" data-parent-search placeholder="${escapeHtml(text({ fr: "Rechercher…", en: "Search…" }, lang))}" style="margin-bottom:.35rem">
+                            <label class="pmk-label">${text({ fr: "Valeur parente", en: "Parent value" }, lang)}</label>
+                            <input type="search" class="form-control form-control-sm" data-parent-search placeholder="${text({ fr: "Rechercher…", en: "Search…" }, lang)}" style="margin-bottom:.35rem">
                             <select class="form-select form-select-sm" data-parent-value size="14"></select>
                         </div>
                         <div>
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
-                                <label class="pmk-label" style="margin:0">${escapeHtml(text({ fr: "Enfants autorisés", en: "Allowed children" }, lang))}</label>
+                                <label class="pmk-label" style="margin:0">${text({ fr: "Enfants autorisés", en: "Allowed children" }, lang)}</label>
                                 <div style="display:flex;gap:.35rem;flex-wrap:wrap">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-check-all>${escapeHtml(text({ fr: "Tout sélectionner", en: "Select all" }, lang))}</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-uncheck-all>${escapeHtml(text({ fr: "Tout retirer", en: "Clear all" }, lang))}</button>
-                                    <button type="button" class="btn btn-sm btn-primary" data-save-rel>${escapeHtml(text({ fr: "Enregistrer les relations", en: "Save relations" }, lang))}</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-check-all>${text({ fr: "Tout sélectionner", en: "Select all" }, lang)}</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-uncheck-all>${text({ fr: "Tout retirer", en: "Clear all" }, lang)}</button>
+                                    <button type="button" class="btn btn-sm btn-primary" data-save-rel>${text({ fr: "Enregistrer les relations", en: "Save relations" }, lang)}</button>
                                 </div>
                             </div>
-                            <input type="search" class="form-control form-control-sm" data-child-search placeholder="${escapeHtml(text({ fr: "Filtrer les enfants…", en: "Filter children…" }, lang))}" style="margin:.35rem 0">
+                            <input type="search" class="form-control form-control-sm" data-child-search placeholder="${text({ fr: "Filtrer les enfants…", en: "Filter children…" }, lang)}" style="margin:.35rem 0">
                             <div data-child-list style="max-height:360px;overflow:auto;border:1px solid #dee2e6;border-radius:.35rem;padding:.45rem"></div>
                         </div>
                     </div>
@@ -22386,17 +22391,16 @@ function PMK147_isManagementLink(section,url,anchor){
         }
 
         function paint() {
-            host.innerHTML = '';
+            host.innerHTML = escapeHTML``;
             const top = document.createElement('div');
             top.className = 'pmk-inav-builder-top';
             const title = document.createElement('div');
             title.className = 'pmk-inav-builder-title';
-            title.innerHTML = '<strong><i class="fa fa-sitemap" aria-hidden="true"></i> ' +
-                tr('Structure réelle de IntranetNav', 'Actual IntranetNav structure') + '</strong>';
+            title.innerHTML = escapeHTML`<strong><i class="fa fa-sitemap" aria-hidden="true"></i> ${tr('Structure réelle de IntranetNav', 'Actual IntranetNav structure')}</strong>`;
             const addMenuBtn = document.createElement('button');
             addMenuBtn.type = 'button';
             addMenuBtn.className = 'btn btn-sm btn-outline-primary';
-            addMenuBtn.innerHTML = '<i class="fa fa-plus" aria-hidden="true"></i> ' + tr('Ajouter un menu', 'Add menu');
+            addMenuBtn.innerHTML = escapeHTML`<i class="fa fa-plus" aria-hidden="true"></i> ${tr('Ajouter un menu', 'Add menu')}`;
             addMenuBtn.addEventListener('click', function () {
                 mutate(function () {
                     const menu = makeMenu({
@@ -22444,9 +22448,7 @@ function PMK147_isManagementLink(section,url,anchor){
                 tab.className = 'pmk-inav-menu-tab' + (menu.id === builderSelectedMenuId ? ' is-selected' : '') + (menu.enabled === false ? ' is-disabled' : '');
                 tab.draggable = true;
                 const icon = effectiveIcon(menu);
-                tab.innerHTML = '<span class="pmk-inav-menu-grip" title="' + tr('Glisser pour réordonner', 'Drag to reorder') + '"><i class="fa fa-bars"></i></span>' +
-                    (icon ? '<i class="' + iconClass(icon) + '" aria-hidden="true"></i>' : '') +
-                    '<span class="pmk-inav-menu-label"></span>';
+                tab.innerHTML = escapeHTML`<span class="pmk-inav-menu-grip" title="${tr('Glisser pour réordonner', 'Drag to reorder')}"><i class="fa fa-bars"></i></span>${icon ? '<i class="' + iconClass(icon) + '" aria-hidden="true"></i>' : ''}<span class="pmk-inav-menu-label"></span>`;
                 tab.querySelector('.pmk-inav-menu-label').textContent = labelOf(menu) || tr('Menu sans nom', 'Unnamed menu');
                 tab.addEventListener('click', function () {
                     builderSelectedMenuId = menu.id;
@@ -22532,12 +22534,12 @@ function PMK147_isManagementLink(section,url,anchor){
                 ['action','fa-bolt',tr('Action PMK','PMK action')]
             ].forEach(function (entry) {
                 const button=document.createElement('button'); button.type='button'; button.className='btn btn-sm btn-outline-secondary';
-                button.innerHTML='<i class="fa '+entry[1]+'" aria-hidden="true"></i> '+entry[2];
+                button.innerHTML=escapeHTML`<i class="fa ${entry[1]}" aria-hidden="true"></i> ${entry[2]}`;
                 button.addEventListener('click',function(){ mutate(function(){ addItem(entry[0], ''); }); });
                 toolbar.appendChild(button);
             });
             treePane.appendChild(toolbar);
-            const rootLabel=document.createElement('div'); rootLabel.className='pmk-inav-root-label'; rootLabel.innerHTML='<i class="fa fa-level-down" aria-hidden="true"></i> '+tr('Racine du menu — ordre affiché dans Koha','Menu root — order shown in Koha'); treePane.appendChild(rootLabel);
+            const rootLabel=document.createElement('div'); rootLabel.className='pmk-inav-root-label'; rootLabel.innerHTML=escapeHTML`<i class="fa fa-level-down" aria-hidden="true"></i> ${tr('Racine du menu — ordre affiché dans Koha','Menu root — order shown in Koha')}`; treePane.appendChild(rootLabel);
             const tree=document.createElement('div'); tree.className='pmk-inav-tree';
 
             function clearDragTargets() {
@@ -22566,29 +22568,29 @@ function PMK147_isManagementLink(section,url,anchor){
                     const isContainer=item.kind==='submenu'||item.kind==='group';
                     node.className='pmk-inav-node'+(isContainer?' is-container':'')+(item.kind==='group'?' is-group':'')+(item.kind==='separator'?' is-separator':'')+(item.enabled===false?' is-disabled':'')+(item.id===builderSelectedItemId?' is-selected':'');
                     node.draggable=true; node.dataset.itemId=item.id;
-                    const grip=document.createElement('span'); grip.className='pmk-inav-grip'; grip.title=tr('Glisser-déposer','Drag and drop'); grip.innerHTML='<i class="fa fa-bars" aria-hidden="true"></i>'; node.appendChild(grip);
+                    const grip=document.createElement('span'); grip.className='pmk-inav-grip'; grip.title=tr('Glisser-déposer','Drag and drop'); grip.innerHTML=escapeHTML`<i class="fa fa-bars" aria-hidden="true"></i>`; node.appendChild(grip);
                     if (isContainer) {
                         const collapse=document.createElement('button'); collapse.type='button'; collapse.className='pmk-inav-collapse';
-                        collapse.innerHTML='<i class="fa '+(builderCollapsedIds.has(item.id)?'fa-chevron-right':'fa-chevron-down')+'" aria-hidden="true"></i>';
+                        collapse.innerHTML=escapeHTML`<i class="fa ${builderCollapsedIds.has(item.id)?'fa-chevron-right':'fa-chevron-down'}" aria-hidden="true"></i>`;
                         collapse.addEventListener('click',function(event){ event.stopPropagation(); if(builderCollapsedIds.has(item.id))builderCollapsedIds.delete(item.id);else builderCollapsedIds.add(item.id); paint(); });
                         node.appendChild(collapse);
                     } else { const ph=document.createElement('span'); ph.className='pmk-inav-collapse-placeholder'; node.appendChild(ph); }
                     if (item.kind==='separator') {
                         const line=document.createElement('span'); line.className='pmk-inav-separator-line'; node.appendChild(line);
                     } else {
-                        const icon=document.createElement('span'); icon.className='pmk-inav-node-icon'; const cls=iconClass(effectiveIcon(item)); icon.innerHTML=cls?'<i class="'+cls+'" aria-hidden="true"></i>':''; node.appendChild(icon);
+                        const icon=document.createElement('span'); icon.className='pmk-inav-node-icon'; const cls=iconClass(effectiveIcon(item)); if (cls) { icon.innerHTML=escapeHTML`<i class="${cls}" aria-hidden="true"></i>`; } else { icon.textContent=''; } node.appendChild(icon);
                         const main=document.createElement('span'); main.className='pmk-inav-node-main';
                         const label=document.createElement('span'); label.className='pmk-inav-node-label'; label.textContent=labelOf(item)||tr('Sans libellé','No label'); main.appendChild(label);
                         const meta=document.createElement('span'); meta.className='pmk-inav-node-meta';
                         if(item.kind==='submenu'){ const b=document.createElement('span'); b.className='pmk-inav-badge'; b.textContent=({side:tr('latéral','side'),dropdown:tr('déroulé','dropdown'),mega:tr('méga-menu','mega')})[item.presentation]||tr('latéral','side'); meta.appendChild(b); }
                         if(item.kind==='action'){ const b=document.createElement('span'); b.className='pmk-inav-badge'; b.textContent='PMK'; meta.appendChild(b); }
-                        if(item.audience==='superlibrarian'){ const b=document.createElement('span'); b.className='pmk-inav-badge'; b.innerHTML='<i class="fa fa-lock" aria-hidden="true"></i> '+tr('superlibrarian','superlibrarian'); meta.appendChild(b); }
+                        if(item.audience==='superlibrarian'){ const b=document.createElement('span'); b.className='pmk-inav-badge'; b.innerHTML=escapeHTML`<i class="fa fa-lock" aria-hidden="true"></i> ${tr('superlibrarian','superlibrarian')}`; meta.appendChild(b); }
                         if(item.enabled===false){ const b=document.createElement('span'); b.className='pmk-inav-badge'; b.textContent=tr('inactif','disabled'); meta.appendChild(b); }
                         main.appendChild(meta); node.appendChild(main);
                     }
                     const actions=document.createElement('span'); actions.className='pmk-inav-node-actions';
-                    if(isContainer){ const add=document.createElement('button'); add.type='button'; add.className='btn btn-sm btn-link'; add.title=tr('Ajouter un lien dans ce niveau','Add a link inside'); add.innerHTML='<i class="fa fa-plus" aria-hidden="true"></i>'; add.addEventListener('click',function(event){ event.stopPropagation(); mutate(function(){ addItem('link',item.id); builderCollapsedIds.delete(item.id); }); }); actions.appendChild(add); }
-                    const edit=document.createElement('button'); edit.type='button'; edit.className='btn btn-sm btn-link'; edit.title=tr('Modifier','Edit'); edit.innerHTML='<i class="fa fa-pencil" aria-hidden="true"></i>'; edit.addEventListener('click',function(event){event.stopPropagation();builderSelectedItemId=item.id;paint();}); actions.appendChild(edit);
+                    if(isContainer){ const add=document.createElement('button'); add.type='button'; add.className='btn btn-sm btn-link'; add.title=tr('Ajouter un lien dans ce niveau','Add a link inside'); add.innerHTML=escapeHTML`<i class="fa fa-plus" aria-hidden="true"></i>`; add.addEventListener('click',function(event){ event.stopPropagation(); mutate(function(){ addItem('link',item.id); builderCollapsedIds.delete(item.id); }); }); actions.appendChild(add); }
+                    const edit=document.createElement('button'); edit.type='button'; edit.className='btn btn-sm btn-link'; edit.title=tr('Modifier','Edit'); edit.innerHTML=escapeHTML`<i class="fa fa-pencil" aria-hidden="true"></i>`; edit.addEventListener('click',function(event){event.stopPropagation();builderSelectedItemId=item.id;paint();}); actions.appendChild(edit);
                     node.appendChild(actions);
                     node.addEventListener('click',function(){builderSelectedItemId=item.id;paint();});
                     node.addEventListener('dragstart',function(event){ dragItemId=item.id; node.classList.add('is-dragging'); if(event.dataTransfer)event.dataTransfer.effectAllowed='move'; });
@@ -22615,12 +22617,12 @@ function PMK147_isManagementLink(section,url,anchor){
             renderLevel('',tree);
             if(!menu.items.length){ const empty=document.createElement('div'); empty.className='pmk-inav-empty'; empty.textContent=tr('Le menu est vide. Utilise les boutons ci-dessus pour commencer.','This menu is empty. Use the buttons above to start.'); tree.appendChild(empty); }
             treePane.appendChild(tree);
-            const hint=document.createElement('div'); hint.className='pmk-inav-builder-hint'; hint.innerHTML='<i class="fa fa-info-circle" aria-hidden="true"></i> '+tr('Les retraits représentent exactement les niveaux. Glisse un élément sur un sous-menu/groupe pour l’y placer, ou sur une ligne d’insertion pour choisir sa position exacte.','Indentation exactly represents levels. Drag an item onto a submenu/group to nest it, or onto an insertion line for its exact position.'); treePane.appendChild(hint);
+            const hint=document.createElement('div'); hint.className='pmk-inav-builder-hint'; hint.innerHTML=escapeHTML`<i class="fa fa-info-circle" aria-hidden="true"></i> ${tr('Les retraits représentent exactement les niveaux. Glisse un élément sur un sous-menu/groupe pour l’y placer, ou sur une ligne d’insertion pour choisir sa position exacte.','Indentation exactly represents levels. Drag an item onto a submenu/group to nest it, or onto an insertion line for its exact position.')}`; treePane.appendChild(hint);
             body.appendChild(treePane);
 
             const props=document.createElement('div'); props.className='pmk-inav-properties';
             const item=menu.items.find(function(entry){return entry&&entry.id===builderSelectedItemId;});
-            if(!item){ const empty=document.createElement('div'); empty.className='pmk-inav-props-empty'; empty.innerHTML='<strong>'+tr('Propriétés','Properties')+'</strong><p>'+tr('Sélectionne un élément du menu pour modifier son libellé, son type, son icône, son accès ou son comportement.','Select a menu item to edit its label, type, icon, access or behavior.')+'</p>'; props.appendChild(empty); }
+            if(!item){ const empty=document.createElement('div'); empty.className='pmk-inav-props-empty'; empty.innerHTML=escapeHTML`<strong>${tr('Propriétés','Properties')}</strong><p>${tr('Sélectionne un élément du menu pour modifier son libellé, son type, son icône, son accès ou son comportement.','Select a menu item to edit its label, type, icon, access or behavior.')}</p>`; props.appendChild(empty); }
             else {
                 const ptitle=document.createElement('div'); ptitle.className='pmk-inav-props-title'; const strong=document.createElement('strong'); strong.textContent=item.kind==='separator'?tr('Séparateur','Separator'):(labelOf(item)||tr('Élément','Item')); ptitle.appendChild(strong); const idbadge=document.createElement('span'); idbadge.className='pmk-inav-badge'; idbadge.textContent=item.kind; ptitle.appendChild(idbadge); props.appendChild(ptitle);
                 const grid=document.createElement('div'); grid.className='pmk-inav-props-grid';
@@ -22658,9 +22660,9 @@ function PMK147_isManagementLink(section,url,anchor){
                 }
                 props.appendChild(grid);
                 const actions=document.createElement('div');actions.className='pmk-inav-props-actions';
-                const duplicate=document.createElement('button');duplicate.type='button';duplicate.className='btn btn-sm btn-outline-secondary';duplicate.innerHTML='<i class="fa fa-copy" aria-hidden="true"></i> '+tr('Dupliquer','Duplicate');duplicate.addEventListener('click',function(){mutate(function(){const copy=builderDuplicateItem(menu,item.id);if(copy)builderSelectedItemId=copy.id;});});actions.appendChild(duplicate);
-                if(item.kind==='submenu'||item.kind==='group'){const addChild=document.createElement('button');addChild.type='button';addChild.className='btn btn-sm btn-outline-primary';addChild.innerHTML='<i class="fa fa-plus" aria-hidden="true"></i> '+tr('Ajouter dedans','Add inside');addChild.addEventListener('click',function(){mutate(function(){addItem('link',item.id);builderCollapsedIds.delete(item.id);});});actions.appendChild(addChild);}
-                const remove=document.createElement('button');remove.type='button';remove.className='btn btn-sm btn-outline-danger';remove.innerHTML='<i class="fa fa-trash" aria-hidden="true"></i> '+tr('Supprimer','Delete');remove.addEventListener('click',function(){const count=descendantsOf(menu.items,item.id).size;const msg=count?tr('Supprimer cet élément et ses '+count+' élément(s) enfant(s) ?','Delete this item and its '+count+' child item(s)?'):tr('Supprimer cet élément ?','Delete this item?');if(!window.confirm(msg))return;mutate(function(){builderRemoveItem(menu,item.id);builderSelectedItemId=null;});});actions.appendChild(remove);
+                const duplicate=document.createElement('button');duplicate.type='button';duplicate.className='btn btn-sm btn-outline-secondary';duplicate.innerHTML=escapeHTML`<i class="fa fa-copy" aria-hidden="true"></i> ${tr('Dupliquer','Duplicate')}`;duplicate.addEventListener('click',function(){mutate(function(){const copy=builderDuplicateItem(menu,item.id);if(copy)builderSelectedItemId=copy.id;});});actions.appendChild(duplicate);
+                if(item.kind==='submenu'||item.kind==='group'){const addChild=document.createElement('button');addChild.type='button';addChild.className='btn btn-sm btn-outline-primary';addChild.innerHTML=escapeHTML`<i class="fa fa-plus" aria-hidden="true"></i> ${tr('Ajouter dedans','Add inside')}`;addChild.addEventListener('click',function(){mutate(function(){addItem('link',item.id);builderCollapsedIds.delete(item.id);});});actions.appendChild(addChild);}
+                const remove=document.createElement('button');remove.type='button';remove.className='btn btn-sm btn-outline-danger';remove.innerHTML=escapeHTML`<i class="fa fa-trash" aria-hidden="true"></i> ${tr('Supprimer','Delete')}`;remove.addEventListener('click',function(){const count=descendantsOf(menu.items,item.id).size;const msg=count?tr('Supprimer cet élément et ses '+count+' élément(s) enfant(s) ?','Delete this item and its '+count+' child item(s)?'):tr('Supprimer cet élément ?','Delete this item?');if(!window.confirm(msg))return;mutate(function(){builderRemoveItem(menu,item.id);builderSelectedItemId=null;});});actions.appendChild(remove);
                 props.appendChild(actions);
             }
             body.appendChild(props); host.appendChild(body);

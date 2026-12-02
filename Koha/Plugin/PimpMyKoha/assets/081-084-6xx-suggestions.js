@@ -1769,7 +1769,7 @@ ${stack ? `
             if (!host.isConnected) return;
 
             const current = String(field.value == null ? "" : field.value);
-            select.innerHTML = "";
+            select.innerHTML = escapeHTML``;
 
             const placeholder = document.createElement("option");
             placeholder.value = "";
@@ -1856,7 +1856,7 @@ ${stack ? `
         select.setAttribute("data-pmk6xx-helper", "1");
         select.removeAttribute("name");
         select.setAttribute("aria-label", language() === "en" ? rule.nameEn : rule.nameFr);
-        select.innerHTML = '<option value="">' + (language() === "en" ? rule.placeholderEn : rule.placeholderFr) + "</option>";
+        select.innerHTML = escapeHTML`<option value="">${language() === "en" ? rule.placeholderEn : rule.placeholderFr}</option>`;
         host.appendChild(select);
 
         const status = document.createElement("span");
@@ -1892,7 +1892,7 @@ ${stack ? `
             if (!host.isConnected) return;
 
             const current = clean(field.value);
-            select.innerHTML = "";
+            select.innerHTML = escapeHTML``;
             const placeholder = document.createElement("option");
             placeholder.value = "";
             placeholder.textContent = language() === "en" ? rule.placeholderEn : rule.placeholderFr;

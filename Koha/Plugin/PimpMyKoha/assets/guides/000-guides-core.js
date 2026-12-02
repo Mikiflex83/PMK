@@ -346,9 +346,9 @@
 
         const backdrop = document.createElement('div');
         backdrop.className = 'kg-choice-backdrop';
-        backdrop.innerHTML = `
+        backdrop.innerHTML = escapeHTML`
             <div class="kg-choice" role="dialog" aria-modal="true" aria-label="Choix du guide">
-                <h2>${esc(def.title || 'Guide interactif')}</h2>
+                <h2>${def.title || 'Guide interactif'}</h2>
                 <p>Choisissez la manière dont vous souhaitez être accompagné.</p>
                 <div class="kg-choice-grid">
                     <button type="button" data-mode="classic">
@@ -562,7 +562,7 @@
             if (!textBox.querySelector('.kg-practice-head')) {
                 const head = document.createElement('div');
                 head.className = 'kg-practice-head';
-                head.innerHTML = '<span class="kg-practice-dot"></span><span>À vous de jouer</span>';
+                head.innerHTML = escapeHTML`<span class="kg-practice-dot"></span><span>À vous de jouer</span>`;
                 textBox.prepend(head);
             }
 

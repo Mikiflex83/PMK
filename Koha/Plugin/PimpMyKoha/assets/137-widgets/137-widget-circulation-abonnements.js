@@ -624,14 +624,14 @@ function mountReportSettings(container) {
     const slot = root?.querySelector('#pmk137-report-admin-slot');
     if (!root || !slot) return () => {};
 
-    slot.innerHTML = '<button type="button" class="pmk137-report-settings-toggle" aria-controls="pmk137-report-settings-panel" aria-expanded="false">⚙ Configurer les rapports</button>';
+    slot.innerHTML = escapeHTML`<button type="button" class="pmk137-report-settings-toggle" aria-controls="pmk137-report-settings-panel" aria-expanded="false">⚙ Configurer les rapports</button>`;
     const toggle = slot.querySelector('button');
     const section = document.createElement('section');
     section.className = 'pmk137-report-settings';
     section.id = 'pmk137-report-settings-panel';
     section.hidden = true;
     section.setAttribute('aria-label', 'Configuration des rapports Koha');
-    section.innerHTML = `
+    section.innerHTML = escapeHTML`
         <form id="pmk137-report-settings-form" novalidate>
             <p class="pmk137-report-help">Enregistrez d’abord ces requêtes dans les rapports SQL de Koha, puis saisissez leurs identifiants. La valeur 0 désactive le rapport. Les paramètres sont partagés via la configuration existante de PMK.</p>
             <div class="pmk137-report-settings-grid">
@@ -793,7 +793,7 @@ async function mount(container) {
     if (!container || container.dataset.pmk137Mounted === WIDGET_ID) return;
     container.dataset.pmk137Mounted = WIDGET_ID;
     ensureStyle();
-    container.innerHTML = HTML_TEXT;
+    pmkSetHTML(container, HTML_TEXT);
     const disposeReportSettings = mountReportSettings(container);
 
     try {
@@ -1199,7 +1199,7 @@ async function mount(container) {
                 return `<option value="${escapeHtml(site)}"${selected}>${escapeHtml(site)}</option>`;
             }).join('');
 
-            selectSite.innerHTML = optionsHTML;
+            pmkSetHTML(selectSite, optionsHTML);
 
             if (previousSites.includes('tous') || (!previousSites.length && (!userSite || !uniqueSites.includes(userSite)))) {
                 selectSite.options[0].selected = true;
@@ -1215,7 +1215,7 @@ async function mount(container) {
                 .map(date => `<option value="${escapeHtml(date)}">${escapeHtml(date)}</option>`)
                 .join('');
 
-            selectDate.innerHTML = dateOptions;
+            pmkSetHTML(selectDate, dateOptions);
         }
 
         function filterDataCirculation() {
@@ -1246,9 +1246,9 @@ async function mount(container) {
             filteredData = sortData(filteredData, sortConfigCirculation);
 
             if (!filteredData.length) {
-                tbody.innerHTML = '<tr><td colspan="5"><strong>0 activité</strong> enregistrée dans le périmètre choisi.</td></tr>';
+                tbody.innerHTML = escapeHTML`<tr><td colspan="5"><strong>0 activité</strong> enregistrée dans le périmètre choisi.</td></tr>`;
             } else {
-                tbody.innerHTML = filteredData.map(item => `
+                pmkSetHTML(tbody, filteredData.map(item => `
                     <tr>
                         <td>${escapeHtml(item.site)}</td>
                         <td>${escapeHtml(item.date)}</td>
@@ -1256,7 +1256,7 @@ async function mount(container) {
                         <td>${item.Renews}</td>
                         <td>${item.Returns}</td>
                     </tr>
-                `).join('');
+                `).join(''));
             }
 
             renderLineChartCirculation();
@@ -1351,7 +1351,7 @@ async function mount(container) {
 
             destroyChart(chartCirculation);
             chartCirculation = null;
-            chartContainer.innerHTML = '';
+            chartContainer.innerHTML = escapeHTML``;
 
             if (!allDates.length || !datasets.length) {
                 return;
@@ -1543,7 +1543,7 @@ async function mount(container) {
                 return `<option value="${escapeHtml(site)}"${selected}>${escapeHtml(site)}</option>`;
             }).join('');
 
-            selectSite.innerHTML = optionsHTML;
+            pmkSetHTML(selectSite, optionsHTML);
 
             if (previousSites.includes('tous') || (!previousSites.length && (!userSite || !uniqueSites.includes(userSite)))) {
                 selectSite.options[0].selected = true;
@@ -1559,7 +1559,7 @@ async function mount(container) {
                 .map(date => `<option value="${escapeHtml(date)}">${escapeHtml(date)}</option>`)
                 .join('');
 
-            selectDate.innerHTML = dateOptions;
+            pmkSetHTML(selectDate, dateOptions);
         }
 
         function filterDataSubscription() {
@@ -1594,16 +1594,16 @@ async function mount(container) {
             filteredData = sortData(filteredData, sortConfigSubscription);
 
             if (!filteredData.length) {
-                tbody.innerHTML = '<tr><td colspan="4"><strong>0 inscription ou renouvellement</strong> dans le périmètre choisi.</td></tr>';
+                tbody.innerHTML = escapeHTML`<tr><td colspan="4"><strong>0 inscription ou renouvellement</strong> dans le périmètre choisi.</td></tr>`;
             } else {
-                tbody.innerHTML = filteredData.map(item => `
+                pmkSetHTML(tbody, filteredData.map(item => `
                     <tr>
                         <td>${escapeHtml(item.site)}</td>
                         <td>${escapeHtml(item.date)}</td>
                         <td>${item.Nouveaux_abonnes}</td>
                         <td>${item.Renouvellements}</td>
                     </tr>
-                `).join('');
+                `).join(''));
             }
 
             renderLineChartSubscription();
@@ -1696,7 +1696,7 @@ async function mount(container) {
 
             destroyChart(chartSubscription);
             chartSubscription = null;
-            chartContainer.innerHTML = '';
+            chartContainer.innerHTML = escapeHTML``;
 
             if (!allDates.length || !datasets.length) {
                 return;

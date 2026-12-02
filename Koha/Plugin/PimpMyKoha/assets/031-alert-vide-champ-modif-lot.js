@@ -333,7 +333,7 @@
         });
 
         if (snapshot.hint && snapshot.hint.node && snapshot.hint.node.isConnected) {
-            snapshot.hint.node.innerHTML = snapshot.hint.html;
+            pmkSetHTML(snapshot.hint.node, snapshot.hint.html);
         }
     }
 

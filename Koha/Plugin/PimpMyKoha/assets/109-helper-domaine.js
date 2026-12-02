@@ -1537,7 +1537,7 @@
   // ============================================================
 
   const makeCombo = (row, placeholder) => {
-    row.innerHTML = `
+    row.innerHTML = escapeHTML`
       <div class="combo-wrap">
         <input
           type="text"
@@ -1581,15 +1581,14 @@
 
       if (!items.length) {
         menu.innerHTML =
-          `<div class="combo-empty">Aucune option disponible</div>`;
+          escapeHTML`<div class="combo-empty">Aucune option disponible</div>`;
       } else if (!filtered.length) {
         menu.innerHTML =
-          `<div class="combo-empty">Aucun résultat</div>`;
+          escapeHTML`<div class="combo-empty">Aucun résultat</div>`;
       } else {
-        menu.innerHTML =
-          filtered.map(it =>
+        pmkSetHTML(menu, filtered.map(it =>
             `<div class="combo-item" data-label="${escapeAttr(it.label)}">${renderComboItem(it)}</div>`
-          ).join("");
+          ).join(""));
       }
 
       menu.style.display = "block";
@@ -1929,7 +1928,7 @@
       );
     }
 
-    root.innerHTML = `
+    root.innerHTML = escapeHTML`
       <div class="head">
         <span>
           <span class="title">Saisie de l'arborescence</span>
@@ -2290,13 +2289,12 @@
       const prevValue =
         scopeSel.value;
 
-      scopeSel.innerHTML =
-        scopes
+      pmkSetHTML(scopeSel, scopes
           .map(
             (sc, i) =>
               `<option value="${i}">Champ 099 #${i + 1} (${escapeHTML(sc.id)})</option>`
           )
-          .join("");
+          .join(""));
 
       scopeRow.style.display =
         scopes.length > 1
@@ -3315,13 +3313,12 @@
 
       if (!presets.length) {
         presetsList.innerHTML =
-          `<div class="preset-empty">Aucune mémorisation pour l'instant.</div>`;
+          escapeHTML`<div class="preset-empty">Aucune mémorisation pour l'instant.</div>`;
 
         return;
       }
 
-      presetsList.innerHTML =
-        presets
+      pmkSetHTML(presetsList, presets
           .map(
             (p, i) => `
               <div
@@ -3354,7 +3351,7 @@
               </div>
             `
           )
-          .join("");
+          .join(""));
     };
 
     const loadOwnersFromKoha = async () => {
@@ -5765,10 +5762,10 @@
     const primaryTag = model.levels[0].tag;
     const allFields = [...model.levels, ...model.extras];
 
-    root.innerHTML = `
+    root.innerHTML = escapeHTML`
       <div class="head">
         <span>
-          <span class="title">${escapeHTML(tr109("Saisie de l'arborescence", "Hierarchy entry"))}</span>
+          <span class="title">${tr109("Saisie de l'arborescence", "Hierarchy entry")}</span>
           <span class="subtitle" data-generic-list-label></span>
         </span>
         <div class="head-btns">
@@ -5783,9 +5780,9 @@
           <div class="status" data-generic-breadcrumb style="margin-bottom:8px"></div>
         `}
         <div class="actions">
-          <button type="button" class="btn-primary" data-act="generic-apply">${escapeHTML(tr109("Appliquer", "Apply"))}</button>
+          <button type="button" class="btn-primary" data-act="generic-apply">${tr109("Appliquer", "Apply")}</button>
           ${cfg?.lists?.enabled === false ? "" : `<button type="button" class="btn-secondary" data-act="generic-save">${escapeHTML(tr109("Mémoriser", "Save"))}</button>`}
-          <button type="button" class="btn-ghost" data-act="generic-clear">${escapeHTML(tr109("Vider", "Clear"))}</button>
+          <button type="button" class="btn-ghost" data-act="generic-clear">${tr109("Vider", "Clear")}</button>
         </div>
         <div class="status" data-generic-status></div>
         ${cfg?.lists?.enabled === false ? "" : `
@@ -5847,7 +5844,7 @@
       const row = document.createElement("div");
       row.className = "row";
       row.dataset.genericFieldId = fieldCfg.id;
-      row.innerHTML = `<label>${escapeHTML(genericLabel109(fieldCfg))} (${escapeHTML(fieldCfg.tag + "$" + fieldCfg.subfield)})</label>`;
+      row.innerHTML = escapeHTML`<label>${genericLabel109(fieldCfg)} (${fieldCfg.tag + "$" + fieldCfg.subfield})</label>`;
       fieldsHost.appendChild(row);
       const combo = makeCombo(row, tr109(`Rechercher : ${genericLabel109(fieldCfg)}…`, `Search: ${genericLabel109(fieldCfg)}…`));
       combos.set(fieldCfg.id, combo);
@@ -6093,10 +6090,10 @@
         ? `Liste : ${ownerNames.get(currentOwner) || currentOwner}`
         : "Liste commune PMK";
       if (!presets.length) {
-        presetsHost.innerHTML = `<div class="preset-empty">${escapeHTML(tr109("Aucune mémorisation pour l'instant.", "No saved selection yet."))}</div>`;
+        presetsHost.innerHTML = escapeHTML`<div class="preset-empty">${tr109("Aucune mémorisation pour l'instant.", "No saved selection yet.")}</div>`;
         return;
       }
-      presetsHost.innerHTML = presets.map((preset, index) => {
+      pmkSetHTML(presetsHost, presets.map((preset, index) => {
         const labels = allFields.map(fieldCfg => {
           const raw = preset.values?.[fieldCfg.id];
           return findItem109(model.itemsById.get(fieldCfg.id) || [], raw)?.label || raw || "";
@@ -6107,7 +6104,7 @@
           <button type="button" class="preset-rename" data-generic-rename="${index}" title="Renommer">✎</button>
           <button type="button" class="preset-del" data-generic-delete="${index}" title="Supprimer">×</button>
         </div>`;
-      }).join("");
+      }).join(""));
     };
     const persistPresets = async next => {
       await ensureKoha109();

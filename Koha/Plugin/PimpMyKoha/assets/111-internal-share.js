@@ -598,7 +598,7 @@
             overlay = document.createElement('div');
             overlay.id = MODAL_ID;
             overlay.className = 'pmk111-overlay';
-            overlay.innerHTML = `
+            overlay.innerHTML = escapeHTML`
 <div class="pmk111-dialog" role="dialog" aria-modal="true" aria-labelledby="pmk111-share-title">
  <div class="pmk111-dialog-head"><h3 id="pmk111-share-title"><i class="fa fa-share-alt" aria-hidden="true"></i> <span data-role="title"></span><span class="pmk111-config-anchor"></span></h3><button type="button" class="close" data-act="close" aria-label="Fermer"><span aria-hidden="true">×</span></button></div>
  <div class="pmk111-dialog-body">
@@ -623,7 +623,7 @@
             statusModal = document.createElement('div');
             statusModal.id = STATUS_MODAL_ID;
             statusModal.className = 'pmk111-overlay';
-            statusModal.innerHTML = `
+            statusModal.innerHTML = escapeHTML`
 <div class="pmk111-dialog" role="dialog" aria-modal="true" aria-labelledby="pmk111-status-title">
  <div class="pmk111-dialog-head"><h3 id="pmk111-status-title"><i class="fa fa-info-circle" aria-hidden="true"></i> <span data-role="title"></span></h3><button type="button" class="close" data-act="close"><span aria-hidden="true">×</span></button></div>
  <div class="pmk111-dialog-body"><div class="form-group"><label data-role="comment-label"></label><textarea class="form-control" rows="3" data-role="comment"></textarea><p class="help-block" data-role="help"></p></div></div>
@@ -695,13 +695,12 @@
             const options = currentConfig.routing.mode === 'group'
                 ? groupChoices
                 : (currentConfig.routing.targets || []).filter(function (t) { return t && t.enabled !== false; });
-            targetSelect.innerHTML = '<option value="">' + esc(tr('Choisir…', 'Choose…')) + '</option>' +
-                options.map(function (t) {
+            targetSelect.innerHTML = escapeHTML`<option value="">${tr('Choisir…', 'Choose…')}</option>${options.map(function (t) {
                     return '<option value="' + esc(t.id) + '">' + esc(tr(t.labelFr, t.labelEn) || t.id) + '</option>';
-                }).join('');
+                }).join('')}`;
         } else {
             targetWrap.style.display = 'none';
-            targetSelect.innerHTML = '';
+            targetSelect.innerHTML = escapeHTML``;
         }
         overlay.querySelector('[data-role="usage"]').textContent = currentConfig.appearance.showUsageCount
             ? tr('Utilisations : ', 'Uses: ') + String(usageCount || 0) : '';
@@ -778,8 +777,8 @@
             closeShareModal();
             if (source) {
                 const original = source.innerHTML;
-                source.innerHTML = '<i class="fa fa-check" aria-hidden="true"></i>' + (source.classList.contains('pmk111-row-share') ? '' : ' ' + tr('Partagé', 'Shared'));
-                window.setTimeout(function () { if (source.isConnected) source.innerHTML = original; }, 1800);
+                source.innerHTML = escapeHTML`<i class="fa fa-check" aria-hidden="true"></i>${source.classList.contains('pmk111-row-share') ? '' : ' ' + tr('Partagé', 'Shared')}`;
+                window.setTimeout(function () { if (source.isConnected) pmkSetHTML(source, original); }, 1800);
             }
         } catch (error) {
             processingShare = false;
@@ -875,13 +874,13 @@
             const active = data.status === s.id;
             return '<button type="button" class="btn btn-' + variantToButton(s.variant) + ' btn-xs" data-act="status" data-status="' + esc(s.id) + '"' + (active ? ' disabled aria-pressed="true"' : '') + '><i class="fa ' + esc(s.icon || 'fa-circle') + '" aria-hidden="true"></i> ' + esc(label) + '</button>';
         }).join('') : '';
-        item.innerHTML = `
-<div class="pmk111-card" data-variant="${esc(status.variant)}">
- <div class="pmk111-card-head"><div class="pmk111-card-title"><i class="fa fa-share-alt" aria-hidden="true"></i> ${esc(data.title || tr('Partage interne','Internal share'))}</div><button type="button" class="btn btn-default btn-xs" data-act="collapse" title="${esc(tr('Réduire','Collapse'))}"><i class="fa fa-chevron-down"></i></button>${canDelete(data) ? '<button type="button" class="btn btn-default btn-xs" data-act="delete" title="' + esc(tr('Supprimer','Delete')) + '"><i class="fa fa-times text-danger"></i></button>' : ''}</div>
+        item.innerHTML = escapeHTML`
+<div class="pmk111-card" data-variant="${status.variant}">
+ <div class="pmk111-card-head"><div class="pmk111-card-title"><i class="fa fa-share-alt" aria-hidden="true"></i> ${data.title || tr('Partage interne','Internal share')}</div><button type="button" class="btn btn-default btn-xs" data-act="collapse" title="${tr('Réduire','Collapse')}"><i class="fa fa-chevron-down"></i></button>${canDelete(data) ? '<button type="button" class="btn btn-default btn-xs" data-act="delete" title="' + esc(tr('Supprimer','Delete')) + '"><i class="fa fa-times text-danger"></i></button>' : ''}</div>
  <div class="pmk111-body">
   ${data.recipient ? '<div class="pmk111-recipient"><i class="fa fa-user"></i> ' + esc(tr('Pour : ','For: ')) + '<strong>' + esc(data.recipient) + '</strong></div>' : ''}
-  <div class="pmk111-delivery-state" data-role="delivery"><i class="fa fa-eye" aria-hidden="true"></i> ${esc(deliveryText)}</div>
-  <div class="pmk111-statusline"><i class="fa ${esc(status.icon)}" aria-hidden="true"></i><span>${esc(status.text)}</span></div>
+  <div class="pmk111-delivery-state" data-role="delivery"><i class="fa fa-eye" aria-hidden="true"></i> ${deliveryText}</div>
+  <div class="pmk111-statusline"><i class="fa ${status.icon}" aria-hidden="true"></i><span>${status.text}</span></div>
   ${data.statusComment ? '<div class="pmk111-comment"><i class="fa fa-info-circle"></i> ' + esc(data.statusComment) + '</div>' : ''}
   ${data.note ? '<div class="pmk111-note"><i class="fa fa-comment"></i> ' + esc(data.note).replace(/\n/g,'<br>') + '</div>' : ''}
   ${(currentConfig.appearance.showCreator || currentConfig.appearance.showSenderSite) ? '<div class="pmk111-meta">' + (currentConfig.appearance.showCreator ? esc(tr('Créé par : ','Created by: ') + creator) : '') + (currentConfig.appearance.showCreator && currentConfig.appearance.showSenderSite ? ' · ' : '') + (currentConfig.appearance.showSenderSite ? esc(data.sender || '') : '') + '</div>' : ''}
@@ -890,7 +889,7 @@
   ${currentConfig.appearance.showUsageCount ? '<div class="text-muted" style="font-size:11px;text-align:right;margin-top:.25rem">' + esc(tr('Utilisations : ','Uses: ')) + '<span data-role="usage">' + esc(String(usageCount || 0)) + '</span></div>' : ''}
  </div>
 </div>
-<button type="button" class="btn btn-default pmk111-collapse-handle" data-act="expand" title="${esc(tr('Développer','Expand'))}"><i class="fa fa-chevron-up"></i></button>`;
+<button type="button" class="btn btn-default pmk111-collapse-handle" data-act="expand" title="${tr('Développer','Expand')}"><i class="fa fa-chevron-up"></i></button>`;
         item.querySelector('[data-act="collapse"]').addEventListener('click', function () { setCollapsed(key, true); renderShare(key, data); });
         item.querySelector('[data-act="expand"]').addEventListener('click', function () { setCollapsed(key, false); renderShare(key, data); });
         const del = item.querySelector('[data-act="delete"]');
@@ -1040,7 +1039,7 @@
         btn.id = 'pmk111-share-button';
         if (btn.tagName === 'A') btn.href = '#'; else btn.type = 'button';
         btn.className = 'btn btn-default';
-        btn.innerHTML = '<i class="fa fa-share-alt" aria-hidden="true"></i> ' + esc(tr(currentConfig.appearance.buttonLabelFr, currentConfig.appearance.buttonLabelEn));
+        btn.innerHTML = escapeHTML`<i class="fa fa-share-alt" aria-hidden="true"></i> ${tr(currentConfig.appearance.buttonLabelFr, currentConfig.appearance.buttonLabelEn)}`;
         if (page.id === 'cataloguing.additem') btn.style.marginLeft = '.6rem';
         insertButtonAt(target, btn, page.position || 'append');
         btn.addEventListener('click', function (e) {
@@ -1063,7 +1062,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'btn btn-default btn-xs pmk111-row-share';
-            btn.innerHTML = '<i class="fa fa-share-alt" aria-hidden="true"></i>';
+            btn.innerHTML = escapeHTML`<i class="fa fa-share-alt" aria-hidden="true"></i>`;
             btn.title = tr('Partage interne : ', 'Internal share: ') + patron;
             firstTd.appendChild(btn);
             btn.addEventListener('click', function (e) {
@@ -1109,7 +1108,7 @@
         panel = document.createElement('div');
         panel.id = DIAG_ID;
         panel.className = 'pmk111-diagnostics';
-        panel.innerHTML = '<div class="pmk111-diag-head"><strong>' + esc(tr('Diagnostic — Partage interne','Diagnostics — Internal share')) + '</strong><div><button type="button" class="btn btn-default btn-xs" data-act="clear">' + esc(tr('Effacer','Clear')) + '</button> <button type="button" class="btn btn-default btn-xs" data-act="close">×</button></div></div><div class="pmk111-diag-list"></div>';
+        panel.innerHTML = escapeHTML`<div class="pmk111-diag-head"><strong>${tr('Diagnostic — Partage interne','Diagnostics — Internal share')}</strong><div><button type="button" class="btn btn-default btn-xs" data-act="clear">${tr('Effacer','Clear')}</button> <button type="button" class="btn btn-default btn-xs" data-act="close">×</button></div></div><div class="pmk111-diag-list"></div>`;
         document.body.appendChild(panel);
         panel.querySelector('[data-act="clear"]').addEventListener('click', clearDiagnostics);
         panel.querySelector('[data-act="close"]').addEventListener('click', toggleDiagnostics);
@@ -1121,9 +1120,21 @@
         if (!panel) return;
         const list = panel.querySelector('.pmk111-diag-list');
         const rows = readDiagnostics();
-        list.innerHTML = rows.length ? rows.map(function (r) {
-            return '<div class="pmk111-diag-row"><span>' + esc(r.time || '') + '</span><span>' + esc(r.status || '') + '</span><span>' + esc(r.message || '') + '</span><span>' + esc(r.details || r.page || '') + '</span></div>';
-        }).join('') : '<div class="pmk111-empty">' + esc(tr('Aucun événement enregistré.','No event recorded.')) + '</div>';
+        if (!rows.length) {
+            list.innerHTML = escapeHTML`<div class="pmk111-empty">${tr('Aucun événement enregistré.','No event recorded.')}</div>`;
+        } else {
+            list.textContent = '';
+            rows.forEach(function (r) {
+                const row = document.createElement('div');
+                row.className = 'pmk111-diag-row';
+                [r.time || '', r.status || '', r.message || '', r.details || r.page || ''].forEach(function (val) {
+                    const span = document.createElement('span');
+                    span.textContent = val;
+                    row.appendChild(span);
+                });
+                list.appendChild(row);
+            });
+        }
     }
 
     function toggleDiagnostics() {
@@ -1194,7 +1205,7 @@
         shareMap.clear();
         timerMap.forEach(function (timer) { window.clearInterval(timer); });
         timerMap.clear();
-        const root = document.getElementById(ROOT_ID); if (root) root.innerHTML = '';
+        const root = document.getElementById(ROOT_ID); if (root) root.innerHTML = escapeHTML``;
         const mainBtn = document.getElementById('pmk111-share-button'); if (mainBtn) mainBtn.remove();
         document.querySelectorAll('.pmk111-row-share').forEach(function (b) { b.remove(); });
     }

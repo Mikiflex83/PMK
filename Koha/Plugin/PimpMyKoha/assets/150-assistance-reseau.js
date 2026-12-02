@@ -406,13 +406,13 @@
         const view = modal('Alerte : assistance requise', (box, close) => {
             const loc = D.createElement('div');
             loc.className = 'pmka150-location';
-            loc.innerHTML = '<strong>Lieu d’intervention :</strong><span>' + html(alert.nom_emetteur) + '</span>';
+            loc.innerHTML = escapeHTML`<strong>Lieu d’intervention :</strong><span>${html(alert.nom_emetteur)}</span>`;
             const phone = D.createElement('div');
             phone.className = 'pmka150-phone';
-            phone.innerHTML = '<strong>Contact direct :</strong><span>' + html(alert.tel_contact || 'Non renseigné') + '</span><em>Appelez immédiatement pour connaître la situation</em>';
+            phone.innerHTML = escapeHTML`<strong>Contact direct :</strong><span>${html(alert.tel_contact || 'Non renseigné')}</span><em>Appelez immédiatement pour connaître la situation</em>`;
             const reason = D.createElement('div');
             reason.className = 'pmka150-reason';
-            reason.innerHTML = '<strong>Motif de l’alerte :</strong> ' + html(alert.motif || 'Pas de détails fournis');
+            reason.innerHTML = escapeHTML`<strong>Motif de l’alerte :</strong> ${html(alert.motif || 'Pas de détails fournis')}`;
             const holder = D.createElement('div');
             box.append(loc, phone, reason, holder);
             let selector = { get value() { return ''; } };
@@ -541,7 +541,7 @@
             header.className = 'pmka150-alert-header';
             header.textContent = 'Lancer une demande d’assistance';
             const intro = D.createElement('p');
-            intro.innerHTML = '<strong>Identifiez votre poste</strong> et décrivez l’urgence (optionnel).';
+            intro.innerHTML = escapeHTML`<strong>Identifiez votre poste</strong> et décrivez l’urgence (optionnel).`;
             const note = D.createElement('div');
             note.className = 'pmka150-reason';
             note.textContent = 'Cette alerte sera visible par ' + audienceLabel() + '. Utilisez-la uniquement pour une assistance immédiate.';

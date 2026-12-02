@@ -1104,7 +1104,7 @@ async function mount(container) {
     if (!container || container.dataset.pmk137Mounted === WIDGET_ID) return;
     container.dataset.pmk137Mounted = WIDGET_ID;
     ensureStyle();
-    container.innerHTML = HTML_TEXT;
+    pmkSetHTML(container, HTML_TEXT);
 
     // Seule adaptation au script historique : le bouton de paramètres
     // n'est visible que pour les superlibrarians Koha.
@@ -2156,7 +2156,7 @@ async function mount(container) {
         const kindField = make("div", "ps-field");
         kindField.appendChild(make("label", "", "Type de programmation"));
         const kind = document.createElement("select");
-        kind.innerHTML = '<option value="weekly">Récurrence hebdomadaire</option><option value="date">Date précise</option>';
+        kind.innerHTML = escapeHTML`<option value="weekly">Récurrence hebdomadaire</option><option value="date">Date précise</option>`;
         kind.value = draft.kind;
         kindField.appendChild(kind);
         form.appendChild(kindField);

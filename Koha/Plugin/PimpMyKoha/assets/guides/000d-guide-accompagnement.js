@@ -64,10 +64,14 @@
 
   function titleOf(step){
     if (step && step.title) return String(step.title).trim();
-    const box = document.createElement('div');
-    box.innerHTML = step && step.intro ? step.intro : '';
-    const node = box.querySelector('.kg-guide-title');
-    return (node ? node.textContent : box.textContent || '').trim();
+    if (!(step && step.intro)) return '';
+    try {
+      const doc = new DOMParser().parseFromString(String(step.intro), 'text/html');
+      const node = doc.querySelector('.kg-guide-title');
+      return (node ? node.textContent : doc.body.textContent || '').trim();
+    } catch (_) {
+      return String(step.intro).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
   }
 
   function pathPriorities(){

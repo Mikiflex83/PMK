@@ -1264,22 +1264,22 @@ function renderItemContent(container, itemId, row, data) {
         }).join("")}</div>`
         : `<div class="dim-empty">Aucun déplacement historique enregistré pour cet exemplaire.</div>`;
 
-    container.innerHTML = `
+    container.innerHTML = escapeHTML`
       <div class="dim-item-card">
         <div class="dim-item-head">
           <div>
-            <div class="dim-item-title"><i class="fa-solid fa-route"></i> Parcours de ${esc(barcode)}</div>
+            <div class="dim-item-title"><i class="fa-solid fa-route"></i> Parcours de ${barcode}</div>
             <div class="dim-item-sub">Historique synthétique des changements de site connus.</div>
           </div>
-          <div class="dim-current-badge"><i class="fa-solid fa-location-dot"></i> ${esc(holding)}</div>
+          <div class="dim-current-badge"><i class="fa-solid fa-location-dot"></i> ${holding}</div>
         </div>
 
         <div class="dim-item-kpis">
-          <div class="dim-item-kpi"><span>Rattachement</span><strong>${esc(home)}</strong></div>
-          <div class="dim-item-kpi"><span>Site détenteur enregistré</span><strong>${esc(holding)}</strong></div>
+          <div class="dim-item-kpi"><span>Rattachement</span><strong>${home}</strong></div>
+          <div class="dim-item-kpi"><span>Site détenteur enregistré</span><strong>${holding}</strong></div>
           <div class="dim-item-kpi"><span>Transferts</span><strong>${transfers.length}</strong></div>
           <div class="dim-item-kpi"><span>Sites mentionnés</span><strong>${sites.size}</strong></div>
-          <div class="dim-item-kpi"><span>Dernier événement</span><strong>${esc(fmtDate(last ? transferDate(last) : null))}</strong></div>
+          <div class="dim-item-kpi"><span>Dernier événement</span><strong>${fmtDate(last ? transferDate(last) : null)}</strong></div>
         </div>
 
         ${journeyHtml}
@@ -1328,7 +1328,7 @@ async function openItemMovement(row, itemId) {
 
     const content = document.createElement("div");
     content.className = "dim-empty";
-    content.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Chargement du parcours…';
+    content.innerHTML = escapeHTML`<i class="fa fa-spinner fa-spin"></i> Chargement du parcours…`;
 
     td.appendChild(content);
     detailRow.appendChild(td);
@@ -1344,7 +1344,7 @@ async function openItemMovement(row, itemId) {
     } catch (error) {
         console.error("[Mouvements exemplaire]", error);
         content.className = "dim-error";
-        content.innerHTML = `<strong>Impossible de charger les mouvements.</strong><br>${esc(error.message || error)}`;
+        content.innerHTML = escapeHTML`<strong>Impossible de charger les mouvements.</strong><br>${error.message || error}`;
     }
 }
 
@@ -1368,7 +1368,7 @@ function injectItemButtons(table) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn btn-default btn-xs dim-item-btn";
-        btn.innerHTML = '<i class="fa-solid fa-route"></i> Mouvements';
+        btn.innerHTML = escapeHTML`<i class="fa-solid fa-route"></i> Mouvements`;
         btn.title = "Afficher le parcours de cet exemplaire";
 
         btn.addEventListener("click", (e) => {
@@ -1383,7 +1383,7 @@ function injectItemButtons(table) {
 
         const historyBtn = document.createElement("a");
         historyBtn.className = "btn btn-default btn-xs dim-history-btn";
-        historyBtn.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Historique de prêt';
+        historyBtn.innerHTML = escapeHTML`<i class="fa-solid fa-clock-rotate-left"></i> Historique de prêt`;
         historyBtn.title = "Ouvrir l’historique de prêt préfiltré sur cet exemplaire";
 
         const barcode = getBarcodeFromRow(row);
@@ -1457,7 +1457,7 @@ function renderNoticePanel(panel, data) {
         </div>`;
     }).join("");
 
-    panel.innerHTML = `
+    panel.innerHTML = escapeHTML`
       <div class="dim-notice-head">
         <div>
           <div class="dim-notice-title"><i class="fa-solid fa-route"></i> Mouvements de la notice</div>
@@ -1469,7 +1469,7 @@ function renderNoticePanel(panel, data) {
           <div class="dim-notice-kpi"><span>Exemplaires</span><strong>${data.byItem.size}</strong></div>
           <div class="dim-notice-kpi"><span>Transferts</span><strong>${data.transfers.length}</strong></div>
           <div class="dim-notice-kpi"><span>Sites mentionnés</span><strong>${allSites.size}</strong></div>
-          <div class="dim-notice-kpi"><span>Dernier événement</span><strong>${esc(fmtDate(lastMove))}</strong></div>
+          <div class="dim-notice-kpi"><span>Dernier événement</span><strong>${fmtDate(lastMove)}</strong></div>
           <div class="dim-notice-kpi"><span>Prêts connus</span><strong>${noticeLoanStats.total}</strong></div>
           <div class="dim-notice-kpi"><span>Prêts propriétaire</span><strong>${noticeLoanStats.atHome}</strong></div>
           <div class="dim-notice-kpi"><span>Prêts hors propriétaire</span><strong>${noticeLoanStats.outside}</strong></div>
@@ -1507,9 +1507,11 @@ async function toggleNoticePanel(table, btn) {
         const opening = panel.hidden;
         panel.hidden = !opening;
         btn.classList.toggle("active", opening);
-        btn.innerHTML = opening
-            ? '<i class="fa-solid fa-route"></i> Masquer les mouvements'
-            : '<i class="fa-solid fa-route"></i> Mouvements de la notice';
+        if (opening) {
+            btn.innerHTML = escapeHTML`<i class="fa-solid fa-route"></i> Masquer les mouvements`;
+        } else {
+            btn.innerHTML = escapeHTML`<i class="fa-solid fa-route"></i> Mouvements de la notice`;
+        }
 
         if (opening) {
             window.setTimeout(() => {
@@ -1522,13 +1524,13 @@ async function toggleNoticePanel(table, btn) {
     panel = document.createElement("section");
     panel.id = "dim-notice-panel";
     panel.className = "dim-notice-panel";
-    panel.innerHTML = '<div class="dim-empty"><i class="fa fa-spinner fa-spin"></i> Chargement des mouvements de la notice…</div>';
+    panel.innerHTML = escapeHTML`<div class="dim-empty"><i class="fa fa-spinner fa-spin"></i> Chargement des mouvements de la notice…</div>`;
 
     const host = getNoticePanelHost(table);
     host.insertAdjacentElement("afterend", panel);
 
     btn.classList.add("active");
-    btn.innerHTML = '<i class="fa-solid fa-route"></i> Masquer les mouvements';
+    btn.innerHTML = escapeHTML`<i class="fa-solid fa-route"></i> Masquer les mouvements`;
 
     try {
         const data = await loadData();
@@ -1539,7 +1541,7 @@ async function toggleNoticePanel(table, btn) {
         }, 80);
     } catch (error) {
         console.error("[Mouvements notice]", error);
-        panel.innerHTML = `<div class="dim-error"><strong>Impossible de charger les mouvements de la notice.</strong><br>${esc(error.message || error)}</div>`;
+        panel.innerHTML = escapeHTML`<div class="dim-error"><strong>Impossible de charger les mouvements de la notice.</strong><br>${error.message || error}</div>`;
     }
 }
 
@@ -1556,7 +1558,7 @@ function injectNoticeButton(table) {
     btn.id = "dim-notice-toolbar-btn";
     btn.type = "button";
     btn.className = "btn btn-default dim-notice-btn";
-    btn.innerHTML = '<i class="fa-solid fa-route"></i> Mouvements de la notice';
+    btn.innerHTML = escapeHTML`<i class="fa-solid fa-route"></i> Mouvements de la notice`;
     btn.title = "Afficher les déplacements des exemplaires de cette notice";
 
     btn.addEventListener("click", (e) => {
@@ -2508,11 +2510,11 @@ function renderItemPanel(panel, record, itemNode, data) {
         })
         .join("");
 
-    panel.innerHTML = `
+    panel.innerHTML = escapeHTML`
         <div class="kxmv-item-head">
-            <strong><i class="fa-solid fa-route"></i> ${esc(info.barcode || "Exemplaire")}</strong>
-            <span class="kxmv-chip">Rattachement <strong>${esc(home)}</strong></span>
-            <span class="kxmv-chip">Détenteur enregistré <strong>${esc(holding)}</strong></span>
+            <strong><i class="fa-solid fa-route"></i> ${info.barcode || "Exemplaire"}</strong>
+            <span class="kxmv-chip">Rattachement <strong>${home}</strong></span>
+            <span class="kxmv-chip">Détenteur enregistré <strong>${holding}</strong></span>
             <span class="kxmv-chip">Transferts <strong>${transfers.length}</strong></span>
         </div>
         <div class="kxmv-section-title"><i class="fa-solid fa-route"></i> Parcours des transferts</div>
@@ -2602,12 +2604,12 @@ function renderNoticePanel(panel, data) {
         </div>`;
     }).join("");
 
-    panel.innerHTML = `
+    panel.innerHTML = escapeHTML`
         <div class="kxmv-notice-summary">
             <div class="kxmv-summary-card"><span>Exemplaires</span><strong>${data.byItem.size}</strong></div>
             <div class="kxmv-summary-card"><span>Transferts</span><strong>${data.transfers.length}</strong></div>
             <div class="kxmv-summary-card"><span>Sites mentionnés</span><strong>${sites.size}</strong></div>
-            <div class="kxmv-summary-card"><span>Dernier événement</span><strong>${esc(fmtDate(lastMove))}</strong></div>
+            <div class="kxmv-summary-card"><span>Dernier événement</span><strong>${fmtDate(lastMove)}</strong></div>
             <div class="kxmv-summary-card"><span>Prêts connus</span><strong>${noticeLoanStats.total}</strong></div>
             <div class="kxmv-summary-card"><span>Prêts propriétaire</span><strong>${noticeLoanStats.atHome}</strong></div>
             <div class="kxmv-summary-card"><span>Prêts hors propriétaire</span><strong>${noticeLoanStats.outside}</strong></div>
@@ -2641,7 +2643,7 @@ async function toggleItemMovements(itemNode, resultRow) {
 
     panel = document.createElement("div");
     panel.className = "kxmv-item-panel";
-    panel.innerHTML = '<div class="kxmv-loading"><i class="fa fa-spinner fa-spin"></i> Chargement…</div>';
+    panel.innerHTML = escapeHTML`<div class="kxmv-loading"><i class="fa fa-spinner fa-spin"></i> Chargement…</div>`;
     itemNode.appendChild(panel);
 
     try {
@@ -2650,7 +2652,7 @@ async function toggleItemMovements(itemNode, resultRow) {
         renderItemPanel(panel, record, itemNode, data);
     } catch (error) {
         console.error("[Mouvements recherche / exemplaire]", error);
-        panel.innerHTML = `<div class="kxmv-error">Impossible de charger les mouvements : ${esc(error.message || error)}</div>`;
+        panel.innerHTML = escapeHTML`<div class="kxmv-error">Impossible de charger les mouvements : ${error.message || error}</div>`;
     }
 }
 
@@ -2828,7 +2830,7 @@ async function toggleNoticeMovements(
         "kxmv-panel";
 
     panel.innerHTML =
-        '<div class="kxmv-loading"><i class="fa fa-spinner fa-spin"></i> Chargement…</div>';
+        escapeHTML`<div class="kxmv-loading"><i class="fa fa-spinner fa-spin"></i> Chargement…</div>`;
 
     targetCell.appendChild(
         panel
@@ -2867,7 +2869,7 @@ async function toggleNoticeMovements(
                 );
 
                 panel.innerHTML =
-                    `<div class="kxmv-error">Impossible de charger les mouvements : ${esc(error.message || error)}</div>`;
+                    escapeHTML`<div class="kxmv-error">Impossible de charger les mouvements : ${error.message || error}</div>`;
             }
         })();
 
@@ -2989,7 +2991,7 @@ function injectResult(resultRow) {
         const noticeBtn = document.createElement("button");
         noticeBtn.type = "button";
         noticeBtn.className = "kxmv-notice-btn";
-        noticeBtn.innerHTML = '<i class="fa-solid fa-route"></i> Mouvements';
+        noticeBtn.innerHTML = escapeHTML`<i class="fa-solid fa-route"></i> Mouvements`;
         noticeBtn.title = "Afficher les mouvements des exemplaires de cette notice";
 
         noticeBtn.addEventListener("click", (event) => {
@@ -3014,7 +3016,7 @@ function injectResult(resultRow) {
             const moveBtn = document.createElement("button");
             moveBtn.type = "button";
             moveBtn.className = "kxri-action kxmv-item-btn";
-            moveBtn.innerHTML = '<i class="fa-solid fa-route"></i> Mouvements';
+            moveBtn.innerHTML = escapeHTML`<i class="fa-solid fa-route"></i> Mouvements`;
             moveBtn.title = "Afficher les mouvements de cet exemplaire";
 
             moveBtn.addEventListener("click", (event) => {
@@ -3043,7 +3045,7 @@ function injectResult(resultRow) {
                 "kxri-action kxmv-notice-item-detail-btn";
 
             noticeDetailBtn.innerHTML =
-                '<i class="fa-solid fa-eye"></i> Voir dans mouvements';
+                escapeHTML`<i class="fa-solid fa-eye"></i> Voir dans mouvements`;
 
             noticeDetailBtn.title =
                 "Ouvrir directement cet exemplaire dans Mouvements de la notice";
@@ -3082,7 +3084,7 @@ function injectResult(resultRow) {
         ) {
             const history = document.createElement("a");
             history.className = "kxri-action kxmv-history-link";
-            history.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Historique';
+            history.innerHTML = escapeHTML`<i class="fa-solid fa-clock-rotate-left"></i> Historique`;
             history.title = "Historique de prêt préfiltré sur cet exemplaire";
 
             const u = new URL("/cgi-bin/koha/catalogue/issuehistory.pl", location.origin);

@@ -132,7 +132,7 @@
         box.id = 'kg-return-batch-box';
         box.className = 'alert alert-info';
         box.style.marginTop = '12px';
-        box.innerHTML = `<strong>Guide import MARC :</strong> <a id="kg-return-batch" class="btn btn-default btn-sm" href="${PATH_MANAGE}?import_batch_id=${encodeURIComponent(batchId)}">Revenir au lot #${api().helpers.esc(batchId)}</a>`;
+        box.innerHTML = escapeHTML`<strong>Guide import MARC :</strong> <a id="kg-return-batch" class="btn btn-default btn-sm" href="${PATH_MANAGE}?import_batch_id=${encodeURIComponent(batchId)}">Revenir au lot #${api().helpers.esc(batchId)}</a>`;
         anchor.insertAdjacentElement('afterend', box);
         return box;
     }

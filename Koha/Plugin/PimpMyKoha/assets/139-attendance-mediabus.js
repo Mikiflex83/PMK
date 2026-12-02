@@ -1642,7 +1642,7 @@
         }
         if (!document.getElementById('freqAppMini')) {
             const holder = document.createElement('div');
-            holder.innerHTML = LEGACY_HTML;
+            pmkSetHTML(holder, LEGACY_HTML);
             while (holder.firstChild) document.body.appendChild(holder.firstChild);
         }
         const report = document.getElementById('freq-openFullReport');
@@ -2326,9 +2326,9 @@
         const selectLocation = el('freq-selectLocationMini');
         const fixOldSelect = el('freq-fix-old-location-mini');
         const fixNewSelect = el('freq-fix-new-location-mini');
-        selectLocation.innerHTML = '<option value="">-- Sélectionnez un lieu --</option>';
-        fixOldSelect.innerHTML = '<option value="">Lieu à corriger</option>';
-        fixNewSelect.innerHTML = '<option value="">Lieu de destination</option>';
+        selectLocation.innerHTML = escapeHTML`<option value="">-- Sélectionnez un lieu --</option>`;
+        fixOldSelect.innerHTML = escapeHTML`<option value="">Lieu à corriger</option>`;
+        fixNewSelect.innerHTML = escapeHTML`<option value="">Lieu de destination</option>`;
 
         state.locations.forEach(location => {
             const option = document.createElement('option');

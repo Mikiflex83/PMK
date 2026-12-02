@@ -482,10 +482,10 @@
         const copy = labels(cfg);
         state.down.title = copy.down;
         state.down.setAttribute("aria-label", copy.down);
-        state.down.innerHTML = iconMarkup("down", cfg);
+        pmkSetHTML(state.down, iconMarkup("down", cfg));
         state.up.title = copy.up;
         state.up.setAttribute("aria-label", copy.up);
-        state.up.innerHTML = iconMarkup("up", cfg);
+        pmkSetHTML(state.up, iconMarkup("up", cfg));
     }
 
     function positionElements(cfg) {

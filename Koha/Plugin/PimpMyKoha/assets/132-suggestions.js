@@ -374,11 +374,7 @@
             "alert alert-warning";
 
         warning.innerHTML =
-            '<i class="fa fa-exclamation-triangle" ' +
-            'aria-hidden="true"></i> ' +
-            '<strong class="pmk132-warning-text">' +
-            escapeHtml(warningText()) +
-            "</strong>";
+            escapeHTML`<i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <strong class="pmk132-warning-text">${warningText()}</strong>`;
 
         cell.appendChild(warning);
         const button = getButton();

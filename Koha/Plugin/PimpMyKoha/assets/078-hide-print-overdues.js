@@ -569,7 +569,7 @@
           .replace(/<br\s*\/?\s*>\s*(?:<strong>\s*)?Garant\s*:\s*[^<]*/gi, '')
           .replace(/<br\s*\/?\s*>\s*(?:<strong>\s*)?Garants\s*:\s*[^<]*/gi, '')
           .replace(/<br\s*\/?\s*>\s*(?:<strong>\s*)?Ou\s*:\s*[^<]*/gi, '');
-        if (cleaned !== addressBlock.innerHTML) addressBlock.innerHTML = cleaned;
+        if (cleaned !== addressBlock.innerHTML) pmkSetHTML(addressBlock, cleaned);
 
         addressBlock.querySelectorAll('p, li, div, span, strong').forEach(function (node) {
           var txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
@@ -652,7 +652,7 @@
     var nextHtml = formatted.map(escapeHtml).join('<br>');
     if (addressBlock.dataset.k078AddressHtml === nextHtml && addressBlock.dataset.k078RenderMode === 'historical') return true;
 
-    addressBlock.innerHTML = nextHtml;
+    pmkSetHTML(addressBlock, nextHtml);
     addressBlock.dataset.k078AddressHtml = nextHtml;
     addressBlock.dataset.k078RenderMode = 'historical';
     return true;
@@ -791,7 +791,7 @@
     applyCustomRootStyle(addressBlock);
 
     if (addressBlock.dataset.k078AddressHtml === html && addressBlock.dataset.k078RenderMode === 'custom') return true;
-    addressBlock.innerHTML = html;
+    pmkSetHTML(addressBlock, html);
     addressBlock.dataset.k078AddressHtml = html;
     addressBlock.dataset.k078RenderMode = 'custom';
     return true;
@@ -1456,8 +1456,7 @@
           };
 
           if (cfg.rendering.mode !== 'custom') {
-            letter.innerHTML = '<div style="font-weight:700;margin-bottom:8px">Jean DUPONT, Marie DUPONT</div>' +
-              '<div>12 rue des Médiathèques</div><div>83300 Draguignan</div><div style="margin-top:8px">Enfant : Paul DUPONT</div>';
+            letter.innerHTML = escapeHTML`<div style="font-weight:700;margin-bottom:8px">Jean DUPONT, Marie DUPONT</div><div>12 rue des Médiathèques</div><div>83300 Draguignan</div><div style="margin-top:8px">Enfant : Paul DUPONT</div>`;
             return paper;
           }
 
@@ -1471,7 +1470,11 @@
             if (globalStyle.useColor && cleanText(globalStyle.color)) paper.style.color = cleanText(globalStyle.color);
             if (globalStyle.textAlign && globalStyle.textAlign !== 'inherit') paper.style.textAlign = globalStyle.textAlign;
             var html = (cfg.rendering.blocks || []).map(function (block) { return renderCustomBlock(block, sample); }).filter(Boolean).join('');
-            letter.innerHTML = html || '<div style="color:#6c757d;text-align:center">Aucun bloc actif à afficher.</div>';
+            if (html) {
+                pmkSetHTML(letter, html);
+            } else {
+                letter.innerHTML = escapeHTML`<div style="color:#6c757d;text-align:center">Aucun bloc actif à afficher.</div>`;
+            }
           } finally {
             currentConfig = previous;
           }

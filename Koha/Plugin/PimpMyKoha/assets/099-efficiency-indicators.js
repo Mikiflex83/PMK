@@ -883,12 +883,17 @@ ${helpThresholdRow(ICONS.low,"Faible","Score = 0","Score = 0","Jamais prêté (o
         const html = helpHtml(cfg);
         const target = cfg.display.helpNewTab ? "_blank" : "pmk099-help";
         const w = window.open("", target);
-        if (w && w.document) {
-            w.document.open();
-            w.document.write(html);
-            w.document.close();
-            try { w.focus(); } catch (_) {}
-            return;
+        if (w) {
+            try {
+                const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+                const blobUrl = URL.createObjectURL(blob);
+                w.location.href = blobUrl;
+                window.setTimeout(function () {
+                    try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+                }, 5000);
+                try { w.focus(); } catch (_) {}
+                return;
+            } catch (_) { /* fall through to overlay */ }
         }
         // Repli si le navigateur bloque l'onglet.
         const overlay = document.createElement("div");
@@ -901,7 +906,14 @@ ${helpThresholdRow(ICONS.low,"Faible","Score = 0","Score = 0","Jamais prêté (o
         close.style.cssText = "position:sticky;top:8px;float:right;margin:8px;font-size:24px;z-index:2";
         close.addEventListener("click", function () { overlay.remove(); });
         const content = document.createElement("div");
-        content.innerHTML = html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] || html;
+        content.textContent = "";
+        try {
+            const parsed = new DOMParser().parseFromString(html, "text/html");
+            const body = parsed.body;
+            while (body.firstChild) content.appendChild(body.firstChild);
+        } catch (_) {
+            content.textContent = html;
+        }
         box.appendChild(close);
         box.appendChild(content);
         overlay.appendChild(box);

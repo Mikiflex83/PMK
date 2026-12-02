@@ -1106,12 +1106,12 @@
         const placeholder = isInput ? fieldLabel(field) : tr("Rechercher ", "Search ") + fieldLabel(field) + "…";
         const normalOptions = Array.isArray(options) ? options.map(function (o) { return Object.assign({}, o); }) : [];
         const hasEmpty = normalOptions.some(function (o) { return String(o.value) === ""; });
-        row.innerHTML = `
+        row.innerHTML = escapeHTML`
             <div class="combo-wrap">
                 ${isInput
                     ? `<input type="text" class="combo-input text-input" placeholder="${escapeHTML(placeholder)}" autocomplete="off">`
                     : `<select class="combo-input">${!hasEmpty ? `<option value="">${escapeHTML(placeholder)}</option>` : ""}${normalOptions.map(function (o) { return `<option value="${escapeHTML(o.value)}">${escapeHTML(o.label || o.value)}</option>`; }).join("")}</select>`}
-                <button type="button" class="combo-clear" tabindex="-1" title="${escapeHTML(tr("Vider le champ du panneau", "Clear the panel field"))}">×</button>
+                <button type="button" class="combo-clear" tabindex="-1" title="${tr("Vider le champ du panneau", "Clear the panel field")}">×</button>
             </div>
             ${showClearCheckbox ? `<label class="clear-checkbox" title="${escapeHTML(tr("Cocher pour demander à Koha d’effacer ce champ lors de l’application", "Check to ask Koha to clear this field when applying"))}"><input type="checkbox" class="clear-checkbox-input"><span>${escapeHTML(tr("Vider", "Clear"))}</span></label>` : ""}
         `;
@@ -1154,7 +1154,7 @@
                 const existing = input.value;
                 const list = Array.isArray(items) ? items : [];
                 const empty = list.some(function (o) { return String(o.value) === ""; });
-                input.innerHTML = (!empty ? `<option value="">${escapeHTML(placeholder)}</option>` : "") + list.map(function (o) { return `<option value="${escapeHTML(o.value)}">${escapeHTML(o.label || o.value)}</option>`; }).join("");
+                input.innerHTML = escapeHTML`${!empty ? `<option value="">${escapeHTML(placeholder)}</option>` : ""}${list.map(function (o) { return `<option value="${escapeHTML(o.value)}">${escapeHTML(o.label || o.value)}</option>`; }).join("")}`;
                 if (existing && Array.from(input.options).some(function (o) { return String(o.value) === String(existing); })) input.value = existing;
             },
             setValue: function (newValue, silent) {
@@ -1306,23 +1306,23 @@
             return `<div class="row" data-row="${escapeHTML(field.id)}"><label>${escapeHTML(fieldLabel(field))}</label></div>`;
         }).join("");
         const legacyMode = String(currentConfig.presets.mode || "legacyNamed") === "legacyNamed";
-        root.innerHTML = `
+        root.innerHTML = escapeHTML`
             <div class="head">
-                <span><span class="title">${escapeHTML(tr("Assistance exemplaires", "Item assistance"))}</span><span class="subtitle" id="koha_items_current_list"></span></span>
-                <div class="head-btns"><span class="pmk110-config-anchor"></span><button type="button" data-pmk110-act="collapse" title="${escapeHTML(tr("Réduire", "Collapse"))}">–</button></div>
+                <span><span class="title">${tr("Assistance exemplaires", "Item assistance")}</span><span class="subtitle" id="koha_items_current_list"></span></span>
+                <div class="head-btns"><span class="pmk110-config-anchor"></span><button type="button" data-pmk110-act="collapse" title="${tr("Réduire", "Collapse")}">–</button></div>
             </div>
             <div class="body">
                 ${rowsHtml}
                 <div class="actions">
-                    <button type="button" class="btn-primary" data-act="apply">${escapeHTML(tr("Appliquer", "Apply"))}</button>
-                    <button type="button" class="btn-ghost" data-act="clearAll" title="${escapeHTML(tr("Vide uniquement les valeurs préparées dans le panneau", "Clears only values prepared in the panel"))}">${escapeHTML(tr("Vider", "Clear"))}</button>
-                    <button type="button" class="btn-copy" data-act="copyFromOthers">${escapeHTML(tr("Copier au + nombreux", "Copy majority"))}</button>
-                    <button type="button" class="btn-secondary" data-act="save">${escapeHTML(tr("Mémoriser", "Save preset"))}</button>
+                    <button type="button" class="btn-primary" data-act="apply">${tr("Appliquer", "Apply")}</button>
+                    <button type="button" class="btn-ghost" data-act="clearAll" title="${tr("Vide uniquement les valeurs préparées dans le panneau", "Clears only values prepared in the panel")}">${tr("Vider", "Clear")}</button>
+                    <button type="button" class="btn-copy" data-act="copyFromOthers">${tr("Copier au + nombreux", "Copy majority")}</button>
+                    <button type="button" class="btn-secondary" data-act="save">${tr("Mémoriser", "Save preset")}</button>
                 </div>
                 <div class="status" id="koha_items_status"></div>
                 <hr class="divider">
-                <div class="presets-title"><span>${escapeHTML(tr("Mémorisations", "Presets"))}</span><span class="presets-count" id="koha_items_presets_count"></span></div>
-                <div class="presets-actions"><span class="note-presets">${escapeHTML(legacyMode ? tr("Sélectionnez une liste ou créez-en une.", "Select or create a list.") : tr("La liste est déterminée automatiquement par le mode configuré.", "The list is selected automatically by the configured mode."))}</span><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn-secondary btn-small" data-act="togglePresetControls">${escapeHTML(tr("Options", "Options"))}</button></div></div>
+                <div class="presets-title"><span>${tr("Mémorisations", "Presets")}</span><span class="presets-count" id="koha_items_presets_count"></span></div>
+                <div class="presets-actions"><span class="note-presets">${legacyMode ? tr("Sélectionnez une liste ou créez-en une.", "Select or create a list.") : tr("La liste est déterminée automatiquement par le mode configuré.", "The list is selected automatically by the configured mode.")}</span><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn-secondary btn-small" data-act="togglePresetControls">${tr("Options", "Options")}</button></div></div>
                 <div class="preset-controls" id="koha_items_preset_controls">
                     ${legacyMode ? `<div class="row" data-row="ownerSelect"><label>${escapeHTML(tr("Liste nominative", "Named list"))}</label><select class="combo-input" data-owner-select style="width:100%"></select></div><div class="row" data-row="owner"><label>${escapeHTML(tr("Créer une liste", "Create list"))}</label><div style="display:flex;gap:8px;align-items:center"><input type="text" class="combo-input" data-owner-input placeholder="${escapeHTML(tr("Nom Prénom (requis)", "Full name (required)"))}"><button type="button" class="btn-secondary btn-small" data-act="createList">${escapeHTML(tr("Créer liste", "Create list"))}</button></div></div>` : `<div class="modal-note">${escapeHTML(currentConfig.presets.mode === "kohaUser" ? tr("Mémorisations liées automatiquement au compte Koha connecté.", "Presets automatically linked to the signed-in Koha account.") : tr("Mémorisations communes à tous les utilisateurs.", "Presets shared by all users."))}</div>`}
                 </div>
@@ -1487,7 +1487,7 @@
             box.className = PANEL_ID + "_modal_content";
             box.id = PANEL_ID + "_modal_content";
             box.style.cssText = "width:100%;max-width:560px;max-height:84vh;box-sizing:border-box;position:relative;isolation:isolate;transform:translateZ(0)";
-            box.innerHTML = `<h3>${escapeHTML(tr("📋 Confirmer la copie depuis les exemplaires existants", "📋 Confirm copy from existing items"))}</h3><p style="color:#475069;font-size:13px">${escapeHTML(tr("Les valeurs suivantes seront préparées dans le panneau. Vous pourrez ensuite les transférer dans Koha avec le bouton Appliquer du panneau :", "The following values will be prepared in the panel. You can then transfer them to Koha with Apply:"))}</p><ul>${ids.map(function (id) { const field = fields.find(function (f) { return f.id === id; }); return `<li><strong>${escapeHTML(fieldLabel(field))}</strong> → <span style="color:#408540;font-weight:600">"${escapeHTML(values[id])}"</span></li>`; }).join("")}</ul><div class="modal-note">${escapeHTML(tr("Règle par défaut : majorité stricte, au moins 2 occurrences, aucune égalité.", "Default rule: strict majority, at least 2 occurrences, no tie."))}</div><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${escapeHTML(tr("Annuler", "Cancel"))}</button><button class="btn-confirm" data-act="modalConfirm">${escapeHTML(tr("Préparer", "Prepare"))}</button></div>`;
+            box.innerHTML = escapeHTML`<h3>${tr("📋 Confirmer la copie depuis les exemplaires existants", "📋 Confirm copy from existing items")}</h3><p style="color:#475069;font-size:13px">${tr("Les valeurs suivantes seront préparées dans le panneau. Vous pourrez ensuite les transférer dans Koha avec le bouton Appliquer du panneau :", "The following values will be prepared in the panel. You can then transfer them to Koha with Apply:")}</p><ul>${ids.map(function (id) { const field = fields.find(function (f) { return f.id === id; }); return `<li><strong>${escapeHTML(fieldLabel(field))}</strong> → <span style="color:#408540;font-weight:600">"${escapeHTML(values[id])}"</span></li>`; }).join("")}</ul><div class="modal-note">${tr("Règle par défaut : majorité stricte, au moins 2 occurrences, aucune égalité.", "Default rule: strict majority, at least 2 occurrences, no tie.")}</div><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${tr("Annuler", "Cancel")}</button><button class="btn-confirm" data-act="modalConfirm">${tr("Préparer", "Prepare")}</button></div>`;
             modal.appendChild(box); document.body.appendChild(modal);
             box.querySelector('[data-act="modalCancel"]').addEventListener("click", function () { modal.remove(); status.textContent = tr("Copie annulée.", "Copy cancelled."); });
             box.querySelector('[data-act="modalConfirm"]').addEventListener("click", function () {
@@ -1511,22 +1511,22 @@
         function renderPresets() {
             const presets = currentOwnerId ? firebasePresets : getJSON(PRESETS_KEY, []);
             presetsCount.textContent = `${presets.length}/${maxPresets()}`;
-            if (!presets.length) { presetsList.innerHTML = `<div class="preset-empty">${escapeHTML(tr("Aucune mémorisation pour l'instant.", "No preset yet."))}</div>`; return; }
-            presetsList.innerHTML = presets.map(function (preset, index) {
+            if (!presets.length) { presetsList.innerHTML = escapeHTML`<div class="preset-empty">${tr("Aucune mémorisation pour l'instant.", "No preset yet.")}</div>`; return; }
+            pmkSetHTML(presetsList, presets.map(function (preset, index) {
                 const name = preset.presetName || tr("Mémorisation ", "Preset ") + (index + 1);
                 const summary = fields.filter(function (field) { return preset[field.id] !== undefined; }).map(function (field) { return fieldLabel(field) + ": " + normalizeFieldValue(field, preset[field.id]); }).join(" | ");
                 return `<div class="preset-item" data-idx="${index}"><span class="preset-text"><b>${escapeHTML(name)}</b><span class="preset-fields">${escapeHTML(summary)}</span></span><button type="button" class="preset-del" data-del="${index}" title="${escapeHTML(tr("Supprimer", "Delete"))}">×</button></div>`;
-            }).join("");
+            }).join(""));
         }
 
         async function loadLegacyOwners() {
             if (!ownerSelect) return;
-            ownerSelect.innerHTML = `<option value="">${escapeHTML(tr("Sélectionnez votre nom...", "Select your name..."))}</option>`;
+            ownerSelect.innerHTML = escapeHTML`<option value="">${tr("Sélectionnez votre nom...", "Select your name...")}</option>`;
             const ok = await ensureKoha();
             if (!ok) { status.textContent = tr("Koha indisponible : l’assistant reste fonctionnel, mais les listes partagées ne peuvent pas être chargées.", "Koha unavailable: the assistant still works, but shared lists cannot be loaded."); return; }
             try {
                 const owners = await listKohaOwners();
-                ownerSelect.innerHTML += owners.map(function (o) { return `<option value="${escapeHTML(o.id)}">${escapeHTML(o.ownerName)}</option>`; }).join("");
+                ownerSelect.innerHTML += escapeHTML`${owners.map(function (o) { return `<option value="${escapeHTML(o.id)}">${escapeHTML(o.ownerName)}</option>`; }).join("")}`;
                 const saved = currentConfig.presets.rememberSelectedList !== false ? getJSON(SELECTED_OWNER_KEY, "") : "";
                 if (saved && owners.some(function (o) { return o.id === saved; })) { ownerSelect.value = saved; await loadPresetOwner(saved); }
                 else status.textContent = tr(`Listes nominatives chargées (${owners.length}).`, `Named lists loaded (${owners.length}).`);
@@ -1595,7 +1595,7 @@
             modal.className = PANEL_ID + "_modal_backdrop";
             modal.style.cssText = "position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.72);z-index:2147483646;padding:24px;box-sizing:border-box";
             const box = document.createElement("div"); box.className = PANEL_ID + "_modal_content"; box.id = PANEL_ID + "_modal_content";
-            box.innerHTML = `<h3>${escapeHTML(tr("💾 Nommer la mémorisation", "💾 Name preset"))}</h3><p style="color:#475069;font-size:13px">${escapeHTML(tr("Donnez un nom à cette mémorisation pour la retrouver facilement :", "Give this preset a name:"))}</p><input type="text" class="preset-name-input" id="presetNameInput" placeholder="${escapeHTML(tr("Ex: Livre jeunesse, BD, DVD...", "E.g. Children book, comics, DVD..."))}" value="${escapeHTML(tr("Mémorisation ", "Preset ") + (firebasePresets.length + 1))}"><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${escapeHTML(tr("Annuler", "Cancel"))}</button><button class="btn-confirm" data-act="modalConfirm">${escapeHTML(tr("Enregistrer", "Save"))}</button></div>`;
+            box.innerHTML = escapeHTML`<h3>${tr("💾 Nommer la mémorisation", "💾 Name preset")}</h3><p style="color:#475069;font-size:13px">${tr("Donnez un nom à cette mémorisation pour la retrouver facilement :", "Give this preset a name:")}</p><input type="text" class="preset-name-input" id="presetNameInput" placeholder="${tr("Ex: Livre jeunesse, BD, DVD...", "E.g. Children book, comics, DVD...")}" value="${tr("Mémorisation ", "Preset ") + (firebasePresets.length + 1)}"><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${tr("Annuler", "Cancel")}</button><button class="btn-confirm" data-act="modalConfirm">${tr("Enregistrer", "Save")}</button></div>`;
             modal.appendChild(box); document.body.appendChild(modal);
             const nameInput = box.querySelector("#presetNameInput"); nameInput.focus(); nameInput.select();
             box.querySelector('[data-act="modalCancel"]').addEventListener("click", function () { modal.remove(); status.textContent = tr("Mémorisation annulée.", "Preset cancelled."); });

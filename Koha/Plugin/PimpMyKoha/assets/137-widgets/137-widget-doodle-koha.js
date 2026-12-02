@@ -21,7 +21,7 @@ const WIDGET_ID = 'doodle-koha';
 async function mount(container) {
     if (!container || container.dataset.pmk137Mounted === WIDGET_ID) return;
     container.dataset.pmk137Mounted = WIDGET_ID;
-    container.innerHTML = '<div id="dk-home-slots-widget"></div>';
+    container.innerHTML = escapeHTML`<div id="dk-home-slots-widget"></div>`;
 
     await window.PMKHomeWidgets.loadScript('https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js').catch(()=>console.warn('[PMK] Notifications facultatives indisponibles.'));
 
@@ -90,7 +90,7 @@ async function mount(container) {
 
     const modalRoot = modalPortalHost.shadowRoot;
 
-    modalRoot.innerHTML = `
+    modalRoot.innerHTML = escapeHTML`
 
     <style>
       :host {
@@ -424,7 +424,7 @@ async function mount(container) {
       }
     };
 
-    root.innerHTML = `
+    root.innerHTML = escapeHTML`
 
     <style>
       :host {
@@ -1144,18 +1144,18 @@ async function mount(container) {
       if (!target) return;
 
       if (!state.ready.polls) {
-        target.innerHTML = "";
+        target.innerHTML = escapeHTML``;
         return;
       }
 
       const polls = openPolls();
 
       if (!polls.length) {
-        target.innerHTML = "";
+        target.innerHTML = escapeHTML``;
         return;
       }
 
-      target.innerHTML = `
+      target.innerHTML = escapeHTML`
         <div class="dkhw-polls">
           <div class="dkhw-polls-head">
             <div class="dkhw-polls-title-wrap">
@@ -1213,14 +1213,14 @@ async function mount(container) {
 
       if (!allDataReady()) {
         content.className = "dkhw-loading";
-        content.innerHTML = "Chargement des créneaux…";
+        content.innerHTML = escapeHTML`Chargement des créneaux…`;
         return;
       }
 
       const unavailable=Object.entries(state.errors).filter(([key,error])=>key!=='polls'&&error);
       if(unavailable.length) {
         content.className = "dkhw-error";
-        content.innerHTML = `
+        content.innerHTML = escapeHTML`
           Données de rendez-vous indisponibles (${unavailable.map(([key])=>({slots:"créneaux",themes:"thèmes",bookings:"places confirmées"}[key]||key)).join(", ")}).
           <div style="margin-top:6px">Réessayez depuis la page complète ou rechargez le widget.</div>
         `;
@@ -1231,7 +1231,7 @@ async function mount(container) {
 
       if (!slots.length) {
         content.className = "dkhw-empty";
-        content.innerHTML = `
+        content.innerHTML = escapeHTML`
           Aucun créneau disponible pour le moment.
           <div style="margin-top:6px">
             <a class="dkhw-all" href="${MAIN_PAGE}#dk=slots">Consulter le planning</a>
@@ -1241,7 +1241,7 @@ async function mount(container) {
       }
 
       content.className = "dkhw-list";
-      content.innerHTML = slots.map(slot => {
+      pmkSetHTML(content, slots.map(slot => {
         const start = toDate(slot.startAt);
         const end = toDate(slot.endAt);
         const theme = slot.themeId ? themeById(slot.themeId) : null;
@@ -1276,7 +1276,7 @@ async function mount(container) {
             </button>
           </div>
         `;
-      }).join("");
+      }).join(""));
 
       $$("[data-book-slot]").forEach(button => {
         button.addEventListener("click", () => {
@@ -1296,7 +1296,7 @@ async function mount(container) {
 
     function closeModal() {
       const container = ensureModalContainer();
-      container.innerHTML = "";
+      container.innerHTML = escapeHTML``;
       document.documentElement.style.overflow = "";
     }
 
@@ -1336,14 +1336,14 @@ async function mount(container) {
 
       document.documentElement.style.overflow = "hidden";
 
-      container.innerHTML = `
+      container.innerHTML = escapeHTML`
         <div class="dkhw-backdrop">
           <div class="dkhw-modal">
             <div class="dkhw-modal-head">
               <div>
                 <h3>Réserver ce créneau</h3>
                 <div class="dkhw-modal-meta">
-                  ${esc(fmtDate(start))} · ${esc(fmtTime(start))} → ${esc(fmtTime(end))}
+                  ${fmtDate(start)} · ${fmtTime(start)} → ${fmtTime(end)}
                   ${slot.location ? ` · ${esc(slot.location)}` : ""}
                 </div>
               </div>
@@ -1359,7 +1359,7 @@ async function mount(container) {
                     class="dkhw-input"
                     name="firstName"
                     required
-                    value="${esc(saved.firstName || "")}"
+                    value="${saved.firstName || ""}"
                   >
                 </div>
 
@@ -1369,7 +1369,7 @@ async function mount(container) {
                     class="dkhw-input"
                     name="lastName"
                     required
-                    value="${esc(saved.lastName || "")}"
+                    value="${saved.lastName || ""}"
                   >
                 </div>
 
@@ -1380,7 +1380,7 @@ async function mount(container) {
                     type="email"
                     name="email"
                     required
-                    value="${esc(saved.email || "")}"
+                    value="${saved.email || ""}"
                     placeholder="prenom.nom@exemple.fr"
                   >
                 </div>
@@ -1571,7 +1571,7 @@ async function mount(container) {
           const modal = $modal(".dkhw-modal");
 
           if (modal) {
-            modal.innerHTML = `
+            modal.innerHTML = escapeHTML`
               <div class="dkhw-success">
                 <strong>Demande envoyée</strong>
                 Votre réservation est maintenant en attente de validation. La notification à l’équipe est traitée séparément et n’annule pas cet enregistrement en cas d’échec.
