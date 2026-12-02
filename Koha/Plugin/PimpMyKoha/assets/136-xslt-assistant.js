@@ -11,6 +11,67 @@
     if (window.__PMK136_XSLT_ASSISTANT__) return;
     window.__PMK136_XSLT_ASSISTANT__ = true;
 
+    // Local HTML helpers when escape.js is not loaded yet (standalone page/tests).
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    };
+    const escapeHTML = (typeof window.escapeHTML === 'function') ? window.escapeHTML : function (strings) {
+        var out = '';
+        var values = Array.prototype.slice.call(arguments, 1);
+        for (var i = 0; i < strings.length; i++) {
+            out += strings[i];
+            if (i < values.length) out += escapeHtml(values[i]);
+        }
+        return out;
+    };
+    const pmkSetHTML = (typeof window.pmkSetHTML === 'function') ? window.pmkSetHTML : function (node, html) {
+        if (!node) return node;
+        var doc = new DOMParser().parseFromString(
+            String(html === undefined || html === null ? '' : html),
+            'text/html'
+        );
+        var scripts = [];
+        var scriptNodes = doc.querySelectorAll('script');
+        for (var s = 0; s < scriptNodes.length; s++) {
+            var script = scriptNodes[s];
+            var attrs = [];
+            for (var a = 0; a < script.attributes.length; a++) {
+                attrs.push([script.attributes[a].name, script.attributes[a].value]);
+            }
+            scripts.push({ attrs: attrs, text: script.textContent || '' });
+            script.parentNode.removeChild(script);
+        }
+        while (node.firstChild) node.removeChild(node.firstChild);
+        var children = Array.prototype.slice.call(doc.body.childNodes);
+        for (var i = 0; i < children.length; i++) {
+            node.appendChild(node.ownerDocument.importNode(children[i], true));
+        }
+        for (var j = 0; j < scripts.length; j++) {
+            var el = node.ownerDocument.createElement('script');
+            el.setAttribute('type', 'application/pmk-pending-script');
+            for (var k = 0; k < scripts[j].attrs.length; k++) {
+                var attrName = scripts[j].attrs[k][0];
+                var attrValue = scripts[j].attrs[k][1];
+                if (attrName === 'type') el.setAttribute('data-pmk-script-type', attrValue);
+                else el.setAttribute(attrName, attrValue);
+            }
+            if (!el.getAttribute('src')) el.textContent = scripts[j].text;
+            node.appendChild(el);
+        }
+        return node;
+    };
+    if (!window.escapeHtml) window.escapeHtml = escapeHtml;
+    if (!window.escapeHTML) window.escapeHTML = escapeHTML;
+    if (!window.pmkSetHTML) window.pmkSetHTML = pmkSetHTML;
+    if (!window.PMKEscape) {
+        window.PMKEscape = { escapeHtml: escapeHtml, escapeHTML: escapeHTML, setHTML: pmkSetHTML };
+    }
+
     const MODULE_ID = "xslt-assistant";
     const MODULE_VERSION = "1.0.0";
     const PAGE_PARAM = "xslt-assistant";
@@ -1715,7 +1776,8 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = cls || "btn btn-sm btn-outline-secondary";
-        button.innerHTML = escapeHTML`${icon ? '<i class="' + esc(icon) + '" aria-hidden="true"></i> ' : ""}${label}`;
+        if (icon) button.innerHTML = escapeHTML`<i class="${icon}" aria-hidden="true"></i> ${label}`;
+        else button.innerHTML = escapeHTML`${label}`;
         button.addEventListener("click", handler);
         return button;
     }
@@ -2218,7 +2280,7 @@
         wrap.innerHTML = escapeHTML`<h4>Ouvrir une feuille XSLT</h4><p>Une feuille XSLT décrit la façon dont Koha affiche les informations d’une notice. Ouvrez votre fichier actuel ou collez son contenu complet.</p><p class="pmk135-muted">Vos projets sont enregistrés dans ce navigateur. L’éditeur ne modifie pas les préférences ni les fichiers de votre Koha.</p>`;
         const use = document.createElement("select");
         use.className = "form-control";
-        use.innerHTML = escapeHTML`<option value="">Notice bibliographique — usage général</option>${KNOWN_PREFS.map(function (pref) { return '<option value="' + esc(pref.id) + '">' + esc(pref.label) + '</option>'; }).join("")}`;
+        pmkSetHTML(use, '<option value="">Notice bibliographique — usage général</option>' + KNOWN_PREFS.map(function (pref) { return '<option value="' + esc(pref.id) + '">' + esc(pref.label) + '</option>'; }).join(""));
         use.value = currentProject.syspref || "";
         use.addEventListener("change", function () { currentProject.syspref = use.value; saveProject(currentProject); });
         wrap.appendChild(makeField("Quel affichage modifiez-vous ?", use, "Ce choix détermine le type de notice utilisé pour l’aperçu."));
@@ -2789,7 +2851,7 @@
 
         const source = document.createElement("select");
         source.className = "form-control form-control-sm";
-        source.innerHTML = escapeHTML`<option value="marc">Champ MARC</option>${(currentUiMode() === "advanced" || rule.source === "xpath") ? '<option value="xpath">XPath avancé</option>' : ''}`;
+        pmkSetHTML(source, '<option value="marc">Champ MARC</option>' + ((currentUiMode() === "advanced" || rule.source === "xpath") ? '<option value="xpath">XPath avancé</option>' : ''));
         source.value = rule.source || "marc";
         source.addEventListener("change", function () { rule.source = source.value; rerender(); });
         row.appendChild(source);
@@ -3132,7 +3194,7 @@
         if (!selected) return null;
         const select = document.createElement("select");
         select.className = "form-control form-control-sm";
-        select.innerHTML = escapeHTML`<option value="after">Après le bloc sélectionné</option><option value="before">Avant le bloc sélectionné</option>${canSafelyContainAddedBlocks(selected) ? '<option value="inside">À l’intérieur du bloc sélectionné</option>' : ''}`;
+        pmkSetHTML(select, '<option value="after">Après le bloc sélectionné</option><option value="before">Avant le bloc sélectionné</option>' + (canSafelyContainAddedBlocks(selected) ? '<option value="inside">À l’intérieur du bloc sélectionné</option>' : ''));
         const field = makeField("Emplacement", select, "Par défaut, le nouveau bloc est ajouté après le bloc sélectionné. L’ajout à l’intérieur n’est proposé que pour les conteneurs adaptés.");
         return { selected: selected, select: select, field: field };
     }
@@ -3743,7 +3805,8 @@
             const row = document.createElement("div");
             row.className = "pmk136-check " + check.level;
             const icon = check.level === "ok" ? "fa fa-check-circle" : (check.level === "warn" ? "fa fa-exclamation-triangle" : "fa fa-times-circle");
-            row.innerHTML = escapeHTML`<i class="${icon}" aria-hidden="true"></i><div><strong>${check.label}</strong>${check.detail ? '<small>' + esc(check.detail) + '</small>' : ''}</div>`;
+            if (check.detail) row.innerHTML = escapeHTML`<i class="${icon}" aria-hidden="true"></i><div><strong>${check.label}</strong><small>${check.detail}</small></div>`;
+            else row.innerHTML = escapeHTML`<i class="${icon}" aria-hidden="true"></i><div><strong>${check.label}</strong></div>`;
             list.appendChild(row);
         });
         wrap.appendChild(list);

@@ -55,6 +55,67 @@
     if (window.__PMK142_BIBLIOGRAPHY_BUILDER__) return;
     window.__PMK142_BIBLIOGRAPHY_BUILDER__ = true;
 
+    // Local HTML helpers when escape.js is not loaded yet (standalone page/tests).
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    };
+    const escapeHTML = (typeof window.escapeHTML === 'function') ? window.escapeHTML : function (strings) {
+        var out = '';
+        var values = Array.prototype.slice.call(arguments, 1);
+        for (var i = 0; i < strings.length; i++) {
+            out += strings[i];
+            if (i < values.length) out += escapeHtml(values[i]);
+        }
+        return out;
+    };
+    const pmkSetHTML = (typeof window.pmkSetHTML === 'function') ? window.pmkSetHTML : function (node, html) {
+        if (!node) return node;
+        var doc = new DOMParser().parseFromString(
+            String(html === undefined || html === null ? '' : html),
+            'text/html'
+        );
+        var scripts = [];
+        var scriptNodes = doc.querySelectorAll('script');
+        for (var s = 0; s < scriptNodes.length; s++) {
+            var script = scriptNodes[s];
+            var attrs = [];
+            for (var a = 0; a < script.attributes.length; a++) {
+                attrs.push([script.attributes[a].name, script.attributes[a].value]);
+            }
+            scripts.push({ attrs: attrs, text: script.textContent || '' });
+            script.parentNode.removeChild(script);
+        }
+        while (node.firstChild) node.removeChild(node.firstChild);
+        var children = Array.prototype.slice.call(doc.body.childNodes);
+        for (var i = 0; i < children.length; i++) {
+            node.appendChild(node.ownerDocument.importNode(children[i], true));
+        }
+        for (var j = 0; j < scripts.length; j++) {
+            var el = node.ownerDocument.createElement('script');
+            el.setAttribute('type', 'application/pmk-pending-script');
+            for (var k = 0; k < scripts[j].attrs.length; k++) {
+                var attrName = scripts[j].attrs[k][0];
+                var attrValue = scripts[j].attrs[k][1];
+                if (attrName === 'type') el.setAttribute('data-pmk-script-type', attrValue);
+                else el.setAttribute(attrName, attrValue);
+            }
+            if (!el.getAttribute('src')) el.textContent = scripts[j].text;
+            node.appendChild(el);
+        }
+        return node;
+    };
+    if (!window.escapeHtml) window.escapeHtml = escapeHtml;
+    if (!window.escapeHTML) window.escapeHTML = escapeHTML;
+    if (!window.pmkSetHTML) window.pmkSetHTML = pmkSetHTML;
+    if (!window.PMKEscape) {
+        window.PMKEscape = { escapeHtml: escapeHtml, escapeHTML: escapeHTML, setHTML: pmkSetHTML };
+    }
+
     const MODULE_ID = 'bibliography-builder';
     const VERSION = '0.3.0-preplugin';
     const PAGE_PARAM = 'bibliography-builder';
@@ -3165,7 +3226,7 @@
                 <div class="pmk142-muted">Une liste Koha ou un panier Koha suffit.</div><div class="pmk142-muted">${current.entries.length} entrée(s) chargée(s)</div>
             `;
 
-        zone.innerHTML = escapeHTML`
+        pmkSetHTML(zone, `
             <div class="pmk142-section">
                 <h3>Source</h3>
                 ${sourceControlHtml}
@@ -3226,7 +3287,7 @@
             <div class="pmk142-section">
                 <h3>Document</h3>
                 <label>Titre de la publication</label>
-                <input type="text" data-control="doc-title" value="${current.title}">
+                <input type="text" data-control="doc-title" value="${esc(current.title)}">
 
                 <label style="font-weight:600">
                     <input type="checkbox" data-control="show-biblionumber"${current.showBiblionumber ? ' checked' : ''}>
@@ -3281,7 +3342,7 @@
                     ${FIELD_CATALOG.map(f => `<option value="${esc(f.key)}"${current.groupBy === f.key ? ' selected' : ''}>${esc(f.label)}</option>`).join('')}
                 </select>
                 <label>Filtre texte</label>
-                <input type="text" data-control="filter-text" placeholder="Titre, auteur, cote, code-barres…" value="${current.filterText}">
+                <input type="text" data-control="filter-text" placeholder="Titre, auteur, cote, code-barres…" value="${esc(current.filterText)}">
             </div>
 
             <div class="pmk142-section">
@@ -3294,7 +3355,7 @@
                     <button type="button" class="pmk142-btn" data-action="add-block">Ajouter</button>
                 </div>
             </div>
-        `;
+        `);
 
         renderBlocks();
     }
@@ -3364,12 +3425,12 @@
             return;
         }
 
-        zone.innerHTML = escapeHTML`
+        pmkSetHTML(zone, `
             <div class="pmk142-section">
-                <h3>${b.label || b.type}</h3>
+                <h3>${esc(b.label || b.type)}</h3>
 
                 <label>Libellé interne</label>
-                <input type="text" data-block-control="label" value="${b.label || ''}">
+                <input type="text" data-block-control="label" value="${esc(b.label || '')}">
 
                 ${['field', 'qrcode'].includes(b.type) ? `
                     <label>Champ</label>
@@ -3557,7 +3618,7 @@
                     Couleur secondaire
                 </label>
             </div>
-        `;
+        `);
     }
 
     function biblioVisibilityKey(biblio) {
@@ -3689,7 +3750,7 @@
 
         const stats = contentVisibilityStats();
 
-        modal.innerHTML = escapeHTML`
+        pmkSetHTML(modal, `
             <div class="pmk142-content-dialog" role="dialog" aria-modal="true" aria-label="Choisir le contenu publié">
                 <div class="pmk142-content-header">
                     <div>
@@ -3706,7 +3767,7 @@
                     <input type="text"
                            data-control="content-manager-search"
                            placeholder="Rechercher un titre, auteur, code-barres, cote…"
-                           value="${current.contentManagerSearch}">
+                           value="${esc(current.contentManagerSearch)}">
                     <button type="button" class="pmk142-btn" data-action="content-show-all">Tout afficher</button>
                     <button type="button" class="pmk142-btn" data-action="content-hide-all">Tout masquer</button>
                 </div>
@@ -3762,7 +3823,7 @@
                     <button type="button" class="pmk142-btn pmk142-btn-primary" data-action="close-content-manager">Terminé</button>
                 </div>
             </div>
-        `;
+        `);
     }
 
     function openContentManager() {
@@ -4185,12 +4246,12 @@
             body = rows.map(renderRecordCard).join('');
         }
 
-        zone.innerHTML = escapeHTML`
-            <h1 class="pmk142-doc-title">${current.title || current.list?.name || 'Bibliographie'}</h1>
+        pmkSetHTML(zone, `
+            <h1 class="pmk142-doc-title">${esc(current.title || current.list?.name || 'Bibliographie')}</h1>
             <div class="pmk142-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}mm">
                 ${body || '<div class="pmk142-muted">Aucun résultat à afficher.</div>'}
             </div>
-        `;
+        `);
 
         activateCoverFallbacks(zone);
     }
