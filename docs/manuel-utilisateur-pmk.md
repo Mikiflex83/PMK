@@ -119,8 +119,6 @@ Blocs prévus :
 - Une réinstall / désinstall **ne vide pas** les tables PMK ; une sauvegarde Koha reste nécessaire.
 - Ne pas publier d’exports contenant des données de production.
 
-Pour un essai sur KTD / stage local : [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
-
 ---
 
 ## 7. Captures d’écran

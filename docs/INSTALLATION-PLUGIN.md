@@ -7,7 +7,7 @@ Installez le KPZ **stable** de la release GitHub **Latest** : étiquette `pmk-pl
 
 Le paquet se télécharge depuis Releases → Latest. Il est prévu pour Koha 25.11 professionnel, UNIMARC et MariaDB 10.11. Les limites figurent dans [la recette](RECETTE-PLUGIN-KOHA.md).
 
-Installer **uniquement** depuis un KPZ ou un stage produit par `plugin/build.py` (jamais depuis le clone brut seul) : le manifeste et le bundle d’autoload sont générés à la construction. Pour un essai sur KTD / stage local, voir [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
+Installer **uniquement** depuis un KPZ ou un stage produit par `plugin/build.py` (jamais depuis le clone brut seul) : le manifeste et le bundle d’autoload sont générés à la construction.
 
 1. Sauvegarder Koha, les fichiers personnalisés et le contenu exact d’IntranetUserJS/IntranetUserCSS. Commencer sur une copie de la production.
 2. Si PMK fonctionne déjà sans plugin, exécuter d’abord `dev/migration/export-production.js` comme décrit dans [la procédure de transition](TRANSITION-NON-PLUGIN-VERS-PLUGIN.md). Conserver le JSON privé et vérifier qu’il est complet.

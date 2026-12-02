@@ -78,4 +78,3 @@ Tous les guides ci-dessous sont sous `docs/` (chemins relatifs depuis ce fichier
 
 - Catalogue et installation : [`CATALOGUE.md`](CATALOGUE.md), [`INSTALLATION-PLUGIN.md`](INSTALLATION-PLUGIN.md), [`README.md`](../README.md) racine.
 - Documentation utilisateur : note d’intention (ce document), [manuel utilisateur](manuel-utilisateur-pmk.md) (parcours installer → activer → tester), [index](README.md).
-- Test local (stage / KPZ / KTD) : [`VALIDATION-TIERCE.md`](VALIDATION-TIERCE.md).

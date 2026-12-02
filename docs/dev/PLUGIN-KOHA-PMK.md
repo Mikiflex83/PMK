@@ -44,8 +44,6 @@ Le constructeur `plugin/build.py` copie cet arbre vers un stage / KPZ et y ajout
 `manifest.json` plus `assets/`. Installer depuis le clone sans build laisse le
 bootstrap sans manifeste.
 
-Guide de test local : [VALIDATION-TIERCE.md](../VALIDATION-TIERCE.md).
-
 ## Préparer et lancer l’instance isolée
 
 Prérequis : Docker et Compose, Python 3, Git ; espace disque suffisant pour Koha

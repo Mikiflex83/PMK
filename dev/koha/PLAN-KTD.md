@@ -64,5 +64,3 @@ par `/pmk` avec ces helpers), `PROJECTS_DIR`, `KTD_HOME`, `PMK_KOHA_USER`,
     Les alias `waiting-holds-age`, `loan-duration-detail` et `patron-age-display` ouvrent Dates relatives.
     Abonnements, listes et services externes ne sont pas inventés : ils restent des limites de cette base.
     `PMK_TEST_FILTER` limite un appel direct de `node tests/ktd-staff.cjs`. Le plan complet ignore cette variable et parcourt toujours tous les écrans et tous les modules.
-
-Le guide de test local (stage / KPZ / install) est dans [VALIDATION-TIERCE.md](../../docs/VALIDATION-TIERCE.md).
