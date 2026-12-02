@@ -8,12 +8,13 @@ const require = createRequire(
 );
 const noUnsanitized = require("eslint-plugin-no-unsanitized");
 
-// Security gate for the Koha plugin tree (kohaqa base after layout).
-// Root numbered modules remain a residual XSS backlog; see SECURITY.md.
+// Security gate for the plugin runtime JS next to PimpMyKoha.pm (bootstrap,
+// escape, storage, …). Numbered modules under assets/ remain a residual XSS
+// backlog; see SECURITY.md.
 export default [
   {
     ...noUnsanitized.configs.recommended,
-    files: ["Koha/Plugin/PimpMyKoha/**/*.js"],
+    files: ["Koha/Plugin/PimpMyKoha/*.js"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "script",
@@ -38,7 +39,7 @@ export default [
       "legacy/**",
       "dev/**",
       "tests/**",
-      "guides/**",
+      "Koha/Plugin/PimpMyKoha/assets/**",
     ],
   },
 ];

@@ -38,7 +38,7 @@ Helpers livrés :
 - `Koha/Plugin/PimpMyKoha/escape.js` (chargé en premier par `bootstrap.js`) : `window.PMKEscape.escapeHtml`, `window.escapeHTML` (tagged template compatible avec `eslint-plugin-no-unsanitized`) ;
 - le socle `000-pmk-config-firestore.js` expose aussi `PMKConfig.escapeHtml` / `escapeHTML`.
 
-La CI GitHub exécute ESLint + `eslint-plugin-no-unsanitized` sur `Koha/Plugin/PimpMyKoha/**/*.js` (périmètre reconnu par kohaqa après le layout `Koha/`). Les modules JS numérotés à la racine du dépôt (copiés dans le KPZ) constituent une dette résiduelle : préférer `textContent` / DOM, sinon `escapeHTML\`…\${value}\`` ou `escapeHtml(value)`. Cette dette est inventoriée pour les PR suivantes ; elle n’est pas encore un critère d’échec CI hors de `Koha/Plugin/`.
+La CI GitHub exécute ESLint + `eslint-plugin-no-unsanitized` sur `Koha/Plugin/PimpMyKoha/*.js` (runtime plugin : bootstrap, escape, storage, …). Les modules numérotés sous `Koha/Plugin/PimpMyKoha/assets/` constituent une dette XSS résiduelle : préférer `textContent` / DOM, sinon `escapeHTML\`…\${value}\`` ou `escapeHtml(value)`. Cette dette est inventoriée pour les PR suivantes ; elle n’est pas encore un critère d’échec CI.
 
 ## Client HTTP NEDAP (`Mojo::UserAgent`)
 
