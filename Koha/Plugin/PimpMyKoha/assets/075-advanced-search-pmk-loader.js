@@ -26,7 +26,7 @@
     const RUNTIME_SCRIPT_ID = 'pmk-advanced-search-runtime-script';
     const DISABLED_STYLE_ID = 'pmk-advanced-search-disabled-style';
     const DISABLED_CLASS = 'pmk-advanced-search-disabled';
-    const SCRIPT_URL = (window.PMKPlugin?.assetUrl ? window.PMKPlugin.assetUrl('075-advanced-search-sidebar.js') : '/public/koha-scripts/075-advanced-search-sidebar.js');
+    const SCRIPT_URL = (window.PMKModuleLoader?.assetUrl || function (file, fallback) { return (window.PMKPlugin?.assetUrl ? window.PMKPlugin.assetUrl(file) : fallback); })('075-advanced-search-sidebar.js', '/public/koha-scripts/075-advanced-search-sidebar.js');
 
     let currentConfig = { enabled: true, indexes:{"seriesEnabled": true, "seriesIndex": "index-title-serie", "treeEnabled": true, "domainIndex": "f099a", "subdomainIndex": "f099b", "themeIndex": "f099e", "subjectIndex": "f099f", "additionalIndexes":[]} };
     let configRegistered = false;
@@ -105,6 +105,7 @@
     }, true);
 
     function existingRuntimeScript() {
+        if (window.PMKModuleLoader) return window.PMKModuleLoader.findScript(RUNTIME_SCRIPT_ID, /(?:^|\/)075-advanced-search-sidebar\.js(?:\?|$)/);
         return document.getElementById(RUNTIME_SCRIPT_ID) ||
             Array.from(document.scripts || []).find(function (script) {
                 return /(?:^|\/)075-advanced-search-sidebar\.js(?:\?|$)/.test(String(script.src || ''));
@@ -112,6 +113,7 @@
     }
 
     function waitForRuntime(timeout) {
+        if (window.PMKModuleLoader) return window.PMKModuleLoader.waitUntil(isLoaded, timeout);
         const limit = Number(timeout) > 0 ? Number(timeout) : 5000;
         return new Promise(function (resolve) {
             if (isLoaded()) return resolve(true);

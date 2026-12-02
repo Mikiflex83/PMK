@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -11,7 +12,7 @@ const rows=[];
  try{
   await page.addInitScript(()=>{window.PMKAdvancedSearchOptions={additionalIndexes:[{enabled:true,label:'Date de publication locale',group:'Notre Koha',index:'publocal',exactIndex:'publocal,phr'},{enabled:true,label:'Invalide',index:'bad index'}]};});
   await page.goto('http://pmk.test/cgi-bin/koha/catalogue/search.pl');
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'075-advanced-search-sidebar.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'075-advanced-search-sidebar.js'),'utf8')});
   await page.evaluate(()=>window.openAdvancedSearchSidebar());
   await page.getByRole('button',{name:/Ajouter un critère/}).click();
   const terms=page.locator('.kas-term');

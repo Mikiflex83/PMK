@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -12,7 +13,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/circ/circulation.pl?borrowernumber=42');
   await page.evaluate(()=>{const cfg={enabled:true,categoryNotForLoan:'NOT_LOAN',categoryLost:'LOST',allowNotForLoan:['1'],allowLost:[],valuesNotForLoan:[],valuesLost:[]};window.PMKConfig={registerModule(){},getConfig:async()=>cfg,subscribe(){}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'146-checkout-status-correction-pmk.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'146-checkout-status-correction-pmk.js'),'utf8')});
   await page.waitForSelector('#pmk145-decision-trace');
   assert.equal(await page.locator('#pmk145-decision-trace li').count(),4);
   assert.match(await page.locator('#pmk145-decision-trace').textContent(),/NOT|Statut|Réservé au personnel|Koha effectuera le prêt/);

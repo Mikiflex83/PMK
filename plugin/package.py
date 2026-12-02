@@ -25,12 +25,12 @@ for name,count in [('koha-configuration',86),('koha-business',6),('koha-maintena
 routes=json.loads((validation/'koha-routes.json').read_text())['rows'];assert len(routes)==30 and all(not x.get('error') and not x.get('pageErrors') and not x.get('httpErrors') for x in routes)
 upgrade=json.loads((validation/'koha-upgrade-preservation.json').read_text())
 assert upgrade['passed'] and upgrade['packageSha256']==execution['packageSha256'] and len(upgrade['tables'])==4 and upgrade['serverCredential']['count']==1
-assert hashlib.sha256((root/'138-pages/138-page-authorities.js').read_bytes()).hexdigest()==json.loads((validation/'authorities-preservation.json').read_text())['currentSourceSha256']
+assert hashlib.sha256((root/'Koha/Plugin/PimpMyKoha/assets/138-pages/138-page-authorities.js').read_bytes()).hexdigest()==json.loads((validation/'authorities-preservation.json').read_text())['currentSourceSha256']
 with ZipFile(args.plugin) as kpz:
  assert kpz.testzip() is None
  manifest=json.loads(kpz.read('Koha/Plugin/PimpMyKoha/manifest.json'));assert manifest['version']=='0.4.0'
  for relative,digest in manifest['files'].items():
-  source=(root/relative).read_bytes();assert hashlib.sha256(source).hexdigest()==digest,relative
+  source=(root/'Koha/Plugin/PimpMyKoha/assets'/relative).read_bytes();assert hashlib.sha256(source).hexdigest()==digest,relative
   assert kpz.read('Koha/Plugin/PimpMyKoha/assets/'+relative)==source,relative
  assert hashlib.sha256(kpz.read('Koha/Plugin/PimpMyKoha/'+manifest['autoloadBundle'])).hexdigest()==manifest['bundleSha256']
  for relative in ['PimpMyKoha.pm','PimpMyKoha/bootstrap.js','PimpMyKoha/storage.js','PimpMyKoha/api.json','PimpMyKoha/Controller.pm','PimpMyKoha/native-data.js','PimpMyKoha/NativeData.pm','PimpMyKoha/migration.js']:

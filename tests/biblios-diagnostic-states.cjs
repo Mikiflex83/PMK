@@ -3,12 +3,13 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/biblios-diagnostic-states.json');
 
 (async()=>{
   let definition=null,source='';
   const sandbox={window:{PMKPages:{register:value=>{definition=value;}}}};sandbox.window.window=sandbox.window;
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT,'138-pages/138-page-biblios.js'),'utf8'),sandbox,{filename:'138-page-biblios.js'});
+  vm.runInNewContext(fs.readFileSync(path.join(ASSETS,'138-pages/138-page-biblios.js'),'utf8'),sandbox,{filename:'138-page-biblios.js'});
   assert(definition&&definition.id==='biblios');
   await definition.mount({}, {mountLegacyHtml:async(_container,value)=>{source=value;}});
   const checks={

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/cataloguing-tree-diagnostics.json');
 
 (async()=>{
@@ -20,7 +21,7 @@ const OUT=path.join(ROOT,'tests/validation/cataloguing-tree-diagnostics.json');
     ],appearance:{widthPx:360,mobileBreakpointPx:576},language:'fr'};
     window.PMKConfig={getConfig:async()=>structuredClone(cfg)};
   });
-  await page.addScriptTag({path:path.join(ROOT,'109-helper-domaine.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'109-helper-domaine.js')});
   await page.waitForFunction(()=>window.PMKCataloguingTreeAssistant?.diagnostics);
   const result=await page.evaluate(()=>({
     diagnostics:window.PMKCataloguingTreeAssistant.diagnostics,

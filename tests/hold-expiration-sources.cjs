@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -12,7 +13,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/circ/returns.pl');
   await page.evaluate(()=>{window.PMKConfig={registerModule(){},getConfig:async()=>({enabled:true,checkKohaCalendar:false,fallbackDays:11,excludeSundays:true,fallbackFrenchHolidays:true,markFallbackAsEstimate:true}),subscribe(){},getLanguage:()=> 'fr',mountContextButton(){}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'120-date-retrait-reservations.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'120-date-retrait-reservations.js'),'utf8')});
   await page.waitForFunction(()=>document.querySelectorAll('.pmk120-hold-expiration-info').length===2);
   const cards=page.locator('.pmk120-hold-expiration-info');
   assert.match(await cards.nth(0).textContent(),/15\/11\/2026.*jour de fermeture.*16\/11\/2026.*date officielle reste celle enregistrée dans Koha/s);

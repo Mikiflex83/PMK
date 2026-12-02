@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/renewal-cumulative-reasons.json');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PMK_CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -10,7 +11,7 @@ const OUT=path.join(ROOT,'tests/validation/renewal-cumulative-reasons.json');
  await page.route('http://pmk.test/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="fr"><head></head><body><main><table><thead><tr><th>Document</th><th>Renouvellement</th></tr></thead><tbody><tr><td>Test</td><td class="renewcol"><span class="no-renew-hold">Réservation active</span><span class="no-renew-overdue">Document en retard</span><input type="checkbox" name="renew" disabled></td></tr></tbody></table></main></body></html>'}));
  await page.goto('http://pmk.test/cgi-bin/koha/circ/circulation.pl');
  await page.evaluate(()=>{window.PMKConfig={registerModule(){},getConfig(){return Promise.resolve({api:{enabled:false},advanced:{initialScanDelayMs:0}})},subscribe(){},getLanguage(){return 'fr'}}});
- await page.addScriptTag({path:path.join(ROOT,'114-renew-modif.js')});
+ await page.addScriptTag({path:path.join(ASSETS,'114-renew-modif.js')});
  await page.locator('.pmk114-reason').waitFor();
  const reason=await page.locator('.pmk114-reason').innerText();
  const title=await page.locator('.pmk114-reason').getAttribute('title');

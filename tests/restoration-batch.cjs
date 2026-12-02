@@ -1,12 +1,14 @@
+const {ASSETS,resolveAsset,readAsset}=require('./lib/assets.cjs');
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(ROOT,'138-pages/138-page-restore-deleted-items.js'),'utf8');
+const ROOT=path.resolve(__dirname,'..');
+const source=fs.readFileSync(path.join(ASSETS,'138-pages/138-page-restore-deleted-items.js'),'utf8');
 const html=JSON.parse(source.match(/const PAGE_SOURCE\s*=\s*("(?:\\.|[^"\\])*")/)[1]),rows=[];
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),p=await browser.newPage();const errors=[],calls=[];let failSecond=true;
 try {
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.includes('/restoration/deleted-items'))return r.fulfill({json:{kind:'items',rows:[{itemnumber:1,barcode:'CB-1',title:'Été 1',author:'Auteur',isbn:'',issn:'',biblionumber:10,timestamp:'2026-01-01',conflict:false,kind:'item'},{itemnumber:2,barcode:'CB-2',title:'Été 2',author:'Auteur',isbn:'',issn:'',biblionumber:10,timestamp:'2026-01-01',conflict:false,kind:'item'}],truncated:false,limit:1000}});if(u.pathname.includes('/restoration/items/')){const id=Number(u.pathname.split('/').at(-1));calls.push({id,method:r.request().method()});if(r.request().method()==='GET')return r.fulfill({json:{item_id:id,title:'Été '+id,barcode_before:'CB-'+id,barcode_after:'CB-'+id,fingerprint:String(id).repeat(64)}});if(id===2&&failSecond){failSecond=false;return r.fulfill({status:503,json:{error:'unavailable'}});}return r.fulfill({json:{restored:true,item_id:id,barcode:'CB-'+id}}); }return r.fulfill({contentType:'text/html',body:'<html lang="fr"><body><span class="loggedinusername is_superlibrarian" data-loggedinusername="tester">tester</span></body></html>'});});
  await p.goto('http://pmk.test/cgi-bin/koha/mainpage.pl?pmk_page=restore-deleted-items');
- for(const file of ['000-pmk-config-firestore.js','000-pmk-workbench.js'])await p.addScriptTag({content:fs.readFileSync(path.join(ROOT,file),'utf8')});
+ for(const file of ['000-pmk-config-firestore.js','000-pmk-workbench.js'])await p.addScriptTag({content:fs.readFileSync(resolveAsset(file),'utf8')});
  await p.evaluate(html=>{document.body.insertAdjacentHTML('beforeend',html);window.PMKPagesSettings={contextFor:()=>({}),runtime:()=>({allowedUsernames:[]}),request:(id,url,options)=>fetch(url,options)};},html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''));
  for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))await p.addScriptTag({content:m[1]});
  await p.locator('#uds-auth-status').filter({hasText:'accès autorisé'}).waitFor();await p.locator('#uds-barcode-input').fill('CB-1\nCB-2');await p.locator('#uds-search').click();await p.locator('#uds-table-body tr').nth(1).waitFor();for(const box of await p.locator('#uds-table-body input[type=checkbox]').all())await box.check();

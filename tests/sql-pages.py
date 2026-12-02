@@ -40,7 +40,7 @@ INSERT INTO borrowers VALUES (1,'CARD','Nom','Prénom','B1','0102030405','mail@e
 INSERT INTO messages VALUES (1,1,'Premier contact','2026-01-01'),(2,1,'Deuxième contact','2026-02-01');
 ''')
 def query(name,params):
-    source=(root/'sql'/name).read_text()
+    source=(root/'Koha/Plugin/PimpMyKoha/assets/sql'/name).read_text()
     assert not re.search(r'^\s*(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE)\b',source,re.M|re.I)
     adapted=re.sub(r'<<[^>]+>>','?',source)
     adapted=adapted.replace('DATE_SUB(CURDATE(), INTERVAL COALESCE(s.graceperiod, 0) DAY)',"date(CURDATE(), '-' || COALESCE(s.graceperiod, 0) || ' days')")

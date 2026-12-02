@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/france-publications-qualification.json');
 
 (async()=>{
@@ -14,7 +15,7 @@ const OUT=path.join(ROOT,'tests/validation/france-publications-qualification.jso
     window.__definition=null;
     window.PMKConfig={registerModule:d=>(__definition=d),getConfig:async()=>({enabled:false}),subscribe:()=>()=>{},getLanguage:()=> 'fr'};
   });
-  await page.addScriptTag({path:path.join(ROOT,'PMK-abonnements-France-Publications-v0.1.0.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'PMK-abonnements-France-Publications-v0.1.0.js')});
   await page.waitForFunction(()=>window.PMKFrancePublicationsDiagnostics&&window.__definition);
   const result=await page.evaluate(()=>PMKFrancePublicationsDiagnostics.qualify({
     complete:true,

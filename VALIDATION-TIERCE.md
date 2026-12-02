@@ -23,8 +23,8 @@ prove -v t/00-boundaries.t t/02-ktd-toolkit.t t/03-migration-request.t
 ```
 
 kohaqa (profil `plugins`) doit trouver un `.pm` sous `Koha/Plugin/` contenant
-`Koha::Plugins::Base`. Les sources JavaScript numérotées restent à la racine du
-monorepo et sont emballées dans le KPZ par `plugin/build.py` ; elles ne font pas
+`Koha::Plugins::Base`. Les sources JavaScript vivent sous
+`Koha/Plugin/PimpMyKoha/assets/` (même layout que le KPZ). Elles ne font pas
 partie du critère de détection Perl.
 
 ## 2. Construire un stage / KPZ installable

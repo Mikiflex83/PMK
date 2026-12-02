@@ -1,11 +1,11 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..'),rows=[];
+const ROOT=path.resolve(__dirname,'..');const {ASSETS}=require('./lib/assets.cjs');const rows=[];
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:'<html lang="fr"><body><span class="loggedinusername is_superlibrarian">Admin</span><button id="opener">Ouvrir</button><div id="fixture">Texte</div></body></html>'}):r.fulfill({json:[]}));
  await page.goto('http://pmk.test/cgi-bin/koha/mainpage.pl');
  await page.evaluate(()=>{window.__writes=[];window.__config={'workbench-test':{config:{enabled:true,nested:{a:9,b:2,custom:'préservé'},rows:[{id:'mine',value:'personnel'}],secretToken:'SECRET-NOT-DISPLAYED'}}};window.PMKConfigNativeStorage={kind:'koha',serverTimestamp:()=>0,db:{collection:()=>({doc:id=>({get:async()=>({exists:!!__config[id],data:()=>__config[id]}),set:async value=>{__config[id]=value;__writes.push({id,value});},onSnapshot:()=>()=>{}})})}};});
- for(const file of ['000-pmk-config-firestore.js','000-pmk-workbench.js'])await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,file),'utf8')});
+ for(const file of ['000-pmk-config-firestore.js','000-pmk-workbench.js'])await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,file),'utf8')});
  async function check(name,fn){try{await fn();rows.push({name,passed:true});console.log('PASS '+name);}catch(e){rows.push({name,passed:false,error:e.stack});throw e;}finally{fs.writeFileSync(path.join(ROOT,'tests/validation/workbench.json'),JSON.stringify({kind:'Browser fixtures, common configuration review and workflow contracts',rows},null,2)+'\n');}}
  await check('Diagnostics stay read-only and distinguish other pages, disabled rules, overlaps and invalid selectors',async()=>{
   const r=await page.evaluate(()=>PMKWorkbench.diagnose({rules:[{selector:'#fixture'},{selector:'#fixture'},{selector:'['},{pagePath:'/cgi-bin/koha/catalogue/detail.pl',selector:'#absent'},{enabled:false,selector:'#disabled'}],source:'isbn'}));

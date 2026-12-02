@@ -66,7 +66,7 @@ assert read('koha-upgrade-preservation')['serverCredential']['count'] == 1
 assert read('firebase-free')['passed']
 assert len(read('export-transition')['rows'])==5 and all(r['passed'] for r in read('export-transition')['rows'])
 authorities = read('authorities-preservation')
-assert authorities['passed'] and authorities['currentSourceSha256'] == hashlib.sha256((ROOT / '138-pages/138-page-authorities.js').read_bytes()).hexdigest()
+assert authorities['passed'] and authorities['currentSourceSha256'] == hashlib.sha256((ROOT / 'Koha/Plugin/PimpMyKoha/assets/138-pages/138-page-authorities.js').read_bytes()).hexdigest()
 proof = {
     'kind': 'Recorded real Koha validation of this KPZ; not exhaustive production certification',
     'dateUtc': datetime.datetime.now(datetime.timezone.utc).isoformat(),

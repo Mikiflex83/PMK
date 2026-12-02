@@ -1,5 +1,6 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(ROOT,'028-transfer-buttons-holdings.js'),'utf8'),key='pmk028.pendingTransfer',rows=[];
+const ROOT=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(ASSETS,'028-transfer-buttons-holdings.js'),'utf8'),key='pmk028.pendingTransfer',rows=[];
+const {ASSETS}=require('./lib/assets.cjs');
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const context=await browser.newContext();const errors=[];
 try {
  await context.route('**/*',r=>{const detail=new URL(r.request().url()).pathname.endsWith('detail.pl');return r.fulfill({contentType:'text/html',body:'<html lang="fr"><body>'+(detail?'<table id="holdings_table"><thead><tr><th data-colname="status">Status</th><th data-colname="barcode">Barcode</th><th data-colname="actions">Actions</th></tr></thead><tbody><tr><td>Available</td><td class="barcode">PMKTEST-A</td><td></td></tr></tbody></table>':'<form><input id="barcode"><button type="submit">Valider</button></form>')+'</body></html>'});});

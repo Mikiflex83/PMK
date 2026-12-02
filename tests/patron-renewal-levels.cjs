@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -12,7 +13,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/members/moremember.pl?borrowernumber=1');
   await page.evaluate(()=>{const cfg={enabled:true,expired:true,expiringSoon:true,targets:{},pages:[{id:'members.moremember',path:'/cgi-bin/koha/members/moremember.pl',enabled:true}],checks:[{id:'address',enabled:true,severity:'blocking',labelFr:'Adresse'},{id:'phone',enabled:true,severity:'warning',labelFr:'Téléphone'},{id:'email',enabled:true,severity:'information',labelFr:'E-mail'}]};window.PMKConfig={registerModule(){},getConfig:async()=>cfg,subscribe(){},getLanguage:()=> 'fr',mountContextButton(){},elementPicker:{}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'002-verification-coordonnees.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'002-verification-coordonnees.js'),'utf8')});
   await page.waitForSelector('#pmk-patron-renewal-verification');
   assert.equal(await page.locator('[data-severity="blocking"] input').count(),1);
   assert.equal(await page.locator('[data-severity="warning"] input').count(),1);

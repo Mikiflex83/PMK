@@ -3,10 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/bulk-framework-marc-recovery.json');
 
 (async()=>{
-  const source=fs.readFileSync(path.join(ROOT,'141-modif-grille-par-lot.js'),'utf8');
+  const source=fs.readFileSync(path.join(ASSETS,'141-modif-grille-par-lot.js'),'utf8');
   const start=source.indexOf('    function marcStructure(xml)');
   const end=source.indexOf('    async function getMarcXML',start);
   assert(start>=0&&end>start,'fonctions de contrôle MARC absentes');

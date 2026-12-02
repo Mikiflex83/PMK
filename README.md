@@ -58,14 +58,11 @@ Aucune configuration de production ne doit être publiée. Un export peut conten
 
 - [CATALOGUE.md](CATALOGUE.md) : modules, pages et blocs de l’accueil.
 - [`Koha/Plugin/PimpMyKoha.pm`](Koha/Plugin/PimpMyKoha.pm) : point d’entrée du plugin (`Koha::Plugins::Base`), layout attendu par kohaqa / KPZ.
-- Les fichiers JavaScript numérotés à la racine sont les modules (emballés dans le KPZ par le constructeur).
+- [`Koha/Plugin/PimpMyKoha/assets/`](Koha/Plugin/PimpMyKoha/assets/) : modules JavaScript numérotés, pages (`138-pages/`), widgets (`137-widgets/`), guides et SQL — même arborescence que dans le KPZ.
 - [`plugin/`](plugin/) contient le constructeur (`build.py`) et l’empaqueteur.
-- [`138-pages/`](138-pages/) contient les pages internes.
-- [`137-widgets/`](137-widgets/) contient les blocs de l’accueil.
-- [`sql/`](sql/) contient des rapports SQL à créer sur l’installation.
 - [`tests/`](tests/) et [`t/`](t/) contiennent les contrôles.
 - [`dev/migration/`](dev/migration/) contient l’export d’une ancienne installation.
-- [`legacy/`](legacy/) est l’ancien chargeur. Il ne s’installe plus.
+- [`legacy/`](legacy/) : ancien chargeur et copies mortes (`legacy/js-root/`). Ne s’installe plus.
 - [`releases/0.4.0/`](releases/0.4.0/) est une archive. Le paquet actuel est celui de la release 0.5.3.
 - [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md) : procédure kohaqa / KTD pour un relecteur externe.
 

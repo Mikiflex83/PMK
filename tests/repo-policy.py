@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE_SUFFIXES = {'.js', '.cjs', '.mjs', '.pm', '.css', '.html', '.yml', '.yaml'}
 SKIP_DIRS = {'.git', 'node_modules', 'validation'}
 HOST = re.compile(rb'(?i)(?<![\\w.-])(?:[a-z0-9-]+\.)?dracenie\.(?:com|fr)\b')
-CORE = ROOT / '000-pmk-config-firestore.js'
+CORE = ROOT / 'Koha/Plugin/PimpMyKoha/assets/000-pmk-config-firestore.js'
 
 
 def source_files():

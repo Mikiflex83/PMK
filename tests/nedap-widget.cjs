@@ -1,5 +1,6 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),rows=[];
+const {ASSETS}=require('./lib/assets.cjs');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.PMK_CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});try{
  const p=await browser.newPage({locale:'fr-FR'}),requests=[],errors=[];let revision=0,storedKey='',storedRcr='',failSave=false,failCounts=false;
  p.on('pageerror',e=>errors.push(e.message));
@@ -18,7 +19,7 @@ const ROOT=path.resolve(__dirname,'..'),rows=[];
   window.PMKNativeData={createDatabase(){return{}},doc(){},getDoc(){return adapter.read()},setDoc(a,b){return adapter.write(b)},getSession:async()=>({isAdmin:true})};
   window.PMKHomeWidgets={isSuperlibrarian:()=>true,storage:{register:()=>adapter},register:def=>window.widget=def};window.PMKConfig={confirmAction:async()=>true};sessionStorage.setItem('nfAdminUnlocked','1');
  });
- await p.addScriptTag({content:fs.readFileSync(path.join(ROOT,'137-widgets/137-widget-frequency-nedap.js'),'utf8')});await p.evaluate(()=>widget.mount(document.getElementById('mount')));
+ await p.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'137-widgets/137-widget-frequency-nedap.js'),'utf8')});await p.evaluate(()=>widget.mount(document.getElementById('mount')));
  await p.locator('#nf-admin-trigger').click();await p.waitForFunction(()=>document.querySelector('#nf-relay-status').textContent.includes('Aucune'));
  assert.equal(await p.locator('#nf-cfg-mode').inputValue(),'koha');assert.equal(await p.locator('#nf-cfg-worker').inputValue(),'https://worker.example.invalid');
  await p.locator('#nf-cfg-api-key').fill('PMKTEST-SECRET-NOT-REAL');

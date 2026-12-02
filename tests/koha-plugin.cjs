@@ -41,7 +41,7 @@ async function put(context,key,data,revision,header=true){
  await check('Real Koha: plugin loads all declared scripts from bundled resources',async()=>{
   assert.equal(await admin.page.evaluate(()=>PMKConfigNativeStorage.kind),'koha');
   const metadata=await admin.context.request.get(base+'/api/v1/contrib/pmk/static/manifest.json');assert.equal(metadata.status(),200);
-  const manifest=await metadata.json();const original=fs.readFileSync(root+'/138-pages/138-page-authorities.js');
+  const manifest=await metadata.json();const original=fs.readFileSync(root+'/Koha/Plugin/PimpMyKoha/assets/138-pages/138-page-authorities.js');
   assert.equal(await admin.page.evaluate(()=>PMKPlugin.loaded.length),manifest.scripts.length);
   const actual=await admin.context.request.get(base+'/api/v1/contrib/pmk/static/assets/138-pages/138-page-authorities.js');
   assert.deepEqual(await actual.body(),original);assert(manifest.scripts.length>0);

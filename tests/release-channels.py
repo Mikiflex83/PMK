@@ -30,7 +30,7 @@ ASSETS = {
 
 
 def caution_ids():
-    text = (ROOT / '138-pages-manager.js').read_text(encoding='utf-8')
+    text = (ROOT / 'Koha/Plugin/PimpMyKoha/assets/138-pages-manager.js').read_text(encoding='utf-8')
     found = set()
     for match in re.finditer(r'"id": "([^"]+)"([\s\S]*?)\n    \}', text):
         if '"caution": true' in match.group(2):

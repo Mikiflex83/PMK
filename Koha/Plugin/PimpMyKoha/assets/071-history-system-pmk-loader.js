@@ -15,7 +15,7 @@
     window.__PMK071_HISTORY_LOADER__ = true;
 
     const MODULE_ID = "recent-history";
-    const SCRIPT_URL = (window.PMKPlugin?.assetUrl ? window.PMKPlugin.assetUrl("071-history-system.js") : "/public/koha-scripts/071-history-system.js");
+    const SCRIPT_URL = (window.PMKModuleLoader?.assetUrl || function (file, fallback) { return (window.PMKPlugin?.assetUrl ? window.PMKPlugin.assetUrl(file) : fallback); })("071-history-system.js", "/public/koha-scripts/071-history-system.js");
     const SCRIPT_ID = "pmk-071-history-runtime";
     const DISABLED_CLASS = "pmk-071-disabled";
     const STYLE_ID = "pmk-071-disabled-style";
@@ -27,11 +27,14 @@
         return !!(window.KOHA_HISTORY && typeof window.KOHA_HISTORY.open === "function") || typeof window.openNav === "function";
     }
     function installMask() {
-        if (document.getElementById(STYLE_ID)) return;
-        const style = document.createElement("style");
-        style.id = STYLE_ID;
-        style.textContent = `html.${DISABLED_CLASS} #customSidebar, html.${DISABLED_CLASS} #bottomActionBar #historique { display:none !important; }`;
-        document.head.appendChild(style);
+        const css = `html.${DISABLED_CLASS} #customSidebar, html.${DISABLED_CLASS} #bottomActionBar #historique { display:none !important; }`;
+        if (window.PMKModuleLoader) window.PMKModuleLoader.ensureStyle(STYLE_ID, css);
+        else if (!document.getElementById(STYLE_ID)) {
+            const style = document.createElement("style");
+            style.id = STYLE_ID;
+            style.textContent = css;
+            document.head.appendChild(style);
+        }
     }
     function closePanel() {
         try {
@@ -56,9 +59,11 @@
         } catch (_) {}
     }
     function existingScript() {
+        if (window.PMKModuleLoader) return window.PMKModuleLoader.findScript(SCRIPT_ID, /(?:^|\/)071-history-system\.js(?:\?|$)/);
         return document.getElementById(SCRIPT_ID) || Array.from(document.scripts || []).find(function (s) { return /(?:^|\/)071-history-system\.js(?:\?|$)/.test(String(s.src || "")); }) || null;
     }
     function waitRuntime(timeout) {
+        if (window.PMKModuleLoader) return window.PMKModuleLoader.waitUntil(runtimeReady, timeout);
         return new Promise(function (resolve) {
             if (runtimeReady()) return resolve(true);
             const start = Date.now();

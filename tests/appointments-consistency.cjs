@@ -3,14 +3,15 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/appointments-consistency.json');
 
 (async()=>{
   let definition=null,pageSource='';
   const sandbox={window:{PMKPages:{register:value=>{definition=value;}}}};sandbox.window.window=sandbox.window;
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT,'138-pages/138-page-appointments.js'),'utf8'),sandbox,{filename:'138-page-appointments.js'});
+  vm.runInNewContext(fs.readFileSync(path.join(ASSETS,'138-pages/138-page-appointments.js'),'utf8'),sandbox,{filename:'138-page-appointments.js'});
   await definition.mount({}, {mountLegacyHtml:async(_container,value)=>{pageSource=value;}});
-  const widgetSource=fs.readFileSync(path.join(ROOT,'137-widgets/137-widget-doodle-koha.js'),'utf8');
+  const widgetSource=fs.readFileSync(path.join(ASSETS,'137-widgets/137-widget-doodle-koha.js'),'utf8');
   const checks={
     pageBookingTransaction:pageSource.includes('await runTransaction(db, async tx =>')&&pageSource.includes('const slotSnap = await tx.get(slotRef)')&&pageSource.includes('const existingBooking = await tx.get(bookingRef)'),
     pageLiveCapacity:pageSource.includes('Number(slotSnap.data().confirmedCount || 0) >= Number(slotSnap.data().capacity || 1)'),

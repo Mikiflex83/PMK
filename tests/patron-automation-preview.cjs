@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -12,7 +13,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/members/memberentry.pl?op=add_form');
   await page.evaluate(()=>{window.PMKConfig={definition:null,registerModule(def){this.definition=def;},getConfig:async()=>({enabled:false}),subscribe(){},getLanguage:()=> 'fr'};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'057-member-pages-utils.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'057-member-pages-utils.js'),'utf8')});
   await page.waitForFunction(()=>window.PMKConfig.definition);
   const result=await page.evaluate(()=>{
    const before=Array.from(document.querySelectorAll('input,select')).map(n=>({id:n.id,value:n.value,checked:n.checked,selectedIndex:n.selectedIndex}));

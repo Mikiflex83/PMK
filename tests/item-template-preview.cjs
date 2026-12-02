@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT = path.join(ROOT, 'tests/validation/item-template-preview.json');
 
 (async () => {
@@ -15,7 +16,7 @@ const OUT = path.join(ROOT, 'tests/validation/item-template-preview.json');
     window.__confirmation = null;
     window.PMKConfig = {registerModule(){},getConfig(){return Promise.resolve(cfg)},subscribe(){},getLanguage(){return 'fr'},confirmAction(options){window.__confirmation=structuredClone(options);return Promise.resolve(false)}};
   });
-  await page.addScriptTag({path:path.join(ROOT,'102-batchmod-mediabus-buttons.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'102-batchmod-mediabus-buttons.js')});
   await page.getByRole('button',{name:'Préparer',exact:true}).click();
   await page.waitForFunction(()=>window.__confirmation);
   const result = await page.evaluate(() => ({message:window.__confirmation.message, home:document.querySelector('[name="items.homebranch"]').value, location:document.querySelector('[name="items.location"]').value, preview:PMKItemTemplateButtons.previewModel(PMKItemTemplateButtons.getConfig().models[0])}));

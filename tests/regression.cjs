@@ -1,7 +1,8 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('fs');
-const root=require('node:path').resolve(__dirname,'..')+'/';
+const {ROOT,ASSETS,resolveAsset,readAsset,assetExists}=require('./lib/assets.cjs');
+const root=ROOT+'/';
 let browser;
 const passes=[];
 async function fixture(path,body='',configs={},core=false){
@@ -11,7 +12,7 @@ async function fixture(path,body='',configs={},core=false){
   const url=new URL(route.request().url());
   if(url.hostname!=='pmk.test')return route.abort();
   const relative=url.pathname.split('/public/koha-scripts/')[1];
-  if(relative&&fs.existsSync(root+relative))return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(root+relative)});
+  if(relative&&assetExists(relative))return route.fulfill({contentType:'application/javascript',body:readAsset(relative)});
   if(route.request().isNavigationRequest())return route.fulfill({contentType:'text/html; charset=utf-8',body:'<html lang="fr"><head><meta charset="utf-8"></head><body><span class="loggedinusername is_superlibrarian">Admin</span>'+body+'</body></html>'});
   return route.fulfill({contentType:'application/json',body:'[]'});
  });
@@ -40,10 +41,10 @@ async function fixture(path,body='',configs={},core=false){
    services:{register:()=>{},get:()=>null},visualEditor:{register:()=>{}},
   };
  },configs);
- if(core){await page.evaluate(()=>delete window.PMKConfig);let source=fs.readFileSync(root+'000-pmk-config-firestore.js','utf8').replace('window.PMKConfig = {','window.__defs = modules; window.PMKConfig = {');await page.addScriptTag({content:source});for(const helper of ['000-pmk-dates.js','000-pmk-workbench.js'])await page.addScriptTag({content:fs.readFileSync(root+helper,'utf8')});}
+ if(core){await page.evaluate(()=>delete window.PMKConfig);let source=readAsset('000-pmk-config-firestore.js').replace('window.PMKConfig = {','window.__defs = modules; window.PMKConfig = {');await page.addScriptTag({content:source});for(const helper of ['000-pmk-dates.js','000-pmk-workbench.js'])await page.addScriptTag({content:readAsset(helper)});}
  return page;
 }
-async function load(page,file){await page.addScriptTag({content:fs.readFileSync(root+file,'utf8')+'\n//# sourceURL='+file});}
+async function load(page,file){await page.addScriptTag({content:readAsset(file)+'\n//# sourceURL='+file});}
 async function check(name,fn){if(process.env.PMK_TEST_FILTER&&!name.includes(process.env.PMK_TEST_FILTER))return;try{await fn();passes.push(name);console.log('PASS '+name);}catch(e){console.error('FAIL '+name);throw e;}}
 (async()=>{
  browser=await chromium.launch({executablePath:process.env.PMK_CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -450,7 +451,7 @@ async function check(name,fn){if(process.env.PMK_TEST_FILTER&&!name.includes(pro
   const legacy=await p.evaluate(()=>PMK129SearchResults.getStatisticsUrl(123));const legacyUrl=new URL(legacy,'http://pmk.test');assert.equal(legacyUrl.searchParams.get('id'),'4537');assert.equal(legacyUrl.searchParams.getAll('param_name').length,13);assert(legacyUrl.searchParams.getAll('param_name').includes('Numéro exemplaire'));
   await p.evaluate(async()=>{const c=await PMKConfig.getConfig('search-results-master');c.reports.statisticsReportId=999;c.reports.statisticsReportFormat='standard';await PMKConfig.saveConfig('search-results-master',c)});
   const standard=new URL(await p.evaluate(()=>PMK129SearchResults.getStatisticsUrl(123)),'http://pmk.test');assert.equal(standard.searchParams.get('id'),'999');assert.deepEqual(standard.searchParams.getAll('param_name'),['Numéro exemplaire']);assert.deepEqual(standard.searchParams.getAll('sql_params'),['123']);
-  const sql=await p.evaluate(()=>PMK129SearchResults.getConfig().reports.statisticsReportSql);assert.equal(sql.replace(/\r/g,'').trim(),fs.readFileSync(root+'sql/129-statistiques-prets-exemplaire.sql','utf8').replace(/\r/g,'').trim());assert.equal((sql.match(/<<Numéro exemplaire>>/g)||[]).length,1);
+  const sql=await p.evaluate(()=>PMK129SearchResults.getConfig().reports.statisticsReportSql);assert.equal(sql.replace(/\r/g,'').trim(),fs.readFileSync(resolveAsset('sql/129-statistiques-prets-exemplaire.sql'),'utf8').replace(/\r/g,'').trim());assert.equal((sql.match(/<<Numéro exemplaire>>/g)||[]).length,1);
   assert(!p.errors.length,p.errors.join('\n'));await p.close();
  });
  await check('Catalogue refresh: statistics SQL counts preserved history without multiplying checkouts',async()=>{
@@ -462,7 +463,7 @@ db.executescript("CREATE TABLE items(itemnumber INTEGER, barcode TEXT, biblionum
 result=db.execute(sql).fetchone()
 empty=db.execute(sql.replace('i.itemnumber = 1','i.itemnumber = 3')).fetchall()
 print(json.dumps({'row':result,'empty':empty}))`;
-  const sqlPath=root+'sql/129-statistiques-prets-exemplaire.sql';
+  const sqlPath=resolveAsset('sql/129-statistiques-prets-exemplaire.sql');
   let raw;
   try { raw=execFileSync('python3',['-c',program,sqlPath],{encoding:'utf8'}); }
   catch (error) {
@@ -504,7 +505,7 @@ print(json.dumps({'row':result,'empty':empty}))`;
   assert(defs['loan-history-timeline'].fields.some(f=>f.key==='transferReportSql'&&f.type==='readonly'&&f.showInSimple));
   assert(!defs['copy-actions'].fields.some(f=>f.label?.fr==='Chargement dynamique'||f.key==='feedbackPlacement'));
   assert.equal(defs['attendance-mediabus-mini'].name.fr,'Compteur de fréquentation');
-  const sql=await p.evaluate(()=>PMKConfig.getDefinition('loan-history-timeline').defaults.transferReportSql);assert.equal(sql.replace(/\r/g,'').trim(),fs.readFileSync(root+'sql/008-historique-transferts.sql','utf8').replace(/\r/g,'').trim());
+  const sql=await p.evaluate(()=>PMKConfig.getDefinition('loan-history-timeline').defaults.transferReportSql);assert.equal(sql.replace(/\r/g,'').trim(),fs.readFileSync(resolveAsset('sql/008-historique-transferts.sql'),'utf8').replace(/\r/g,'').trim());
   await p.evaluate(async()=>{const c=await PMKConfig.getConfig('loan-history-timeline');c.showTransfers=true;await PMKConfig.saveConfig('loan-history-timeline',c);await PMKConfig.openAdmin('loan-history-timeline')});
   assert(await p.locator('.pmk-code-value').isVisible());assert(await p.locator('.pmk-readonly-actions button').isVisible());
   assert(!p.errors.length,p.errors.join('\n'));await p.close();
@@ -684,7 +685,7 @@ print(json.dumps({'row':result,'empty':empty}))`;
     delete window.PMKConfig;
     sessionStorage.setItem('pmk-common-element-picker-v1',JSON.stringify({moduleId:'bibliographic-markers',targetUrl:location.pathname,fieldPath:['sourceSelector'],draft:{enabled:false,pagePath:location.pathname,sourceSelector:'#old',destinationSelector:'#new-source',rules:[],custom:{mustSurvive:42}},persistAfterPick:false,startedAt:Date.now()}));
   });
-  const source=fs.readFileSync(root+'000-pmk-config-firestore.js','utf8');await p.addScriptTag({content:source});
+  const source=fs.readFileSync(resolveAsset('000-pmk-config-firestore.js'),'utf8');await p.addScriptTag({content:source});
   await p.waitForSelector('#pmk-common-element-picker-banner');await p.locator('#new-source').click();
   await p.waitForSelector('#pmk-config-overlay.pmk-open');await p.waitForFunction(()=>document.querySelector('.pmk-config-main')?.textContent.includes('#new-source') || [...document.querySelectorAll('.pmk-config-main input')].some(input=>input.value==='#new-source'));
   assert.deepEqual(await p.evaluate(()=>__writes),[]);
@@ -699,7 +700,7 @@ print(json.dumps({'row':result,'empty':empty}))`;
   assert.equal(await p.evaluate(()=>document.querySelector(__chosen.selector)?.tagName),'BUTTON');assert.deepEqual(await p.evaluate(()=>__writes),[]);assert(!p.errors.length,p.errors.join('\n'));await p.close();
  });
  await check('Request audit: movements uses its configured report ID, supports zero and updates live',async()=>{
-  const p=await fixture('/cgi-bin/koha/catalogue/detail.pl?biblionumber=10','',{'document-movements':{reportId:8123,custom:{keep:9}}},true);const ids=[];await p.route('**/cgi-bin/koha/svc/report?**',route=>{ids.push(new URL(route.request().url()).searchParams.get('id'));return route.fulfill({contentType:'application/json',body:'[]'})});await p.addScriptTag({content:fs.readFileSync(root+'130-mouvements-documents.js','utf8').replace('async function loadTransfers(biblioId) {','window.__auditLoadTransfers=loadTransfers;\nasync function loadTransfers(biblioId) {')});await load(p,'008-issuehistory-timeline.js');await p.evaluate(()=>PMK130ConfigReady);
+  const p=await fixture('/cgi-bin/koha/catalogue/detail.pl?biblionumber=10','',{'document-movements':{reportId:8123,custom:{keep:9}}},true);const ids=[];await p.route('**/cgi-bin/koha/svc/report?**',route=>{ids.push(new URL(route.request().url()).searchParams.get('id'));return route.fulfill({contentType:'application/json',body:'[]'})});await p.addScriptTag({content:fs.readFileSync(resolveAsset('130-mouvements-documents.js'),'utf8').replace('async function loadTransfers(biblioId) {','window.__auditLoadTransfers=loadTransfers;\nasync function loadTransfers(biblioId) {')});await load(p,'008-issuehistory-timeline.js');await p.evaluate(()=>PMK130ConfigReady);
   assert.equal(await p.evaluate(()=>PMK130GetReportId()),8123);await p.evaluate(()=>__auditLoadTransfers(10));assert.deepEqual(ids,['8123']);
   const result=await p.evaluate(async()=>{
    const walk=fields=>fields.flatMap(f=>[f,...(f.fields?walk(f.fields):[])]);

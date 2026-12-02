@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -13,7 +14,7 @@ const rows=[];
  try{
   await page.goto('http://pmk.test/cgi-bin/koha/catalogue/detail.pl?biblionumber=1');
   await page.evaluate(()=>{const cfg={enabled:true,exactMatch:true,lastSearch:{enabled:true,blink:false},remembered:{enabled:true,blink:false,retentionHours:24}};window.PMKConfig={definition:null,registerModule(def){this.definition=def;},getConfig:async()=>cfg,subscribe(){}};});
-  await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'068-blinking-barcode.js'),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'068-blinking-barcode.js'),'utf8')});
   await page.waitForSelector('.pmk068-remembered');
   assert.equal(await page.locator('.pmk068-remembered').count(),1,'a barcode embedded in a longer identifier is not highlighted');
   assert.match(await page.locator('.pmk068-remembered').getAttribute('title'),/Recherche test/);

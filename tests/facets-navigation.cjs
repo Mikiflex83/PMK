@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const rows=[];
 let browser;
 
@@ -15,7 +16,7 @@ async function fixture(url,body,viewport={width:1280,height:800}){
   : route.fulfill({contentType:'application/json',body:'[]'}));
  await page.goto('http://pmk.test'+url);
  await page.evaluate(()=>{window.PMKConfig={getLanguage:()=> 'fr',getConfig:async()=>({recalculateActiveFacets:false}),subscribe:()=>()=>{},mountContextButton(){}};});
- await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'055-facets-drawer.js'),'utf8')});
+ await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'055-facets-drawer.js'),'utf8')});
  await page.waitForSelector('.pmk055-facet-toggle');
  return page;
 }
@@ -59,7 +60,7 @@ async function check(name,fn){
    await page.route('**/*',route=>route.request().isNavigationRequest()?route.fulfill({contentType:'text/html; charset=utf-8',body:'<html lang="fr"><body>'+facets+results+'</body></html>'}):route.fulfill({json:[]}));
    await page.goto('http://pmk.test/cgi-bin/koha/catalogue/search.pl?q=book');
    await page.evaluate(()=>{sessionStorage.setItem('pmk055:local-availability','1');window.PMKConfig={getLanguage:()=> 'fr',getConfig:async()=>({recalculateActiveFacets:false,quickFilters:{local:{enabled:true,resultDisplay:'dimmed',persistAcrossPages:true}}}),subscribe:()=>()=>{},mountContextButton(){}};});
-   await page.addScriptTag({content:fs.readFileSync(path.join(ROOT,'055-facets-drawer.js'),'utf8')});
+   await page.addScriptTag({content:fs.readFileSync(path.join(ASSETS,'055-facets-drawer.js'),'utf8')});
    await page.waitForFunction(()=>document.querySelector('#row2').classList.contains('pmk055-local-availability-dimmed'));
    const sizes=await page.evaluate(()=>({root:[document.querySelector('#search-facets').scrollWidth,document.querySelector('#search-facets').clientWidth],buttons:[...document.querySelectorAll('.pmk055-actions-buttons .btn,#pmk-search-quick-filters button')].map(node=>[node.getBoundingClientRect().left,node.getBoundingClientRect().right])}));
    assert(sizes.root[0]<=sizes.root[1]+1);assert(sizes.buttons.every(([left,right])=>left>=0&&right<=360));

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
+const {ASSETS}=require('./lib/assets.cjs');
 const OUT=path.join(ROOT,'tests/validation/legacy-interface-diagnostics.json');
 
 (async()=>{
@@ -22,7 +23,7 @@ const OUT=path.join(ROOT,'tests/validation/legacy-interface-diagnostics.json');
     window.__definition=null;window.__submitted=false;document.querySelector('#f').addEventListener('submit',event=>{event.preventDefault();__submitted=true;});
     window.PMKConfig={registerModule:d=>(__definition=d),getConfig:async()=>structuredClone(__definition.defaults),elementPicker:{pickForConfig:async()=>null}};
   });
-  await page.addScriptTag({path:path.join(ROOT,'000-pmk-settings-legacy.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'000-pmk-settings-legacy.js')});
   const diagnostics=await page.evaluate(()=>{
     const schedule=PMKLegacyOptions.diagnostics.scheduleRows('');
     const targets=PMKLegacyOptions.diagnostics.targetDiagnostics(__definition.defaults);
@@ -45,7 +46,7 @@ const OUT=path.join(ROOT,'tests/validation/legacy-interface-diagnostics.json');
     window.Quagga={stop(){},offDetected(){},init(config,callback){window.__quaggaConfig=config;callback(null);},start(){},onDetected(callback){window.__detected=callback;}};
     window.__events=[];for(const type of ['input','change','blur'])document.querySelector('#barcode').addEventListener(type,()=>__events.push(type));
   });
-  await page.addScriptTag({path:path.join(ROOT,'112-responsive.js')});
+  await page.addScriptTag({path:path.join(ASSETS,'112-responsive.js')});
   await page.waitForSelector('#barcode + .quagga-btn');
   await page.locator('#barcode + .quagga-btn').click();
   await page.waitForFunction(()=>typeof window.__detected==='function');
