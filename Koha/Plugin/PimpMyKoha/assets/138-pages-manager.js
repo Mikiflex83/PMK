@@ -21,6 +21,68 @@
     const ROUTE_PARAM = 'pmk_page';
     const HUB_ID = 'hub';
 
+    // Local HTML helpers: tests (and some entry paths) load this file without escape.js.
+    // Prefer shared PMKEscape when present; otherwise provide no-unsanitized-compatible fallbacks.
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    };
+    const escapeHTML = (typeof window.escapeHTML === 'function') ? window.escapeHTML : function (strings) {
+        var out = '';
+        var values = Array.prototype.slice.call(arguments, 1);
+        for (var i = 0; i < strings.length; i++) {
+            out += strings[i];
+            if (i < values.length) out += escapeHtml(values[i]);
+        }
+        return out;
+    };
+    const pmkSetHTML = (typeof window.pmkSetHTML === 'function') ? window.pmkSetHTML : function (node, html) {
+        if (!node) return node;
+        var doc = new DOMParser().parseFromString(
+            String(html === undefined || html === null ? '' : html),
+            'text/html'
+        );
+        var scripts = [];
+        var scriptNodes = doc.querySelectorAll('script');
+        for (var s = 0; s < scriptNodes.length; s++) {
+            var script = scriptNodes[s];
+            var attrs = [];
+            for (var a = 0; a < script.attributes.length; a++) {
+                attrs.push([script.attributes[a].name, script.attributes[a].value]);
+            }
+            scripts.push({ attrs: attrs, text: script.textContent || '' });
+            script.parentNode.removeChild(script);
+        }
+        while (node.firstChild) node.removeChild(node.firstChild);
+        var children = Array.prototype.slice.call(doc.body.childNodes);
+        for (var i = 0; i < children.length; i++) {
+            node.appendChild(node.ownerDocument.importNode(children[i], true));
+        }
+        for (var j = 0; j < scripts.length; j++) {
+            var el = node.ownerDocument.createElement('script');
+            el.setAttribute('type', 'application/pmk-pending-script');
+            for (var k = 0; k < scripts[j].attrs.length; k++) {
+                var attrName = scripts[j].attrs[k][0];
+                var attrValue = scripts[j].attrs[k][1];
+                if (attrName === 'type') el.setAttribute('data-pmk-script-type', attrValue);
+                else el.setAttribute(attrName, attrValue);
+            }
+            if (!el.getAttribute('src')) el.textContent = scripts[j].text;
+            node.appendChild(el);
+        }
+        return node;
+    };
+    if (!window.escapeHtml) window.escapeHtml = escapeHtml;
+    if (!window.escapeHTML) window.escapeHTML = escapeHTML;
+    if (!window.pmkSetHTML) window.pmkSetHTML = pmkSetHTML;
+    if (!window.PMKEscape) {
+        window.PMKEscape = { escapeHtml: escapeHtml, escapeHTML: escapeHTML, setHTML: pmkSetHTML };
+    }
+
     // Marque immédiatement les routes virtuelles et canonicalise les anciennes URL.
     const initialParams = new URLSearchParams(window.location.search);
     let initialRoute = initialParams.get(ROUTE_PARAM);
@@ -414,13 +476,18 @@
         document.title='Pages & outils internes — Koha';
     }
 
-    function escapeHtml(v) { return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
     async function executeScript(oldScript, context) {
         if(context?.signal.aborted)return;
         return new Promise((resolve,reject)=>{
             const script=document.createElement('script');
-            Array.from(oldScript.attributes || []).forEach(attr=>script.setAttribute(attr.name,attr.value));
+            Array.from(oldScript.attributes || []).forEach(attr=>{
+                if(attr.name==='type' && attr.value==='application/pmk-pending-script')return;
+                if(attr.name==='data-pmk-script-type'){
+                    if(attr.value)script.setAttribute('type',attr.value);
+                    return;
+                }
+                script.setAttribute(attr.name,attr.value);
+            });
             const token='pmk138-script-'+(++scriptSequence);
             const sourceName=token+'.js';
             let finished=false;

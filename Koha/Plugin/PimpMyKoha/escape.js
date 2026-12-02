@@ -36,15 +36,44 @@
 
     // Assign pre-built HTML via DOMParser (no innerHTML sink). Callers must still
     // escape untrusted values when composing the string (escapeHtml / escapeHTML).
+    // Scripts are recreated in the destination document: adopting <script> nodes
+    // from a DOMParser document clears their text in Chromium.
     function setHTML(node, html) {
         if (!node) return node;
         var doc = new DOMParser().parseFromString(
             String(html === undefined || html === null ? '' : html),
             'text/html'
         );
-        var nodes = Array.prototype.slice.call(doc.body.childNodes);
+        var scripts = [];
+        var scriptNodes = doc.querySelectorAll('script');
+        for (var s = 0; s < scriptNodes.length; s++) {
+            var script = scriptNodes[s];
+            var attrs = [];
+            for (var a = 0; a < script.attributes.length; a++) {
+                attrs.push([script.attributes[a].name, script.attributes[a].value]);
+            }
+            scripts.push({ attrs: attrs, text: script.textContent || '' });
+            script.parentNode.removeChild(script);
+        }
         while (node.firstChild) node.removeChild(node.firstChild);
-        for (var i = 0; i < nodes.length; i++) node.appendChild(nodes[i]);
+        var children = Array.prototype.slice.call(doc.body.childNodes);
+        for (var i = 0; i < children.length; i++) {
+            node.appendChild(node.ownerDocument.importNode(children[i], true));
+        }
+        for (var j = 0; j < scripts.length; j++) {
+            var el = node.ownerDocument.createElement('script');
+            // Keep parity with Element#innerHTML: inserted scripts must not run
+            // until a caller rebuilds them (see 138 executeScript).
+            el.setAttribute('type', 'application/pmk-pending-script');
+            for (var k = 0; k < scripts[j].attrs.length; k++) {
+                var attrName = scripts[j].attrs[k][0];
+                var attrValue = scripts[j].attrs[k][1];
+                if (attrName === 'type') el.setAttribute('data-pmk-script-type', attrValue);
+                else el.setAttribute(attrName, attrValue);
+            }
+            if (!el.getAttribute('src')) el.textContent = scripts[j].text;
+            node.appendChild(el);
+        }
         return node;
     }
 
