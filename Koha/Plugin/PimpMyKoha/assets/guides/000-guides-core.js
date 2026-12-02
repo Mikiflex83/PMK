@@ -53,6 +53,9 @@
     }
 
     function esc(v) {
+        if (window.PMKEscape && typeof window.PMKEscape.escapeHtml === 'function') {
+            return window.PMKEscape.escapeHtml(text(v));
+        }
         return text(v)
             .replaceAll('&', '&amp;')
             .replaceAll('<', '&lt;')

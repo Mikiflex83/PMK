@@ -582,14 +582,14 @@
     } catch (_) {}
   }
 
-  function escapeHtml(str) {
-    return String(str || '')
+  const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (str) {
+    return String(str === undefined || str === null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+      .replace(/'/g, '&#039;');
+  };
 
   function extractPrintData(record, addressBlock) {
     if (activePrintData) return activePrintData;

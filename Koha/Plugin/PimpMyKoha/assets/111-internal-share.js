@@ -325,11 +325,11 @@
         return norm(value).replace(/\s+/g, '-').replace(/[^a-z0-9_.-]/g, '').slice(0, 120);
     }
 
-    function esc(value) {
+    const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
-            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch];
+            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[ch];
         });
-    }
+    };
 
     function safeInternalUrl(value) {
         try {

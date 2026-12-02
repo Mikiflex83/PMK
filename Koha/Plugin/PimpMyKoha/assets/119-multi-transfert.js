@@ -136,13 +136,14 @@
         return !!item && typeof item.external_id === "string" && item.external_id === barcode;
     }
 
-    function escapeHtml(str) {
-        return String(str == null ? "" : str)
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (str) {
+        return String(str === undefined || str === null ? "" : str)
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-    }
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    };
 
     function itemLinkHtml(barcode, itemId) {
         var safeBarcode = escapeHtml(barcode);
@@ -1253,6 +1254,9 @@
     /* ------------------------------------------------------------------ */
 
     function apiGet(url) {
+        if (window.PMKHttp && typeof window.PMKHttp.getJson === "function") {
+            return window.PMKHttp.getJson(url, { errorLabel: "HTTP" });
+        }
         return fetch(url, {
             headers: { Accept: "application/json" },
             credentials: "same-origin"

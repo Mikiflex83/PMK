@@ -120,12 +120,18 @@ ORDER BY branchcode, rule_type, year, month, day, weekday`;
         d.setDate(d.getDate() + n);
         return d;
     }
-    function escapeHtml(value) {
-        return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
-            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c];
-        });
-    }
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    };
     async function getJson(url) {
+        if (window.PMKHttp && typeof window.PMKHttp.getJson === "function") {
+            return window.PMKHttp.getJson(url);
+        }
         const response = await fetch(url.toString(), {
             method: "GET", credentials: "same-origin", headers: { Accept: "application/json" }
         });

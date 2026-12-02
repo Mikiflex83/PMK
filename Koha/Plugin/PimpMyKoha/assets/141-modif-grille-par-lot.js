@@ -60,14 +60,14 @@
         return Array.from(root.querySelectorAll(sel));
     }
 
-    function esc(v) {
-        return String(v ?? "")
+    const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (v) {
+        return String(v === undefined || v === null ? "" : v)
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
-    }
+    };
 
     function normalizeText(v) {
         return String(v ?? "").replace(/\s+/g, " ").trim();

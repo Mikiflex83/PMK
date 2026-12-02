@@ -763,6 +763,18 @@ LIMIT 500`;
     async function fetchJson(url, options) {
         const opts = options || {};
         return queueRequest(async function () {
+            if (window.PMKHttp && typeof window.PMKHttp.getJson === "function") {
+                try {
+                    return await window.PMKHttp.getJson(url, {
+                        timeout: 15000,
+                        withResponse: true,
+                        headers: opts.headers || {}
+                    });
+                } catch (error) {
+                    if (error && error.status) throw Object.assign(new Error("koha_api_error"), { status: error.status });
+                    throw error;
+                }
+            }
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 15000);
             try {

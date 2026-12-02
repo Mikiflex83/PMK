@@ -49,6 +49,42 @@ async function check(name,fn){if(process.env.PMK_TEST_FILTER&&!name.includes(pro
 (async()=>{
  browser=await chromium.launch({executablePath:process.env.PMK_CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
+ await check('Shared helpers: escape ownership, PMKHttp JSON and module-loader script dedupe',async()=>{
+  const p=await fixture('/cgi-bin/koha/mainpage.pl','',{},false);
+  await p.route('**/ok.js',route=>route.fulfill({contentType:'application/javascript',body:'window.__PMK_HELPER_SCRIPT__=(window.__PMK_HELPER_SCRIPT__||0)+1;'}));
+  await p.route('**/api/v1/ping',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})}));
+  await p.addScriptTag({content:fs.readFileSync(root+'Koha/Plugin/PimpMyKoha/escape.js','utf8')});
+  const escapeSrc=await p.evaluate(()=>PMKEscape.escapeHtml.toString());
+  await load(p,'000-pmk-http.js');
+  await load(p,'000-pmk-module-loader.js');
+  await p.evaluate(()=>delete window.PMKConfig);
+  await load(p,'000-pmk-config-firestore.js');
+  const probe=await p.evaluate(async(before)=>{
+   const sample=PMKEscape.escapeHtml('<x>\'&');
+   const tagged=escapeHTML`a${'<b>'}c`;
+   const json=await PMKHttp.getJson('/api/v1/ping',{withResponse:true});
+   const first=await PMKModuleLoader.loadScript({url:'http://pmk.test/ok.js',reject:true,loadedAttr:'pmkTestLoaded',loadingAttr:'pmkTestLoading'});
+   const second=await PMKModuleLoader.loadScript({url:'http://pmk.test/ok.js',reject:true,loadedAttr:'pmkTestLoaded',loadingAttr:'pmkTestLoading'});
+   return {
+    sample,
+    tagged,
+    json:json.data,
+    sameNode:first===second,
+    runs:window.__PMK_HELPER_SCRIPT__,
+    loaded:first.dataset.pmkTestLoaded,
+    escapeKept:PMKEscape.escapeHtml.toString()===before
+   };
+  }, escapeSrc);
+  assert.equal(probe.sample,'&lt;x&gt;&#039;&amp;');
+  assert.equal(probe.tagged,'a&lt;b&gt;c');
+  assert.deepEqual(probe.json,{ok:true});
+  assert.equal(probe.sameNode,true);
+  assert.equal(probe.runs,1);
+  assert.equal(probe.loaded,'1');
+  assert.equal(probe.escapeKept,true);
+  assert(!p.errors.length,p.errors.join('\n'));
+  await p.close();
+ });
  await check('Common admin: single activation, useful advanced settings, existing values preserved',async()=>{
   const seed={'patron-age-display':{enabled:true,format:'years_months_days',language:'en',parentheses:false,additionalPaths:'/cgi-bin/koha/members/boraccount.pl'},'relative-dates':{enabled:true,display:{className:'custom-age',pastPrefixFr:'depuis '},rules:[{id:'saved',enabled:true,targetMode:'element',pagePath:'/cgi-bin/koha/mainpage.pl',selector:'#old',separator:' / '}]}};
   const p=await fixture('/cgi-bin/koha/mainpage.pl','<p id="old">01/01/2020</p>',seed,true);

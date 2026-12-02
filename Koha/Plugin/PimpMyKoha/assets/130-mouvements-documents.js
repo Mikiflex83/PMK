@@ -64,6 +64,285 @@
  * Chaque module reste strictement limité à sa page.
  ******************************************************************/
 
+/******************************************************************
+ * Helpers partagés detail.pl / search.pl (corps d’origine).
+ * movementDirection / routeVisual / UIs restent locaux.
+ ******************************************************************/
+(() => {
+"use strict";
+if (window.PMK130Helpers) return;
+
+const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || ((value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+}[m])));
+
+const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
+
+function parseDate(value) {
+    if (!value) return null;
+    if (window.PMKDates && typeof window.PMKDates.parse === "function") {
+        const parsed = window.PMKDates.parse(value);
+        if (parsed) return parsed;
+    }
+    const raw = String(value).trim();
+    if (!raw) return null;
+
+    if (/^\d{2}\/\d{2}\/\d{4}/.test(raw)) {
+        const [d, m, y] = raw.slice(0, 10).split("/").map(Number);
+        const time = raw.match(/(\d{2}):(\d{2})/);
+        return new Date(y, m - 1, d, time ? Number(time[1]) : 0, time ? Number(time[2]) : 0);
+    }
+
+    const d = new Date(raw.replace(" ", "T"));
+    return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function fmtDate(value) {
+    const d = value instanceof Date ? value : parseDate(value);
+    if (!d) return "—";
+    if (window.PMKDates && typeof window.PMKDates.format === "function") {
+        return window.PMKDates.format(d, { locale: "fr-FR", style: "date", empty: "—" });
+    }
+    return new Intl.DateTimeFormat("fr-FR", {
+        day: "2-digit", month: "2-digit", year: "numeric"
+    }).format(d);
+}
+
+function fmtDateTime(value) {
+    const d = value instanceof Date ? value : parseDate(value);
+    if (!d) return "—";
+    if (window.PMKDates && typeof window.PMKDates.format === "function") {
+        return window.PMKDates.format(d, { locale: "fr-FR", style: "datetime", empty: "—" });
+    }
+    return new Intl.DateTimeFormat("fr-FR", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+    }).format(d);
+}
+
+function itemVal(obj, ...keys) {
+    for (const key of keys) {
+        if (obj?.[key] !== undefined && obj[key] !== null && obj[key] !== "") {
+            return obj[key];
+        }
+    }
+    return null;
+}
+
+function transferDate(t) {
+    const values = [t.Arrive_le, t.datearrived, t.Envoye_le, t.datesent,
+        t.Demande_le, t.daterequested, t.Annule_le, t.datecancelled];
+    return values.filter(v => parseDate(v)).sort((a,b) => parseDate(b)-parseDate(a))[0] || "";
+}
+
+function getTransferState(t) {
+    if (parseDate(t.Annule_le || t.datecancelled)) return "cancelled";
+    if (parseDate(t.Arrive_le || t.datearrived)) return "arrived";
+    if (parseDate(t.Envoye_le || t.datesent)) return "sent";
+    if (parseDate(t.Demande_le || t.daterequested)) return "requested";
+    return "unknown";
+}
+
+function transferStatus(t, transfers = []) {
+    const state = getTransferState(t);
+    if(state === "cancelled") return (t.Envoye_le || t.datesent) ? "Annulé après envoi" : "Annulé avant envoi";
+    if(state === "arrived") return "Arrivé";
+    if(state === "sent") return "En transit";
+    if(state !== "requested") return "État non renseigné";
+    const active = transfers.filter(x => ["requested","sent"].includes(getTransferState(x)));
+    const sent = active.some(x => getTransferState(x) === "sent");
+    const requests = active.filter(x => getTransferState(x) === "requested").sort((a,b) =>
+        (parseDate(a.Demande_le || a.daterequested)?.getTime() || 0) - (parseDate(b.Demande_le || b.daterequested)?.getTime() || 0)
+        || Number(a.Transfer_ID || a.transfer_id || 0)-Number(b.Transfer_ID || b.transfer_id || 0));
+    return sent || (requests.length > 1 && requests[0] !== t) ? "Demandé · en file d’attente présumée" : "Demandé, non envoyé";
+}
+
+const TRANSFER_REASON_LABELS = {
+    Manual: ["Transfert manuel", "fa-hand"],
+    StockrotationAdvance: ["Rotation de stock", "fa-rotate"],
+    StockrotationRepatriation: ["Retour de rotation", "fa-rotate-left"],
+    ReturnToHome: ["Retour au site de rattachement", "fa-house"],
+    ReturnToHolding: ["Retour au site de détention", "fa-location-dot"],
+    RotatingCollection: ["Collection tournante", "fa-arrows-rotate"],
+    Reserve: ["Réservation", "fa-bookmark"],
+    LostReserve: ["Réservation sur document perdu", "fa-triangle-exclamation"],
+    CancelReserve: ["Suite à une annulation de réservation", "fa-bookmark"],
+    TransferCancellation: ["Suite à une annulation de transfert", "fa-xmark"],
+    Recall: ["Rappel", "fa-bell"],
+    RecallCancellation: ["Suite à une annulation de rappel", "fa-bell-slash"],
+    LibraryFloatLimit: ["Limite de flottement", "fa-water"]
+};
+
+const CANCELLATION_REASON_LABELS = {
+    Manual: ["Annulation manuelle", "fa-hand"],
+    StockrotationAdvance: ["Rotation de stock", "fa-rotate"],
+    StockrotationRepatriation: ["Retour de rotation", "fa-rotate-left"],
+    ReturnToHome: ["Retour au rattachement", "fa-house"],
+    ReturnToHolding: ["Retour à la détention", "fa-location-dot"],
+    RotatingCollection: ["Collection tournante", "fa-arrows-rotate"],
+    Reserve: ["Réservation", "fa-bookmark"],
+    LostReserve: ["Réservation sur document perdu", "fa-triangle-exclamation"],
+    CancelReserve: ["Réservation annulée", "fa-bookmark"],
+    ItemLost: ["Document perdu", "fa-triangle-exclamation"],
+    WrongTransfer: ["Mauvais transfert", "fa-shuffle"],
+    RecallCancellation: ["Rappel annulé", "fa-bell-slash"]
+};
+
+function reasonInfo(t) {
+    const raw = String(t.Raison || t.reason || "").trim();
+    const entry = TRANSFER_REASON_LABELS[raw];
+    let label = entry ? entry[0] : (raw ? "Motif inconnu : " + raw : "Motif non renseigné");
+    const cancelled = getTransferState(t) === "cancelled";
+    const cancel = String(t.Raison_annulation || t.cancellation_reason || "").trim();
+    if(cancelled) label += " · Annulation : " + (CANCELLATION_REASON_LABELS[cancel]?.[0] || cancel || "motif non renseigné");
+    const from = t.From_Site || t.frombranch, to = t.To_Site || t.tobranch;
+    if(!from || !to) label += " · Trajet incomplet";
+    else if(from === to) label += " · Origine et destination identiques";
+    const comment = String(t.Commentaire || t.comments || "").trim();
+    if(comment) label += " · Commentaire : " + comment;
+    return {raw: raw + (cancelled ? " / annulation : " + (cancel || "non renseigné") : ""),
+        label, icon:entry?.[1] || "fa-circle-question", known:!!entry};
+}
+
+function checkoutSiteCode(checkout) {
+    return String(
+        checkout?.library_id ??
+        checkout?.checkout_library_id ??
+        checkout?.branchcode ??
+        ""
+    );
+}
+
+function checkoutItemId(checkout) {
+    return String(
+        checkout?.item_id ??
+        checkout?.itemnumber ??
+        ""
+    );
+}
+
+function buildLoanStatsForItem(item, checkouts, libs) {
+    const homeCode = String(itemVal(item, "home_library_id", "homebranch") || "");
+    const itemId = String(itemVal(item, "item_id", "itemnumber") || "");
+
+    const relevant = (checkouts || []).filter((c) => checkoutItemId(c) === itemId);
+    const bySite = new Map();
+
+    relevant.forEach((checkout) => {
+        const code = checkoutSiteCode(checkout);
+        if (!code) return;
+        bySite.set(code, (bySite.get(code) || 0) + 1);
+    });
+
+    const total = Array.from(bySite.values()).reduce((sum, n) => sum + n, 0);
+    const atHome = homeCode ? (bySite.get(homeCode) || 0) : 0;
+    const outside = Math.max(0, total - atHome);
+
+    const sites = [...bySite.entries()]
+        .map(([code, count]) => ({
+            code,
+            name: libs.get(code) || code,
+            count,
+            isHome: Boolean(homeCode && code === homeCode),
+            pct: total ? Math.round((count / total) * 100) : 0
+        }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "fr"));
+
+    return { total, atHome, outside, sites, homeCode };
+}
+
+function buildNoticeLoanStats(byItem, checkouts, libs) {
+    let total = 0;
+    let atHome = 0;
+    let outside = 0;
+    const loanSites = new Set();
+
+    byItem.forEach((record) => {
+        const stats = buildLoanStatsForItem(record.item || {}, checkouts, libs);
+        total += stats.total;
+        atHome += stats.atHome;
+        outside += stats.outside;
+        stats.sites.forEach((s) => loanSites.add(s.code));
+    });
+
+    return { total, atHome, outside, loanSites: loanSites.size };
+}
+
+function getKohaSerialQueue(minGap) {
+    const gap = Number(minGap) > 0 ? Number(minGap) : 300;
+    if (window.PMKHttp && typeof window.PMKHttp.getSerialQueue === "function") {
+        return window.PMKHttp.getSerialQueue({ minGap: gap, globalKey: "DracKohaSerialQueue" });
+    }
+    if (window.DracKohaSerialQueue) return window.DracKohaSerialQueue;
+    let tail = Promise.resolve();
+    let lastEnd = 0;
+    const run = (task) => {
+        const job = tail.catch(() => {}).then(async () => {
+            const wait = Math.max(0, gap - (Date.now() - lastEnd));
+            if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+            try { return await task(); }
+            finally { lastEnd = Date.now(); }
+        });
+        tail = job.catch(() => {});
+        return job;
+    };
+    window.DracKohaSerialQueue = {
+        run,
+        fetch: (url, options) => run(() => fetch(url, options)),
+        get pending() { return tail; }
+    };
+    return window.DracKohaSerialQueue;
+}
+
+function createHttp(queue) {
+    async function getJson(url) {
+        if (window.PMKHttp && typeof window.PMKHttp.getJson === "function") {
+            return window.PMKHttp.getJson(url, {
+                queue: queue,
+                cache: "no-store",
+                withResponse: true
+            });
+        }
+        const response = await queue.fetch(url, {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" }
+        });
+        if (!response.ok) {
+            const err = new Error(`Koha HTTP ${response.status}`);
+            err.status = response.status;
+            throw err;
+        }
+        return { data: await response.json(), response };
+    }
+    async function getPaged(url, perPage = 100) {
+        const all = [];
+        let page = 1;
+
+        while (page <= 100) {
+            const u = new URL(url, location.origin);
+            u.searchParams.set("_page", String(page));
+            u.searchParams.set("_per_page", String(perPage));
+
+            const { data, response } = await getJson(u.toString());
+            if (!Array.isArray(data)) break;
+
+            all.push(...data);
+
+            const total = Number(response.headers.get("X-Total-Count") || 0);
+            if ((total && all.length >= total) || data.length < perPage) break;
+
+            page += 1;
+        }
+
+        return all;
+    }
+    return { getJson, getPaged };
+}
+
+window.PMK130Helpers = { esc, clean, parseDate, fmtDate, fmtDateTime, itemVal, transferDate, getTransferState, transferStatus, TRANSFER_REASON_LABELS, CANCELLATION_REASON_LABELS, reasonInfo, checkoutSiteCode, checkoutItemId, buildLoanStatsForItem, buildNoticeLoanStats, getKohaSerialQueue, createHttp };
+})();
+
 (() => {
 "use strict";
 
@@ -83,77 +362,33 @@ const PATH = window.location.pathname;
 if (PATH !== "/cgi-bin/koha/catalogue/detail.pl") return;
 if (window.__dracItemMovementsIntegratedLoaded) return;
 window.__dracItemMovementsIntegratedLoaded = true;
+const {
+    esc,
+    clean,
+    parseDate,
+    fmtDate,
+    fmtDateTime,
+    itemVal,
+    transferDate,
+    getTransferState,
+    transferStatus,
+    TRANSFER_REASON_LABELS,
+    CANCELLATION_REASON_LABELS,
+    reasonInfo,
+    checkoutSiteCode,
+    checkoutItemId,
+    buildLoanStatsForItem,
+    buildNoticeLoanStats,
+    getKohaSerialQueue,
+    createHttp
+} = window.PMK130Helpers;
+
 
 // ID du rapport "Historique transferts par notice".
 function transferReportId(){return window.PMK130GetReportId();}
+const KOHA_QUEUE = getKohaSerialQueue(300);
+const { getJson, getPaged } = createHttp(KOHA_QUEUE);
 
-function getKohaSerialQueue() {
-    if (window.DracKohaSerialQueue) return window.DracKohaSerialQueue;
-    let tail = Promise.resolve();
-    let lastEnd = 0;
-    const MIN_GAP = 300;
-
-    const run = (task) => {
-        const job = tail.catch(() => {}).then(async () => {
-            const wait = Math.max(0, MIN_GAP - (Date.now() - lastEnd));
-            if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-            try {
-                return await task();
-            } finally {
-                lastEnd = Date.now();
-            }
-        });
-        tail = job.catch(() => {});
-        return job;
-    };
-
-    window.DracKohaSerialQueue = {
-        run,
-        fetch: (url, options) => run(() => fetch(url, options)),
-        get pending() { return tail; }
-    };
-    return window.DracKohaSerialQueue;
-}
-
-const KOHA_QUEUE = getKohaSerialQueue();
-
-const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-}[m]));
-
-const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
-
-function parseDate(value) {
-    if (!value) return null;
-    const raw = String(value).trim();
-    if (!raw) return null;
-
-    if (/^\d{2}\/\d{2}\/\d{4}/.test(raw)) {
-        const [d, m, y] = raw.slice(0, 10).split("/").map(Number);
-        const time = raw.match(/(\d{2}):(\d{2})/);
-        return new Date(y, m - 1, d, time ? Number(time[1]) : 0, time ? Number(time[2]) : 0);
-    }
-
-    const d = new Date(raw.replace(" ", "T"));
-    return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function fmtDate(value) {
-    const d = value instanceof Date ? value : parseDate(value);
-    if (!d) return "—";
-    return new Intl.DateTimeFormat("fr-FR", {
-        day: "2-digit", month: "2-digit", year: "numeric"
-    }).format(d);
-}
-
-function fmtDateTime(value) {
-    const d = value instanceof Date ? value : parseDate(value);
-    if (!d) return "—";
-    return new Intl.DateTimeFormat("fr-FR", {
-        day: "2-digit", month: "2-digit", year: "numeric",
-        hour: "2-digit", minute: "2-digit"
-    }).format(d);
-}
 
 const css = document.createElement("style");
 css.textContent = `
@@ -197,7 +432,6 @@ css.textContent = `
 .dim-item-btn i {
     margin-right: 4px;
 }
-
 
 #holdings_table td.actions .dim-item-btn {
     white-space: nowrap;
@@ -492,7 +726,6 @@ tr.dim-detail-row > td {
     color: #963f38;
 }
 
-
 .dim-direction {
     margin-top: 7px;
     display: inline-flex;
@@ -560,7 +793,6 @@ tr.dim-detail-row > td {
 .dim-step.is-pending.dim-row-start .dim-step-dot::before {
     background: repeating-linear-gradient(180deg,#d18a2b 0 7px,transparent 7px 11px);
 }
-
 
 /* Lieux de prêt */
 .dim-loans {
@@ -707,43 +939,6 @@ tr.dim-detail-row > td {
 `;
 document.head.appendChild(css);
 
-async function getJson(url) {
-    const response = await KOHA_QUEUE.fetch(url, {
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { Accept: "application/json" }
-    });
-    if (!response.ok) {
-        const err = new Error(`Koha HTTP ${response.status}`);
-        err.status = response.status;
-        throw err;
-    }
-    return { data: await response.json(), response };
-}
-
-async function getPaged(url, perPage = 100) {
-    const all = [];
-    let page = 1;
-
-    while (page <= 100) {
-        const u = new URL(url, location.origin);
-        u.searchParams.set("_page", String(page));
-        u.searchParams.set("_per_page", String(perPage));
-
-        const { data, response } = await getJson(u.toString());
-        if (!Array.isArray(data)) break;
-
-        all.push(...data);
-
-        const total = Number(response.headers.get("X-Total-Count") || 0);
-        if ((total && all.length >= total) || data.length < perPage) break;
-
-        page += 1;
-    }
-
-    return all;
-}
-
 async function loadTransfers(biblioId) {
     await window.PMK130ConfigReady;
     const reportId=transferReportId();
@@ -798,15 +993,6 @@ async function loadLibraries() {
     } catch (_) {
         return new Map();
     }
-}
-
-function itemVal(obj, ...keys) {
-    for (const key of keys) {
-        if (obj?.[key] !== undefined && obj[key] !== null && obj[key] !== "") {
-            return obj[key];
-        }
-    }
-    return null;
 }
 
 function getBiblioId() {
@@ -892,33 +1078,6 @@ function getCellText(row, label) {
     return clean(row.querySelector(`[data-label="${label}"]`)?.textContent || "");
 }
 
-function transferDate(t) {
-    const values = [t.Arrive_le, t.datearrived, t.Envoye_le, t.datesent,
-        t.Demande_le, t.daterequested, t.Annule_le, t.datecancelled];
-    return values.filter(v => parseDate(v)).sort((a,b) => parseDate(b)-parseDate(a))[0] || "";
-}
-
-function getTransferState(t) {
-    if (parseDate(t.Annule_le || t.datecancelled)) return "cancelled";
-    if (parseDate(t.Arrive_le || t.datearrived)) return "arrived";
-    if (parseDate(t.Envoye_le || t.datesent)) return "sent";
-    if (parseDate(t.Demande_le || t.daterequested)) return "requested";
-    return "unknown";
-}
-function transferStatus(t, transfers = []) {
-    const state = getTransferState(t);
-    if(state === "cancelled") return (t.Envoye_le || t.datesent) ? "Annulé après envoi" : "Annulé avant envoi";
-    if(state === "arrived") return "Arrivé";
-    if(state === "sent") return "En transit";
-    if(state !== "requested") return "État non renseigné";
-    const active = transfers.filter(x => ["requested","sent"].includes(getTransferState(x)));
-    const sent = active.some(x => getTransferState(x) === "sent");
-    const requests = active.filter(x => getTransferState(x) === "requested").sort((a,b) =>
-        (parseDate(a.Demande_le || a.daterequested)?.getTime() || 0) - (parseDate(b.Demande_le || b.daterequested)?.getTime() || 0)
-        || Number(a.Transfer_ID || a.transfer_id || 0)-Number(b.Transfer_ID || b.transfer_id || 0));
-    return sent || (requests.length > 1 && requests[0] !== t) ? "Demandé · en file d’attente présumée" : "Demandé, non envoyé";
-}
-
 function latestTransfer(transfers) {
     return [...transfers].sort((a,b) => {
         const da = parseDate(transferDate(a))?.getTime() || 0;
@@ -943,54 +1102,6 @@ function uniqueSitesForItem(item, transfers) {
     });
 
     return set;
-}
-
-
-const TRANSFER_REASON_LABELS = {
-    Manual: ["Transfert manuel", "fa-hand"],
-    StockrotationAdvance: ["Rotation de stock", "fa-rotate"],
-    StockrotationRepatriation: ["Retour de rotation", "fa-rotate-left"],
-    ReturnToHome: ["Retour au site de rattachement", "fa-house"],
-    ReturnToHolding: ["Retour au site de détention", "fa-location-dot"],
-    RotatingCollection: ["Collection tournante", "fa-arrows-rotate"],
-    Reserve: ["Réservation", "fa-bookmark"],
-    LostReserve: ["Réservation sur document perdu", "fa-triangle-exclamation"],
-    CancelReserve: ["Suite à une annulation de réservation", "fa-bookmark"],
-    TransferCancellation: ["Suite à une annulation de transfert", "fa-xmark"],
-    Recall: ["Rappel", "fa-bell"],
-    RecallCancellation: ["Suite à une annulation de rappel", "fa-bell-slash"],
-    LibraryFloatLimit: ["Limite de flottement", "fa-water"]
-};
-
-const CANCELLATION_REASON_LABELS = {
-    Manual: ["Annulation manuelle", "fa-hand"],
-    StockrotationAdvance: ["Rotation de stock", "fa-rotate"],
-    StockrotationRepatriation: ["Retour de rotation", "fa-rotate-left"],
-    ReturnToHome: ["Retour au rattachement", "fa-house"],
-    ReturnToHolding: ["Retour à la détention", "fa-location-dot"],
-    RotatingCollection: ["Collection tournante", "fa-arrows-rotate"],
-    Reserve: ["Réservation", "fa-bookmark"],
-    LostReserve: ["Réservation sur document perdu", "fa-triangle-exclamation"],
-    CancelReserve: ["Réservation annulée", "fa-bookmark"],
-    ItemLost: ["Document perdu", "fa-triangle-exclamation"],
-    WrongTransfer: ["Mauvais transfert", "fa-shuffle"],
-    RecallCancellation: ["Rappel annulé", "fa-bell-slash"]
-};
-
-function reasonInfo(t) {
-    const raw = String(t.Raison || t.reason || "").trim();
-    const entry = TRANSFER_REASON_LABELS[raw];
-    let label = entry ? entry[0] : (raw ? "Motif inconnu : " + raw : "Motif non renseigné");
-    const cancelled = getTransferState(t) === "cancelled";
-    const cancel = String(t.Raison_annulation || t.cancellation_reason || "").trim();
-    if(cancelled) label += " · Annulation : " + (CANCELLATION_REASON_LABELS[cancel]?.[0] || cancel || "motif non renseigné");
-    const from = t.From_Site || t.frombranch, to = t.To_Site || t.tobranch;
-    if(!from || !to) label += " · Trajet incomplet";
-    else if(from === to) label += " · Origine et destination identiques";
-    const comment = String(t.Commentaire || t.comments || "").trim();
-    if(comment) label += " · Commentaire : " + comment;
-    return {raw: raw + (cancelled ? " / annulation : " + (cancel || "non renseigné") : ""),
-        label, icon:entry?.[1] || "fa-circle-question", known:!!entry};
 }
 
 function movementDirection(homeCode, fromCode, toCode, cancelled=false) {
@@ -1065,71 +1176,6 @@ function buildJourney(item, transfers, libs) {
         .sort((a,b) => (a.state === "current" ? Infinity : a.date?.getTime() || 0) - (b.state === "current" ? Infinity : b.date?.getTime() || 0));
 }
 
-
-function checkoutSiteCode(checkout) {
-    return String(
-        checkout?.library_id ??
-        checkout?.checkout_library_id ??
-        checkout?.branchcode ??
-        ""
-    );
-}
-
-function checkoutItemId(checkout) {
-    return String(
-        checkout?.item_id ??
-        checkout?.itemnumber ??
-        ""
-    );
-}
-
-function buildLoanStatsForItem(item, checkouts, libs) {
-    const homeCode = String(itemVal(item, "home_library_id", "homebranch") || "");
-    const itemId = String(itemVal(item, "item_id", "itemnumber") || "");
-
-    const relevant = (checkouts || []).filter((c) => checkoutItemId(c) === itemId);
-    const bySite = new Map();
-
-    relevant.forEach((checkout) => {
-        const code = checkoutSiteCode(checkout);
-        if (!code) return;
-        bySite.set(code, (bySite.get(code) || 0) + 1);
-    });
-
-    const total = Array.from(bySite.values()).reduce((sum, n) => sum + n, 0);
-    const atHome = homeCode ? (bySite.get(homeCode) || 0) : 0;
-    const outside = Math.max(0, total - atHome);
-
-    const sites = [...bySite.entries()]
-        .map(([code, count]) => ({
-            code,
-            name: libs.get(code) || code,
-            count,
-            isHome: Boolean(homeCode && code === homeCode),
-            pct: total ? Math.round((count / total) * 100) : 0
-        }))
-        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "fr"));
-
-    return { total, atHome, outside, sites, homeCode };
-}
-
-function buildNoticeLoanStats(byItem, checkouts, libs) {
-    let total = 0;
-    let atHome = 0;
-    let outside = 0;
-    const loanSites = new Set();
-
-    byItem.forEach((record) => {
-        const stats = buildLoanStatsForItem(record.item || {}, checkouts, libs);
-        total += stats.total;
-        atHome += stats.atHome;
-        outside += stats.outside;
-        stats.sites.forEach((s) => loanSites.add(s.code));
-    });
-
-    return { total, atHome, outside, loanSites: loanSites.size };
-}
-
 function loanSitesHtml(stats) {
     if (!stats || !stats.total) {
         return '<div class="dim-loan-empty">Aucun lieu de prêt historique exploitable.</div>';
@@ -1183,7 +1229,6 @@ async function loadData() {
 
     return cachePromise.catch(error => { cachePromise = null; throw error; });
 }
-
 
 function markJourneyRows(journey) {
     if (!journey) return;
@@ -1604,7 +1649,6 @@ if (document.readyState === "loading") {
 
 })();
 
-
 (() => {
 "use strict";
 
@@ -1627,6 +1671,27 @@ const PATH = window.location.pathname;
 if (PATH !== "/cgi-bin/koha/catalogue/search.pl") return;
 if (window.__dracSearchMovementsLoaded) return;
 window.__dracSearchMovementsLoaded = true;
+const {
+    esc,
+    clean,
+    parseDate,
+    fmtDate,
+    fmtDateTime,
+    itemVal,
+    transferDate,
+    getTransferState,
+    transferStatus,
+    TRANSFER_REASON_LABELS,
+    CANCELLATION_REASON_LABELS,
+    reasonInfo,
+    checkoutSiteCode,
+    checkoutItemId,
+    buildLoanStatsForItem,
+    buildNoticeLoanStats,
+    getKohaSerialQueue,
+    createHttp
+} = window.PMK130Helpers;
+
 
 // Même rapport SQL que pour detail.pl.
 function transferReportId(){return window.PMK130GetReportId();}
@@ -1634,43 +1699,13 @@ function transferReportId(){return window.PMK130GetReportId();}
 // Limite volontairement petite : impossible de grossir au fil des recherches.
 const MAX_NOTICE_CACHE = 6;
 const MIN_REQUEST_GAP = 300;
+const KOHA_QUEUE = getKohaSerialQueue(MIN_REQUEST_GAP);
+const { getJson, getPaged } = createHttp(KOHA_QUEUE);
+
 
 /* ============================================================
  * FILE DE REQUÊTES KOHA — STRICTEMENT SÉQUENTIELLE
  * ============================================================ */
-
-function getKohaSerialQueue() {
-    if (window.DracKohaSerialQueue) return window.DracKohaSerialQueue;
-
-    let tail = Promise.resolve();
-    let lastEnd = 0;
-
-    const run = (task) => {
-        const job = tail.catch(() => {}).then(async () => {
-            const wait = Math.max(0, MIN_REQUEST_GAP - (Date.now() - lastEnd));
-            if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-
-            try {
-                return await task();
-            } finally {
-                lastEnd = Date.now();
-            }
-        });
-
-        tail = job.catch(() => {});
-        return job;
-    };
-
-    window.DracKohaSerialQueue = {
-        run,
-        fetch: (url, options) => run(() => fetch(url, options)),
-        get pending() { return tail; }
-    };
-
-    return window.DracKohaSerialQueue;
-}
-
-const KOHA_QUEUE = getKohaSerialQueue();
 
 /* ============================================================
  * PETIT CACHE RAM LRU — AUCUNE PERSISTANCE
@@ -1711,47 +1746,6 @@ window.addEventListener("pagehide", () => {
  * UTILITAIRES
  * ============================================================ */
 
-const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-}[m]));
-
-const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
-
-function parseDate(value) {
-    if (!value) return null;
-    const raw = String(value).trim();
-    if (!raw) return null;
-
-    if (/^\d{2}\/\d{2}\/\d{4}/.test(raw)) {
-        const [d, m, y] = raw.slice(0, 10).split("/").map(Number);
-        const time = raw.match(/(\d{2}):(\d{2})/);
-        return new Date(y, m - 1, d, time ? Number(time[1]) : 0, time ? Number(time[2]) : 0);
-    }
-
-    const d = new Date(raw.replace(" ", "T"));
-    return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function fmtDate(value) {
-    const d = value instanceof Date ? value : parseDate(value);
-    if (!d) return "—";
-
-    return new Intl.DateTimeFormat("fr-FR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-    }).format(d);
-}
-
-function itemVal(obj, ...keys) {
-    for (const key of keys) {
-        if (obj?.[key] !== undefined && obj[key] !== null && obj[key] !== "") {
-            return obj[key];
-        }
-    }
-    return null;
-}
-
 function getBiblioIdFromResult(row) {
     const direct = row?.id?.match(/^row(\d+)$/)?.[1];
     if (direct) return direct;
@@ -1776,83 +1770,9 @@ function getItemInfo(itemNode) {
     };
 }
 
-function transferDate(t) {
-    const values = [t.Arrive_le, t.datearrived, t.Envoye_le, t.datesent,
-        t.Demande_le, t.daterequested, t.Annule_le, t.datecancelled];
-    return values.filter(v => parseDate(v)).sort((a,b) => parseDate(b)-parseDate(a))[0] || "";
-}
-
-function getTransferState(t) {
-    if (parseDate(t.Annule_le || t.datecancelled)) return "cancelled";
-    if (parseDate(t.Arrive_le || t.datearrived)) return "arrived";
-    if (parseDate(t.Envoye_le || t.datesent)) return "sent";
-    if (parseDate(t.Demande_le || t.daterequested)) return "requested";
-    return "unknown";
-}
-function transferStatus(t, transfers = []) {
-    const state = getTransferState(t);
-    if(state === "cancelled") return (t.Envoye_le || t.datesent) ? "Annulé après envoi" : "Annulé avant envoi";
-    if(state === "arrived") return "Arrivé";
-    if(state === "sent") return "En transit";
-    if(state !== "requested") return "État non renseigné";
-    const active = transfers.filter(x => ["requested","sent"].includes(getTransferState(x)));
-    const sent = active.some(x => getTransferState(x) === "sent");
-    const requests = active.filter(x => getTransferState(x) === "requested").sort((a,b) =>
-        (parseDate(a.Demande_le || a.daterequested)?.getTime() || 0) - (parseDate(b.Demande_le || b.daterequested)?.getTime() || 0)
-        || Number(a.Transfer_ID || a.transfer_id || 0)-Number(b.Transfer_ID || b.transfer_id || 0));
-    return sent || (requests.length > 1 && requests[0] !== t) ? "Demandé · en file d’attente présumée" : "Demandé, non envoyé";
-}
-
 /* ============================================================
  * MOTIFS / SENS
  * ============================================================ */
-
-const TRANSFER_REASON_LABELS = {
-    Manual: ["Transfert manuel", "fa-hand"],
-    StockrotationAdvance: ["Rotation de stock", "fa-rotate"],
-    StockrotationRepatriation: ["Retour de rotation", "fa-rotate-left"],
-    ReturnToHome: ["Retour au site de rattachement", "fa-house"],
-    ReturnToHolding: ["Retour au site de détention", "fa-location-dot"],
-    RotatingCollection: ["Collection tournante", "fa-arrows-rotate"],
-    Reserve: ["Réservation", "fa-bookmark"],
-    LostReserve: ["Réservation sur document perdu", "fa-triangle-exclamation"],
-    CancelReserve: ["Suite à une annulation de réservation", "fa-bookmark"],
-    TransferCancellation: ["Suite à une annulation de transfert", "fa-xmark"],
-    Recall: ["Rappel", "fa-bell"],
-    RecallCancellation: ["Suite à une annulation de rappel", "fa-bell-slash"],
-    LibraryFloatLimit: ["Limite de flottement", "fa-water"]
-};
-
-const CANCELLATION_REASON_LABELS = {
-    Manual: ["Annulation manuelle", "fa-hand"],
-    StockrotationAdvance: ["Rotation de stock", "fa-rotate"],
-    StockrotationRepatriation: ["Retour de rotation", "fa-rotate-left"],
-    ReturnToHome: ["Retour au rattachement", "fa-house"],
-    ReturnToHolding: ["Retour à la détention", "fa-location-dot"],
-    RotatingCollection: ["Collection tournante", "fa-arrows-rotate"],
-    Reserve: ["Réservation", "fa-bookmark"],
-    LostReserve: ["Réservation sur document perdu", "fa-triangle-exclamation"],
-    CancelReserve: ["Réservation annulée", "fa-bookmark"],
-    ItemLost: ["Document perdu", "fa-triangle-exclamation"],
-    WrongTransfer: ["Mauvais transfert", "fa-shuffle"],
-    RecallCancellation: ["Rappel annulé", "fa-bell-slash"]
-};
-
-function reasonInfo(t) {
-    const raw = String(t.Raison || t.reason || "").trim();
-    const entry = TRANSFER_REASON_LABELS[raw];
-    let label = entry ? entry[0] : (raw ? "Motif inconnu : " + raw : "Motif non renseigné");
-    const cancelled = getTransferState(t) === "cancelled";
-    const cancel = String(t.Raison_annulation || t.cancellation_reason || "").trim();
-    if(cancelled) label += " · Annulation : " + (CANCELLATION_REASON_LABELS[cancel]?.[0] || cancel || "motif non renseigné");
-    const from = t.From_Site || t.frombranch, to = t.To_Site || t.tobranch;
-    if(!from || !to) label += " · Trajet incomplet";
-    else if(from === to) label += " · Origine et destination identiques";
-    const comment = String(t.Commentaire || t.comments || "").trim();
-    if(comment) label += " · Commentaire : " + comment;
-    return {raw: raw + (cancelled ? " / annulation : " + (cancel || "non renseigné") : ""),
-        label, icon:entry?.[1] || "fa-circle-question", known:!!entry};
-}
 
 function movementDirection(homeCode, fromCode, toCode, cancelled = false) {
     const home = String(homeCode || "");
@@ -1910,71 +1830,6 @@ function routeVisual(homeCode, t, libs) {
     };
 }
 
-
-function checkoutSiteCode(checkout) {
-    return String(
-        checkout?.library_id ??
-        checkout?.checkout_library_id ??
-        checkout?.branchcode ??
-        ""
-    );
-}
-
-function checkoutItemId(checkout) {
-    return String(
-        checkout?.item_id ??
-        checkout?.itemnumber ??
-        ""
-    );
-}
-
-function buildLoanStatsForItem(item, checkouts, libs) {
-    const homeCode = String(itemVal(item, "home_library_id", "homebranch") || "");
-    const itemId = String(itemVal(item, "item_id", "itemnumber") || "");
-
-    const relevant = (checkouts || []).filter((c) => checkoutItemId(c) === itemId);
-    const bySite = new Map();
-
-    relevant.forEach((checkout) => {
-        const code = checkoutSiteCode(checkout);
-        if (!code) return;
-        bySite.set(code, (bySite.get(code) || 0) + 1);
-    });
-
-    const total = Array.from(bySite.values()).reduce((sum, n) => sum + n, 0);
-    const atHome = homeCode ? (bySite.get(homeCode) || 0) : 0;
-    const outside = Math.max(0, total - atHome);
-
-    const sites = [...bySite.entries()]
-        .map(([code, count]) => ({
-            code,
-            name: libs.get(code) || code,
-            count,
-            isHome: Boolean(homeCode && code === homeCode),
-            pct: total ? Math.round((count / total) * 100) : 0
-        }))
-        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "fr"));
-
-    return { total, atHome, outside, sites, homeCode };
-}
-
-function buildNoticeLoanStats(byItem, checkouts, libs) {
-    let total = 0;
-    let atHome = 0;
-    let outside = 0;
-    const loanSites = new Set();
-
-    byItem.forEach((record) => {
-        const stats = buildLoanStatsForItem(record.item || {}, checkouts, libs);
-        total += stats.total;
-        atHome += stats.atHome;
-        outside += stats.outside;
-        stats.sites.forEach((s) => loanSites.add(s.code));
-    });
-
-    return { total, atHome, outside, loanSites: loanSites.size };
-}
-
 function loanSitesHtml(stats) {
     if (!stats || !stats.total) {
         return '<div class="kxmv-loan-empty">Aucun lieu de prêt historique exploitable.</div>';
@@ -1994,53 +1849,9 @@ function loanSitesHtml(stats) {
     </div>`;
 }
 
-
 /* ============================================================
  * API / RAPPORT — UNIQUEMENT APRÈS CLIC
  * ============================================================ */
-
-async function getJson(url) {
-    const response = await KOHA_QUEUE.fetch(url, {
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { Accept: "application/json" }
-    });
-
-    if (!response.ok) {
-        const error = new Error(`Koha HTTP ${response.status}`);
-        error.status = response.status;
-        throw error;
-    }
-
-    return {
-        data: await response.json(),
-        response
-    };
-}
-
-async function getPaged(url, perPage = 100) {
-    const all = [];
-    let page = 1;
-
-    while (page <= 100) {
-        const u = new URL(url, location.origin);
-        u.searchParams.set("_page", String(page));
-        u.searchParams.set("_per_page", String(perPage));
-
-        const { data, response } = await getJson(u.toString());
-
-        if (!Array.isArray(data)) break;
-        all.push(...data);
-
-        const total = Number(response.headers.get("X-Total-Count") || 0);
-
-        if ((total && all.length >= total) || data.length < perPage) break;
-
-        page += 1;
-    }
-
-    return all;
-}
 
 async function loadLibraries() {
     if (librariesPromise) return librariesPromise;
@@ -2730,7 +2541,6 @@ function setNoticeInlineItemOpen(panel, resultRow, itemId, open) {
     return holder;
 }
 
-
 function installNoticeInlineItemHandlers(
     panel,
     resultRow
@@ -2782,7 +2592,6 @@ function installNoticeInlineItemHandlers(
             }
         );
 }
-
 
 async function toggleNoticeMovements(
     resultRow,
@@ -2881,7 +2690,6 @@ async function toggleNoticeMovements(
             null;
     }
 }
-
 
 /*
  * Ouvre directement, dans la colonne notice,
@@ -3076,7 +2884,6 @@ function injectResult(resultRow) {
                 noticeDetailBtn
             );
         }
-
 
         if (
             info.barcode &&

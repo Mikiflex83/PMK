@@ -173,7 +173,10 @@
     return null;
   }
 
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function esc(s){
+    if (window.PMKEscape && typeof window.PMKEscape.escapeHtml === 'function') return window.PMKEscape.escapeHtml(s);
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  }
   function href(path){ return path.startsWith('http') ? path : ROOT + path.replace(/^\//,''); }
   function levelHtml(n){
     const l = LEVELS[n] || LEVELS[2];
