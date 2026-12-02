@@ -94,6 +94,13 @@ sub install {
     return 1;
 }
 
+=head2 _version_older_than
+
+Internal helper: true when C<$version> is strictly older than C<$limit>
+(dotted numeric triples).
+
+=cut
+
 sub _version_older_than {
     my ( $version, $limit ) = @_;
     my @left = split /[.]/, (defined $version && $version ne '') ? $version : '0';
@@ -144,12 +151,25 @@ sub intranet_js {
     return qq{<script src="$base/bootstrap.js?v=$VERSION" $marker></script>};
 }
 
+=head2 _query_unescape
+
+Internal helper: decode a single query-string component (C<+> and C<%XX>).
+
+=cut
+
 sub _query_unescape {
     my ($text) = @_;
     $text =~ tr/+/ /;
     $text =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/eg;
     return $text;
 }
+
+=head2 _query_has_flag
+
+Internal helper: true when the raw query string contains a truthy
+C<$name>=… flag.
+
+=cut
 
 sub _query_has_flag {
     my ( $query, $name ) = @_;
@@ -164,6 +184,13 @@ sub _query_has_flag {
     }
     return 0;
 }
+
+=head2 _migration_requested
+
+Internal helper: detect the C<pmk_migration> staff bootstrap flag from CGI
+or from the hook arguments (Koha 25.11+ may omit C<$self->{cgi}>).
+
+=cut
 
 sub _migration_requested {
     my ( $self, $args ) = @_;
