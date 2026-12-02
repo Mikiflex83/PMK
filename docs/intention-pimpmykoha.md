@@ -1,7 +1,8 @@
 # Note d’intention — PimpMyKoha (PMK)
 
 **Public :** validateurs et relecteurs (dont BibLibre / kohaqa), équipes techniques Koha.  
-**Produit :** plugin Koha `Koha::Plugin::PimpMyKoha`, version publiée **0.5.3**, canal stable (et canal aperçu pour pages encore en vérification).  
+**Produit :** plugin Koha `Koha::Plugin::PimpMyKoha`, version **0.5.3**, paquets Latest [`PimpMyKoha-stable.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-stable.kpz) / [`PimpMyKoha-preview.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-preview.kpz) ([release `pmk-plugin-main-cafa8a9b07dc`](https://github.com/Mikiflex83/PMK/releases/tag/pmk-plugin-main-cafa8a9b07dc), commit `cafa8a9`).  
+
 **Cible :** interface professionnelle Koha **≥ 25.11**, UNIMARC, MariaDB.
 
 ---

@@ -1,4 +1,4 @@
-# Manuel utilisateur court — PimpMyKoha 0.5.3
+# Manuel utilisateur court — PimpMyKoha
 
 Manuel destiné aux **administrateurs Koha** (et aux validateurs). Koha reste le logiciel métier ; PimpMyKoha ajoute des extensions sur l’interface professionnelle. Chaque module reste **éteint** tant qu’il n’est pas activé. L’usage reste sous la responsabilité de l’établissement.
 
@@ -16,8 +16,9 @@ Manuel destiné aux **administrateurs Koha** (et aux validateurs). Koha reste le
 | Élément | Valeur |
 |---|---|
 | Koha | **25.11.00** ou plus récent (intranet) |
-| Paquet | `PimpMyKoha-v0.5.3.kpz` (canal **stable**) depuis les Releases GitHub |
-| Aperçu (optionnel) | `PimpMyKoha-v0.5.3-preview.kpz` — ajoute les pages encore en vérification |
+| Paquet | [`PimpMyKoha-stable.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-stable.kpz) (canal **stable**, release Latest [`pmk-plugin-main-cafa8a9b07dc`](https://github.com/Mikiflex83/PMK/releases/tag/pmk-plugin-main-cafa8a9b07dc)) |
+| Aperçu (optionnel) | [`PimpMyKoha-preview.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-preview.kpz) — ajoute les pages encore en vérification |
+| Version plugin | **0.5.3** (affichée dans Koha → Plugins) |
 | Plugins Koha | `enable_plugins` activé ; droits pour installer des plugins |
 | Sauvegarde | Koha + contenu exact d’`IntranetUserJS` / `IntranetUserCSS` avant toute install |
 
@@ -143,6 +144,6 @@ Quatre captures fournies dans ce dossier (pas de galerie module par module) :
 - [Catalogue](CATALOGUE.md)  
 - [Installation](INSTALLATION-PLUGIN.md)  
 - [Recette](RECETTE-PLUGIN-KOHA.md)  
-- Releases GitHub du dépôt (étiquette `v0.5.3`)
+- [Release Latest](https://github.com/Mikiflex83/PMK/releases/latest) (`pmk-plugin-main-cafa8a9b07dc`, commit `cafa8a9`)
 
 *Manuel pack validation BibLibre — 2026-12-02.*
