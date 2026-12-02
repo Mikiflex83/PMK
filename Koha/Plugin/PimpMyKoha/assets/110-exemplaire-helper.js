@@ -151,13 +151,16 @@
             .toLowerCase();
     }
 
-    function escapeHtml(value) {
-        return String(value ?? "").replace(/[&<>"']/g, function (char) {
-            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char];
-        });
-    }
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    };
 
-    function escapeHTML(strings) {
+    const escapeHTML = (typeof window.escapeHTML === "function") ? window.escapeHTML : function (strings) {
         var out = "";
         var values = Array.prototype.slice.call(arguments, 1);
         for (var i = 0; i < strings.length; i++) {
@@ -165,7 +168,7 @@
             if (i < values.length) out += escapeHtml(values[i]);
         }
         return out;
-    }
+    };
 
     function getJSON(key, fallback) {
         try {

@@ -276,14 +276,14 @@
         return text(copy.textContent);
     }
 
-    function escapeHtml(value) {
-        return String(value == null ? "" : value)
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? "" : value)
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-    }
+            .replace(/'/g, "&#039;");
+    };
 
     function resolveOrientation(table) {
         var configured = text(currentConfig.print && currentConfig.print.orientation).toLowerCase();

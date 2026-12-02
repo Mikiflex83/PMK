@@ -799,9 +799,14 @@
         return div;
     }
 
-    function escapeHtml(value) {
-        return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-    }
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+        return String(value === undefined || value === null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    };
 
     function formatNum(value) {
         const n = Number(value);

@@ -868,14 +868,14 @@ async function mount(container) {
             return Number.isFinite(parsed) ? parsed : 0;
         }
 
-        function escapeHtml(value) {
-            return String(value ?? '')
+        const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
+            return String(value === undefined || value === null ? '' : value)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
-        }
+        };
 
         function getLoggedInBranchCode() {
             const candidates = [

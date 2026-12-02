@@ -212,6 +212,16 @@
     }
 
     function requestJson(url, signal, timeoutMs) {
+        if (window.PMKHttp && typeof window.PMKHttp.getJson === 'function') {
+            return window.PMKHttp.getJson(url, {
+                method: 'GET',
+                mode: 'cors',
+                credentials: 'omit',
+                signal: signal || undefined,
+                timeout: signal ? undefined : timeoutMs,
+                errorLabel: 'HTTP'
+            });
+        }
         var timeoutController = null;
         var timeoutId = null;
         var finalSignal = signal || null;

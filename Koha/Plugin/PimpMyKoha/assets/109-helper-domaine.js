@@ -179,15 +179,15 @@
     .trim()
     .toLowerCase();
 
-  const escapeHtml = value => (value ?? "")
+  const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || (value => (value ?? "")
     .toString()
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/'/g, "&#039;"));
 
-  function escapeHTML(strings) {
+  const escapeHTML = (typeof window.escapeHTML === "function") ? window.escapeHTML : function (strings) {
     var out = "";
     var values = Array.prototype.slice.call(arguments, 1);
     for (var i = 0; i < strings.length; i++) {
@@ -195,7 +195,7 @@
       if (i < values.length) out += escapeHtml(values[i]);
     }
     return out;
-  }
+  };
 
   const escapeAttr = escapeHtml;
 

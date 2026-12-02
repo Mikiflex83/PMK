@@ -367,6 +367,16 @@
     // pas été créé par PMK 137 : son événement load peut être déjà passé.
     function loadScript(url) {
         const absolute = new URL(url, window.location.href).href;
+        if (window.PMKModuleLoader && typeof window.PMKModuleLoader.loadScript === 'function') {
+            return window.PMKModuleLoader.loadScript({
+                url: absolute,
+                reject: true,
+                async: true,
+                treatExistingAsLoaded: true,
+                loadingAttr: 'pmk137Loading',
+                loadedAttr: 'pmk137Loaded'
+            });
+        }
         if (loadedScripts.has(absolute)) return loadedScripts.get(absolute);
 
         const promise = new Promise((resolve, reject) => {

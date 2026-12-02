@@ -214,6 +214,28 @@
             "X-Requested-With": "XMLHttpRequest"
         }, (options && options.headers) || {});
 
+        // Prefer shared helper for plain GETs; keep local path when callers pass body/method extras.
+        if (window.PMKHttp && typeof window.PMKHttp.getJson === "function"
+            && (!options || (!options.method && !options.body && !options.signal))) {
+            try {
+                return await window.PMKHttp.getJson(url, {
+                    credentials: opts.credentials,
+                    headers: opts.headers,
+                    cache: opts.cache
+                });
+            } catch (error) {
+                if (error && error.response) {
+                    let payload = null;
+                    try { payload = await error.response.json(); } catch (_) {}
+                    const next = new Error(payload && (payload.error || payload.message) ? (payload.error || payload.message) : (error.message || ("HTTP " + error.status)));
+                    next.status = error.status;
+                    next.payload = payload;
+                    throw next;
+                }
+                throw error;
+            }
+        }
+
         const response = await fetch(url, opts);
         let payload = null;
         try { payload = await response.json(); } catch (_) {}
