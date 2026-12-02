@@ -49,7 +49,9 @@
     const GLOBAL_SETTINGS_MIGRATION_KEY = "pmkCoreSettings";
     const DEFAULT_GLOBAL_SETTINGS = Object.freeze({
         enabled: true,
-        contextButtonsEnabled: true
+        contextButtonsEnabled: true,
+        /* Packs institutionnels (Dracénie, Médiabus, préfixes scanner, etc.) : off par défaut. */
+        legacyProfilesEnabled: false
     });
 
     /*
@@ -593,6 +595,8 @@
         return {
             enabled: source.enabled !== false,
             contextButtonsEnabled: source.contextButtonsEnabled !== false,
+            /* Strict equality: only an explicit true opts into institutional packs. */
+            legacyProfilesEnabled: source.legacyProfilesEnabled === true,
             massDisabledIds: remembered.map(function (id) { return String(id || "").trim(); }).filter(Boolean)
         };
     }
@@ -603,6 +607,10 @@
 
     function areContextButtonsEnabled() {
         return !globalSettingsCache || globalSettingsCache.contextButtonsEnabled !== false;
+    }
+
+    function areLegacyProfilesEnabled() {
+        return !!(globalSettingsCache && globalSettingsCache.legacyProfilesEnabled === true);
     }
 
     function applyContextButtonsPreference() {
@@ -711,7 +719,8 @@
         window.dispatchEvent(new CustomEvent("pmk:global-state-changed", {
             detail: {
                 enabled: globalSettingsCache.enabled !== false,
-                contextButtonsEnabled: globalSettingsCache.contextButtonsEnabled !== false
+                contextButtonsEnabled: globalSettingsCache.contextButtonsEnabled !== false,
+                legacyProfilesEnabled: globalSettingsCache.legacyProfilesEnabled === true
             }
         }));
         return deepClone(globalSettingsCache);
@@ -4777,6 +4786,84 @@
         if (globalMasterSaving) contextToggle.disabled = true;
         contextRow.appendChild(contextToggle);
         host.appendChild(contextRow);
+
+        const legacyRow = document.createElement("div");
+        legacyRow.className = "pmk-global-context-row";
+
+        const legacyCopy = document.createElement("div");
+        legacyCopy.className = "pmk-global-context-copy";
+
+        const legacyTitle = document.createElement("div");
+        legacyTitle.className = "pmk-global-context-title";
+        legacyTitle.textContent = text({
+            fr: "Profils historiques d’établissement",
+            en: "Institution legacy profiles"
+        }, lang);
+        legacyCopy.appendChild(legacyTitle);
+
+        const legacyHelp = document.createElement("div");
+        legacyHelp.className = "pmk-global-context-help";
+        legacyHelp.textContent = text({
+            fr: "Off par défaut. Active les packs historiques (préfixes scanner, menus, Médiabus, Electre…) pour une migration ciblée. N’active aucun module automatiquement.",
+            en: "Off by default. Enables historical packs (scanner prefixes, menus, Médiabus, Electre…) for a targeted migration. Does not enable any module by itself."
+        }, lang);
+        legacyCopy.appendChild(legacyHelp);
+        legacyRow.appendChild(legacyCopy);
+
+        const legacyEnabled = areLegacyProfilesEnabled();
+        const legacyToggle = createToggleButton({
+            checked: legacyEnabled,
+            ariaLabel: text({
+                fr: "Activer ou désactiver les profils historiques d’établissement",
+                en: "Enable or disable institution legacy profiles"
+            }, lang),
+            onLabel: { fr: "Activés", en: "Enabled" },
+            offLabel: { fr: "Désactivés", en: "Disabled" },
+            onChange: async function (checked) {
+                if (globalMasterSaving) {
+                    legacyToggle.pmkSetChecked(legacyEnabled, true);
+                    return;
+                }
+
+                if (adminIsDirty()) {
+                    legacyToggle.pmkSetChecked(legacyEnabled, true);
+                    setAdminAlert("warning", text({
+                        fr: "Enregistre ou annule d’abord les modifications du module ouvert avant de modifier les profils historiques.",
+                        en: "Save or discard the current module changes before changing legacy profiles."
+                    }, lang));
+                    return;
+                }
+
+                globalMasterSaving = true;
+                legacyToggle.disabled = true;
+                try {
+                    const current = normalizeGlobalSettings(globalSettingsCache || DEFAULT_GLOBAL_SETTINGS);
+                    current.legacyProfilesEnabled = checked === true;
+                    await saveGlobalSettings(current);
+                    globalMasterSaving = false;
+                    renderGlobalMasterControl();
+                    setAdminAlert("success", checked
+                        ? text({ fr: "Profils historiques d’établissement activés. Rechargez les modules concernés pour appliquer les packs.", en: "Institution legacy profiles enabled. Reload the relevant modules to apply packs." }, lang)
+                        : text({ fr: "Profils historiques d’établissement désactivés. Les configurations déjà enregistrées ne sont pas effacées.", en: "Institution legacy profiles disabled. Already saved configurations are left untouched." }, lang)
+                    );
+                } catch (error) {
+                    globalSettingsStatus = Object.assign({}, globalSettingsStatus, {
+                        writeOk: false,
+                        writeError: error && (error.code || error.message) ? String(error.code || error.message) : "firestore_write_failed"
+                    });
+                    globalMasterSaving = false;
+                    legacyToggle.disabled = false;
+                    legacyToggle.pmkSetChecked(legacyEnabled, true);
+                    setAdminAlert("danger", text({
+                        fr: "Impossible d’enregistrer le réglage des profils historiques.",
+                        en: "Unable to save the legacy profiles setting."
+                    }, lang));
+                }
+            }
+        });
+        if (globalMasterSaving) legacyToggle.disabled = true;
+        legacyRow.appendChild(legacyToggle);
+        host.appendChild(legacyRow);
     }
 
     function moduleSearchHaystack(def, lang) {
@@ -7271,6 +7358,7 @@
         saveGlobalSettings: saveGlobalSettings,
         isGloballyEnabled: isGloballyEnabled,
         areContextButtonsEnabled: areContextButtonsEnabled,
+        legacyProfilesEnabled: areLegacyProfilesEnabled,
         openAdmin: openAdmin,
         closeAdmin: closeAdmin,
         mountContextButton: mountContextButton,
@@ -8286,13 +8374,13 @@
     (function registerExternalLinksModule() {
         const MODULE_ID = "external-links";
     const HISTORICAL_CUSTOM_LINKS = [
-        { id: "electre", enabled: true, labelFr: "Electre", labelEn: "Electre",
+        { id: "electre", enabled: false, labelFr: "Electre", labelEn: "Electre",
           urlTemplate: "https://www.electre-ng.com/#/search?q%3D(identifiant%3A%22{ISBN_FORMATTED}%22)%26debut%3D0%26resultat-max%3D50%26perimetre%3D%5Bperimetre-hors-numerique%5DHors%20num%C3%A9rique__%26tri.champ%3D%22date-parution%22%26tri.sens%3D%22desc%22%26inclure-embargos%3D%22true%22%26type%3D%22rapide%22",
           scope: "all", newWindow: true, showLabel: false, iconType: "fa", iconClass: "fa fa-external-link", imageUrl: "" },
-        { id: "babelio", enabled: true, labelFr: "Babelio", labelEn: "Babelio",
+        { id: "babelio", enabled: false, labelFr: "Babelio", labelEn: "Babelio",
           urlTemplate: "https://www.google.com/search?q=babelio+{AUTHOR}+{TITLE}%20",
           scope: "all", newWindow: true, showLabel: false, iconType: "fa", iconClass: "fa fa-external-link", imageUrl: "" },
-        { id: "google", enabled: true, labelFr: "Google", labelEn: "Google",
+        { id: "google", enabled: false, labelFr: "Google", labelEn: "Google",
           urlTemplate: "https://www.google.com/search?q={AUTHOR}%20{TITLE}%20",
           scope: "all", newWindow: true, showLabel: false, iconType: "fa", iconClass: "fa fa-external-link", imageUrl: "" }
     ];
@@ -13672,6 +13760,7 @@
     "labelEn": "Clear search"
   },
   "scanner": {
+    "preferHistoricalSignatures": false,
     "trimOuterSpaces": true,
     "detectAimIdentifier": true,
     "stripAimIdentifierBeforeMatch": true
@@ -13812,7 +13901,7 @@
     },
     {
       "id": "dr-prefix",
-      "enabled": true,
+      "enabled": false,
       "preset": "prefix-digits",
       "nameFr": "Exemplaire préfixé DR",
       "nameEn": "DR-prefixed item barcode",
@@ -13831,7 +13920,7 @@
     },
     {
       "id": "numeric-10",
-      "enabled": true,
+      "enabled": false,
       "preset": "numeric",
       "nameFr": "Exemplaire numérique — 10 chiffres",
       "nameEn": "Numeric item barcode — 10 digits",
@@ -13945,7 +14034,7 @@
     }
   ],
   "test": {
-    "value": "0000549383",
+    "value": "",
     "index": "bc",
     "aimIdentifier": "",
     "result": ""
@@ -18777,9 +18866,9 @@
                 providerLabel: "Géoplateforme"
             },
             geoBias: {
-                enabled: true,
-                referenceCity: "Draguignan",
-                referencePostalCode: "83300",
+                enabled: false,
+                referenceCity: "",
+                referencePostalCode: "",
                 cacheDays: 30
             }
         };
@@ -18832,12 +18921,14 @@
             cfg.search.debounceMs = clamp(cfg.search.debounceMs, 150, 1500, defaults.search.debounceMs);
             cfg.search.maxResults = clamp(cfg.search.maxResults, 1, 15, defaults.search.maxResults);
             cfg.search.requestTimeoutMs = clamp(cfg.search.requestTimeoutMs, 1500, 20000, defaults.search.requestTimeoutMs);
-            cfg.search.endpoint = String(cfg.search.endpoint || defaults.search.endpoint).trim();
-            if (!/^https:\/\//i.test(cfg.search.endpoint) && !/^\//.test(cfg.search.endpoint)) cfg.search.endpoint = defaults.search.endpoint;
+            cfg.search.endpoint = String(cfg.search.endpoint || "").trim();
+            if (cfg.search.endpoint && !/^https:\/\//i.test(cfg.search.endpoint) && !/^\//.test(cfg.search.endpoint)) {
+                cfg.search.endpoint = "";
+            }
             cfg.search.providerLabel = String(cfg.search.providerLabel || defaults.search.providerLabel).trim();
 
             cfg.geoBias = merge(defaults.geoBias, object(cfg.geoBias));
-            cfg.geoBias.enabled = cfg.geoBias.enabled !== false;
+            cfg.geoBias.enabled = cfg.geoBias.enabled === true;
             cfg.geoBias.referenceCity = String(cfg.geoBias.referenceCity || "").trim();
             cfg.geoBias.referencePostalCode = String(cfg.geoBias.referencePostalCode || "").trim().replace(/[^0-9A-Za-z-]/g, "");
             cfg.geoBias.cacheDays = clamp(cfg.geoBias.cacheDays, 1, 365, defaults.geoBias.cacheDays);
@@ -21097,14 +21188,14 @@
 
         const defaults109 = {
             enabled: true,
-            runtimeMode: "legacy_dracenie",
+            runtimeMode: "generic",
             page: {
                 path: "/cgi-bin/koha/cataloguing/addbiblio.pl",
                 enabled: true
             },
             features: {
                 assistant: true,
-                nativeFiltering: false, legacyFiltering: true,
+                nativeFiltering: true, legacyFiltering: false,
                 preserveInvalidExistingValues: true,
                 rememberSelection: true,
                 rememberPanelState: true,
@@ -23512,7 +23603,8 @@ function PMK147_isManagementLink(section,url,anchor){
         host.classList.add('pmk-shared-menu-builder-147'); return host;
       }
     });
-      const DEFAULT_SECTIONS=/(?:^|\.)dracenie\.com$|dracenie.*\.biblibre\.eu$/i.test(location.hostname)?sharedMenuEngine.defaultHomeProfile():[];
+      /* Neutral default: never auto-seed from hostname. Historical home pack stays available via defaultHomeProfile() when legacyProfilesEnabled. */
+      const DEFAULT_SECTIONS=[];
       registerModule({
         id:'147-home-submenus',schemaVersion:3,
         name:{fr:'Menus de l’accueil',en:'Home menus'},

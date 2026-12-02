@@ -1,0 +1,9 @@
+{
+  "kind": "NP-6 neutral defaults",
+  "rows": [
+    {
+      "name": "NP-6: legacyProfilesEnabled false and institutional defaults are neutral",
+      "passed": true
+    }
+  ]
+}

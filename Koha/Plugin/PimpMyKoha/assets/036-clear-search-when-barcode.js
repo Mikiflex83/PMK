@@ -45,7 +45,7 @@
             labelEn: "Clear search"
         },
         scanner: {
-            preferHistoricalSignatures: true,
+            preferHistoricalSignatures: false,
             trimOuterSpaces: true,
             detectAimIdentifier: true,
             stripAimIdentifierBeforeMatch: true
@@ -186,7 +186,7 @@
             },
             {
                 id: "dr-prefix",
-                enabled: true,
+                enabled: false,
                 preset: "prefix-digits",
                 nameFr: "Exemplaire préfixé DR",
                 nameEn: "DR-prefixed item barcode",
@@ -205,7 +205,7 @@
             },
             {
                 id: "numeric-10",
-                enabled: true,
+                enabled: false,
                 preset: "numeric",
                 nameFr: "Exemplaire numérique — 10 chiffres",
                 nameEn: "Numeric item barcode — 10 digits",
@@ -224,7 +224,7 @@
             },
             {
                 id: "numeric-14",
-                enabled: true,
+                enabled: false,
                 preset: "numeric",
                 nameFr: "Exemplaire numérique — 14 chiffres",
                 nameEn: "Numeric item barcode — 14 digits",
@@ -338,7 +338,7 @@
             }
         ],
         test: {
-            value: "0000549383",
+            value: "",
             index: "bc",
             aimIdentifier: "",
             result: ""
@@ -1339,11 +1339,11 @@
                     id: "profiles",
                     label: { fr: "Profils de codes-barres", en: "Barcode profiles" },
                     description: {
-                        fr: "Le premier profil correspondant décide de l’action, sauf si la priorité historique Dracénie est active. Le test signale les formats concurrents ; désactivez cette priorité pour respecter strictement votre ordre.",
-                        en: "The first matching profile decides the action, unless historical Dracénie priority is active. The test shows competing formats; disable this priority to strictly follow your order."
+                        fr: "Le premier profil correspondant décide de l’action, sauf si la priorité historique est activée. Le test signale les formats concurrents ; laissez cette priorité désactivée pour respecter strictement votre ordre.",
+                        en: "The first matching profile decides the action, unless historical priority is enabled. The test shows competing formats; leave that priority disabled to strictly follow your order."
                     },
                     fields: [
-                        {key:"scanner.preferHistoricalSignatures",type:"boolean",label:{fr:"Priorité aux formats historiques Dracénie",en:"Prefer historical Dracénie formats"},description:{fr:"Activée par défaut : formats 0000 + 6 chiffres, 14 chiffres, DR + chiffres et arbitrage numérique/ISBN. Désactivez pour appliquer uniquement l’ordre et les index de vos profils.",en:"Enabled by default: 0000 + 6 digits, 14 digits, DR + digits and numeric/ISBN arbitration. Disable to use only your profile order and indexes."}},
+                        {key:"scanner.preferHistoricalSignatures",type:"boolean",label:{fr:"Priorité aux formats historiques Dracénie",en:"Prefer historical Dracénie formats"},description:{fr:"Désactivée par défaut. Si activée : formats 0000 + 6 chiffres, 14 chiffres, DR + chiffres et arbitrage numérique/ISBN. Laissez désactivée pour appliquer uniquement l’ordre et les index de vos profils.",en:"Disabled by default. When enabled: 0000 + 6 digits, 14 digits, DR + digits and numeric/ISBN arbitration. Leave disabled to use only your profile order and indexes."}},
                         {
                             key: "profiles",
                             type: "repeater",

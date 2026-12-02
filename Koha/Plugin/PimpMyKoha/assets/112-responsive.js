@@ -398,8 +398,14 @@ if(pmkLegacy.enabled===false || options.enabled===false)return;
                 return;
             }
 
+            const scriptUrl = String(options.scriptUrl || '').trim();
+            if (!scriptUrl) {
+                reject(new Error('URL Quagga non configurée (scanner.scriptUrl)'));
+                return;
+            }
+
             const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.2/dist/quagga.min.js';
+            s.src = scriptUrl;
             s.onload = function () {
                 (function(){})('[Quagga] Chargé');
                 resolve();

@@ -24,7 +24,7 @@
     const REPORT_URL = '/cgi-bin/koha/mainpage.pl?pmk_page=attendance-counter';
     const STYLE_ID = 'pmk139-attendance-mediabus-style';
     // Keep the historical document ID and count fields; both views use this configuration.
-    const DEFAULTS = { enabled:true, autoOpen:true, miniEnabled:true, pageEnabled:true,
+    const DEFAULTS = { enabled:true, autoOpen:false, miniEnabled:true, pageEnabled:true,
         branchNames:'', branchSelector:'.logged-in-branch-name', defaultLocationId:'',
         locationSource:'manual', hiddenLocationIds:'', configuredLocations:[],
         title:'Compteur de fréquentation', adminPin:'admin', defaultCountedWeeks:8, adultsLabel:'Adultes', kidsLabel:'Enfants',
@@ -2827,7 +2827,7 @@
         hide:hideInternally,
         reportUrl: REPORT_URL,
         enabled: true,
-        autoOpen: true,
+        autoOpen: false,
         get available() { return isMediabus(); },
         isMediabus,
         isSuperlibrarian,

@@ -63,9 +63,9 @@
             providerLabel: 'Géoplateforme'
         },
         geoBias: {
-            enabled: true,
-            referenceCity: 'Draguignan',
-            referencePostalCode: '83300',
+            enabled: false,
+            referenceCity: '',
+            referencePostalCode: '',
             cacheDays: 30
         }
     };
@@ -134,12 +134,14 @@
         cfg.search.debounceMs = clampInt(cfg.search.debounceMs, 300, 150, 1500);
         cfg.search.maxResults = clampInt(cfg.search.maxResults, 6, 1, 15);
         cfg.search.requestTimeoutMs = clampInt(cfg.search.requestTimeoutMs, 6000, 1500, 20000);
-        cfg.search.endpoint = cleanText(cfg.search.endpoint || API_URL);
-        if (!/^https:\/\//i.test(cfg.search.endpoint) && !/^\//.test(cfg.search.endpoint)) cfg.search.endpoint = API_URL;
+        cfg.search.endpoint = cleanText(cfg.search.endpoint);
+        if (cfg.search.endpoint && !/^https:\/\//i.test(cfg.search.endpoint) && !/^\//.test(cfg.search.endpoint)) {
+            cfg.search.endpoint = '';
+        }
         cfg.search.providerLabel = cleanText(cfg.search.providerLabel || 'Service d’adresses');
 
         cfg.geoBias = deepMerge(DEFAULT_CONFIG.geoBias, cfg.geoBias || {});
-        cfg.geoBias.enabled = cfg.geoBias.enabled !== false;
+        cfg.geoBias.enabled = cfg.geoBias.enabled === true;
         cfg.geoBias.referenceCity = cleanText(cfg.geoBias.referenceCity);
         cfg.geoBias.referencePostalCode = cleanText(cfg.geoBias.referencePostalCode).replace(/[^0-9A-Za-z-]/g, '');
         cfg.geoBias.cacheDays = clampInt(cfg.geoBias.cacheDays, 30, 1, 365);
@@ -242,7 +244,9 @@
             if (value === undefined || value === null || value === '') return;
             search.set(key, String(value));
         });
-        return (endpoint || currentConfig.search.endpoint || API_URL) + '?' + search.toString();
+        const base = endpoint || currentConfig.search.endpoint || '';
+        if (!base) return '';
+        return base + '?' + search.toString();
     }
 
     function numericCoordinate(value) {
@@ -506,6 +510,9 @@
     }
 
     function fetchAddressSuggestions(query, cfg, signal) {
+        if (!cleanText(cfg.search && cfg.search.endpoint)) {
+            return Promise.resolve([]);
+        }
         return resolveReferencePlace(cfg).then(function (reference) {
             var cacheKey = normalizeText(query) + '|' + (reference ? reference.x + ',' + reference.y : '') + '|' + cfg.search.maxResults;
             if (queryCache.has(cacheKey)) return clone(queryCache.get(cacheKey));
@@ -525,7 +532,10 @@
             };
             if (reference) params.lonlat = reference.x + ',' + reference.y;
 
-            return requestJson(buildUrl(params, cfg.search.endpoint), signal, cfg.search.requestTimeoutMs)
+            var requestUrl = buildUrl(params, cfg.search.endpoint);
+            if (!requestUrl) return [];
+
+            return requestJson(requestUrl, signal, cfg.search.requestTimeoutMs)
                 .then(function (data) {
                     var raw = Array.isArray(data && data.results) ? data.results : [];
                     var ranked = rankNumberedResults(raw, query);

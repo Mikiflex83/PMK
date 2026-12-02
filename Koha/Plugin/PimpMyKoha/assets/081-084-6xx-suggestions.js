@@ -133,9 +133,9 @@
         },
         select2: {
             enabled: true,
-            loadIfMissing: true,
-            cssUrl: "https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css",
-            jsUrl: "https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+            loadIfMissing: false,
+            cssUrl: "",
+            jsUrl: ""
         },
         appearance: {
             mode: "legacy-split",
