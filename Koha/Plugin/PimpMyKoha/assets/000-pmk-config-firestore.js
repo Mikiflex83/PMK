@@ -12041,10 +12041,11 @@
                 const wanted =
                     context && context.sectionId
                         ? context.sectionId
-                        : "pages";
+                        : "page-settings";
 
                 const section =
                     main.querySelector('[data-pmk-section-id="' + wanted + '"]') ||
+                    main.querySelector('[data-pmk-section-id="page-settings"]') ||
                     main.querySelector('[data-pmk-section-id="pages"]');
 
                 if (!section) return;
