@@ -115,10 +115,26 @@ Variables d’environnement (aucune valeur machine-auteur hardcodée) :
 - [ ] `manifest.json` présent dans le stage/KPZ
 - [ ] Event / chargement sans erreur manifeste
 
-## 5. Hors périmètre de cette procédure
+## 5. Contrôles sécurité (rejeu local type kohaqa)
 
-- Remédiation eslint `no-unsanitized` / PreventSQLInjection / osv-scanner
-- Réorganisation des ~119 JS racine
+```bash
+# PreventSQLInjection (policy 2.000001)
+perlcritic --profile dev/perlcritic-prevent-sqli.rc \
+  Koha/Plugin/PimpMyKoha.pm Koha/Plugin/PimpMyKoha/*.pm
+
+# eslint + no-unsanitized sur le périmètre plugin (base Koha/)
+( cd tests && npm ci )
+npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js
+# équivalent : ( cd tests && npm run lint:security )
+```
+
+Voir [SECURITY.md](SECURITY.md) pour NEDAP/`Mojo::UserAgent` et la dette XSS des modules JS racine.
+
+## 6. Hors périmètre de cette procédure
+
+- Remédiation exhaustive `innerHTML` sur les ~119 JS racine (dette documentée)
+- osv-scanner / cpan-audit (à ajouter si BibLibre les active)
+- Réorganisation de l’arbre JS racine
 - Split multi-plugins (exclu volontairement : un seul plugin)
 
 Voir aussi [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md), [PLUGIN-KOHA-PMK.md](PLUGIN-KOHA-PMK.md) et [dev/koha/PLAN-KTD.md](dev/koha/PLAN-KTD.md).

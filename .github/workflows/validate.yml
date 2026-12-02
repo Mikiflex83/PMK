@@ -80,12 +80,24 @@ jobs:
       - name: Perl::Critic au niveau stern sur le point d’entrée
         run: |
           sudo apt-get update
-          sudo apt-get install -y libperl-critic-perl
+          sudo apt-get install -y libperl-critic-perl cpanminus
           perlcritic --severity 4 --verbose 8 \
             Koha/Plugin/PimpMyKoha.pm \
             t/00-boundaries.t \
             t/01-metadata.t \
             t/02-ktd-toolkit.t
+
+      - name: PreventSQLInjection sur tous les modules Perl du plugin
+        run: |
+          cpanm --notest --local-lib="$RUNNER_TEMP/perl5" \
+            Perl::Critic::Policy::ValuesAndExpressions::PreventSQLInjection
+          export PERL5LIB="$RUNNER_TEMP/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+          perlcritic --profile dev/perlcritic-prevent-sqli.rc --verbose 8 \
+            Koha/Plugin/PimpMyKoha.pm \
+            Koha/Plugin/PimpMyKoha/*.pm
+
+      - name: ESLint no-unsanitized sur le JS du plugin Koha/
+        run: npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js
 
       - name: Construire les deux canaux du plugin
         run: |

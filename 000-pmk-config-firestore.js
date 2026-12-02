@@ -295,6 +295,26 @@
             .replace(/'/g, "&#039;");
     }
 
+    // Tagged template for eslint-plugin-no-unsanitized (escapeHTML`…${value}…`).
+    function escapeHTML(strings) {
+        var out = "";
+        var values = Array.prototype.slice.call(arguments, 1);
+        for (var i = 0; i < strings.length; i++) {
+            out += strings[i];
+            if (i < values.length) out += escapeHtml(values[i]);
+        }
+        return out;
+    }
+    if (!window.PMKEscape) {
+        window.PMKEscape = { escapeHtml: escapeHtml, escapeHTML: escapeHTML, setText: function (node, value) {
+            if (!node) return node;
+            node.textContent = value === undefined || value === null ? "" : String(value);
+            return node;
+        }};
+    }
+    window.escapeHTML = window.escapeHTML || escapeHTML;
+    window.escapeHtml = window.escapeHtml || escapeHtml;
+
     function safeId(value) {
         return String(value || "")
             .toLowerCase()
@@ -7234,6 +7254,8 @@
         getLanguage: detectLanguage,
         touchDraft: function () { markAdminDirty(); },
         text: text,
+        escapeHtml: escapeHtml,
+        escapeHTML: escapeHTML,
         getStatus: function (moduleId) {
             return Object.assign({}, status.get(moduleId) || {});
         },
