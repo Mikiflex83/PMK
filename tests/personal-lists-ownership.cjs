@@ -31,7 +31,7 @@ const OUT=path.join(ROOT,'tests/validation/personal-lists-ownership.json');
   const definition=await page.evaluate(()=>({description:__definition.description.fr,field:__definition.schema[0].fields[0]}));
   assert.match(definition.field.help.fr,/attribution.*explicitement.*outil de migration/i);
   assert.deepEqual(definition.field.options.map(option=>option.value),['named','koha']);
-  const migration=fs.readFileSync(path.join(ROOT,'plugin/Koha/Plugin/PimpMyKoha/migration.js'),'utf8');
+  const migration=fs.readFileSync(path.join(ROOT,'Koha/Plugin/PimpMyKoha/migration.js'),'utf8');
   assert.match(migration,/Attribuer une copie d’un ancien profil de listes à un compte Koha/);
   assert.match(migration,/Le profil nommé original reste disponible/);
   fs.writeFileSync(OUT,JSON.stringify({passed:true,modes,configuration:definition.field.help.fr,historicalAssignment:true},null,2)+'\n');

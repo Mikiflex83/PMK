@@ -5,14 +5,20 @@
 # Au-delà : audit statique, absence de Firebase, et, si Playwright est installé,
 # ouverture de chaque module sans enregistrement.
 #
-# Depuis Ubuntu :
-#   bash /mnt/c/Users/la_lo/Desktop/PMK/dev/koha/run-ktd-plan.sh
+# Depuis le clone :
+#   bash dev/koha/run-ktd-plan.sh
 # Le cycle d'édition du billet (réinstallation + redémarrage de Plack) :
-#   bash .../run-ktd-plan.sh --reinstall
+#   bash dev/koha/run-ktd-plan.sh --reinstall
+#
+# Variables utiles :
+#   PMK_ROOT          racine du clone (détectée depuis ce script si absente)
+#   PMK_PLUGIN_STAGE  stage Koha/Plugin à monter (défaut: ~/git/koha-plugins/pmk)
+#   PMK_KOHA_USER / PMK_KOHA_PASSWORD  compte professionnel pour le smoke HTTP
 set -euo pipefail
 
-ROOT="${PMK_ROOT:-/mnt/c/Users/la_lo/Desktop/PMK}"
-STAGE="${HOME}/git/koha-plugins/pmk"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="${PMK_ROOT:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
+STAGE="${PMK_PLUGIN_STAGE:-${HOME}/git/koha-plugins/pmk}"
 REINSTALL=0
 if [ "${1:-}" = "--reinstall" ]; then REINSTALL=1; fi
 
@@ -131,8 +137,6 @@ note "Audit statique et absence de Firebase"
 NODE=""
 if command -v node >/dev/null 2>&1; then NODE=node
 elif command -v node.exe >/dev/null 2>&1; then NODE=node.exe
-elif [ -x "/mnt/c/nvm4w/nodejs/node.exe" ]; then NODE="/mnt/c/nvm4w/nodejs/node.exe"
-elif [ -x "/mnt/c/Program Files/nodejs/node.exe" ]; then NODE="/mnt/c/Program Files/nodejs/node.exe"
 fi
 if [ -n "${NODE}" ]; then
   if (cd "${ROOT}" && "${NODE}" tests/audit.cjs); then mark OK "audit"; else mark FAIL "audit"; fail=1; fi

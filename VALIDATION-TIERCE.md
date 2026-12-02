@@ -1,0 +1,100 @@
+# Validation tierce — PimpMyKoha
+
+Procédure copy-paste pour un relecteur externe (BibLibre, kohaqa, KTD vanilla).
+Un seul plugin : `Koha::Plugin::PimpMyKoha`. Pas de split multi-plugins.
+
+## 1. Reconnaître le dépôt (kohaqa)
+
+Le clone Git expose le layout communautaire à la racine :
+
+```text
+Koha/Plugin/PimpMyKoha.pm          ← use base qw(Koha::Plugins::Base);
+Koha/Plugin/PimpMyKoha/…           ← modules, templates, assets plugin
+.kohaqarc
+.codespell-ignore
+```
+
+Contrôle rapide sans Koha :
+
+```bash
+test -f Koha/Plugin/PimpMyKoha.pm
+grep -q 'Koha::Plugins::Base' Koha/Plugin/PimpMyKoha.pm
+prove -v t/00-boundaries.t t/02-ktd-toolkit.t t/03-migration-request.t
+```
+
+kohaqa (profil `plugins`) doit trouver un `.pm` sous `Koha/Plugin/` contenant
+`Koha::Plugins::Base`. Les sources JavaScript numérotées restent à la racine du
+monorepo et sont emballées dans le KPZ par `plugin/build.py` ; elles ne font pas
+partie du critère de détection Perl.
+
+## 2. Construire un stage / KPZ installable
+
+Ne jamais monter le clone brut comme plugins dir sans build : le manifeste et
+`assets/pmk-autoload.js` sont générés.
+
+```bash
+python3 plugin/build.py \
+  --channel stable \
+  --stage /tmp/pmk-stage \
+  --output /tmp/PimpMyKoha-stable.kpz
+
+test -f /tmp/pmk-stage/Koha/Plugin/PimpMyKoha.pm
+test -f /tmp/pmk-stage/Koha/Plugin/PimpMyKoha/manifest.json
+```
+
+Canal `preview` : mêmes commandes avec `--channel preview`.
+
+## 3. Installer sur KTD (≥ 25.11)
+
+### Option A — KPZ dans l’interface
+
+1. Instance KTD Koha **25.11+**, `enable_plugins` actif, **sans** ancien chargeur PMK dans `IntranetUserJS`.
+2. **Outils → Plugins** : téléverser `/tmp/PimpMyKoha-stable.kpz`.
+3. Redémarrer Plack si les routes API ne répondent pas :
+   `koha-plack --restart <instance>`.
+4. Vérifier :
+   - Administration → Plugins affiche **PimpMyKoha** ;
+   - `/api/v1/contrib/pmk/static/bootstrap.js` répond en session staff (HTTP 200) ;
+   - console navigateur : pas d’alerte « Manifeste PMK inaccessible » ni « déjà chargé ».
+
+### Option B — Stage monté (développement)
+
+```bash
+# Depuis le clone PMK
+export PMK_PLUGIN_STAGE=/tmp/pmk-stage   # ou ~/git/koha-plugins/pmk
+bash dev/koha/setup-ktd.sh               # clone KTD/Koha 25.11 si besoin + rebuild stage
+bash dev/koha/ktd-pmk.sh up -d
+bash dev/koha/ktd-pmk.sh --wait-ready 900
+# Installer depuis le stage monté :
+#   docker exec … install_plugins.pl --include Koha::Plugin::PimpMyKoha
+# ou compose isolé :
+#   docker compose -f dev/koha/compose.yml exec -T koha bash < dev/koha/install-plugin.sh
+bash dev/koha/run-ktd-plan.sh
+```
+
+Variables d’environnement (aucune valeur machine-auteur hardcodée) :
+
+| Variable | Rôle |
+|---|---|
+| `PMK_ROOT` | Racine du clone (détectée depuis les scripts si absente) |
+| `PMK_PLUGIN_STAGE` | Répertoire stage `…/Koha/Plugin/PimpMyKoha.pm` |
+| `PROJECTS_DIR` / `KTD_HOME` / `SYNC_REPO` | Chemins KTD / sources Koha |
+| `PMK_KOHA_USER` / `PMK_KOHA_PASSWORD` | Compte staff pour le smoke HTTP |
+| `PMK_KOHA_IMAGE` | Image (`koha/koha-testing:25.11` ; variante flat locale optionnelle) |
+
+## 4. Checklist smoke après install
+
+- [ ] Koha ≥ 25.11 (`minimum_version` du plugin)
+- [ ] Instance propre : pas de `window.PMKConfig` legacy
+- [ ] `enable_plugins` + plugin listé
+- [ ] Plack redémarré ; static bootstrap HTTP 200 authentifié
+- [ ] `manifest.json` présent dans le stage/KPZ
+- [ ] Event / chargement sans erreur manifeste
+
+## 5. Hors périmètre de cette procédure
+
+- Remédiation eslint `no-unsanitized` / PreventSQLInjection / osv-scanner
+- Réorganisation des ~119 JS racine
+- Split multi-plugins (exclu volontairement : un seul plugin)
+
+Voir aussi [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md), [PLUGIN-KOHA-PMK.md](PLUGIN-KOHA-PMK.md) et [dev/koha/PLAN-KTD.md](dev/koha/PLAN-KTD.md).

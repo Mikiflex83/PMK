@@ -57,8 +57,9 @@ Aucune configuration de production ne doit être publiée. Un export peut conten
 ## Dépôt
 
 - [CATALOGUE.md](CATALOGUE.md) : modules, pages et blocs de l’accueil.
-- Les fichiers JavaScript numérotés à la racine sont les modules.
-- [`plugin/`](plugin/) contient le plugin Koha et son constructeur.
+- [`Koha/Plugin/PimpMyKoha.pm`](Koha/Plugin/PimpMyKoha.pm) : point d’entrée du plugin (`Koha::Plugins::Base`), layout attendu par kohaqa / KPZ.
+- Les fichiers JavaScript numérotés à la racine sont les modules (emballés dans le KPZ par le constructeur).
+- [`plugin/`](plugin/) contient le constructeur (`build.py`) et l’empaqueteur.
 - [`138-pages/`](138-pages/) contient les pages internes.
 - [`137-widgets/`](137-widgets/) contient les blocs de l’accueil.
 - [`sql/`](sql/) contient des rapports SQL à créer sur l’installation.
@@ -66,6 +67,7 @@ Aucune configuration de production ne doit être publiée. Un export peut conten
 - [`dev/migration/`](dev/migration/) contient l’export d’une ancienne installation.
 - [`legacy/`](legacy/) est l’ancien chargeur. Il ne s’installe plus.
 - [`releases/0.4.0/`](releases/0.4.0/) est une archive. Le paquet actuel est celui de la release 0.5.3.
+- [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md) : procédure kohaqa / KTD pour un relecteur externe.
 
 ## Développement
 
@@ -84,6 +86,7 @@ Les tests Chromium demandent Playwright. Les essais dans un Koha complet sont d�
 
 - [Catalogue](CATALOGUE.md)
 - [Installer le plugin](INSTALLATION-PLUGIN.md)
+- [Validation tierce (kohaqa / KTD)](VALIDATION-TIERCE.md)
 - [Transition d’une ancienne installation](TRANSITION-NON-PLUGIN-VERS-PLUGIN.md)
 - [Migration des stockages](MIGRATION-STOCKAGES-NATIFS.md)
 - [Recette](RECETTE-PLUGIN-KOHA.md)

@@ -7,7 +7,7 @@ use warnings;
 use Test::More;
 use FindBin;
 
-my $path = "$FindBin::Bin/../plugin/Koha/Plugin/PimpMyKoha.pm";
+my $path = "$FindBin::Bin/../Koha/Plugin/PimpMyKoha.pm";
 open my $fh, '<:encoding(UTF-8)', $path or die "$path: $!";
 my $source = do { local $/; <$fh> };
 close $fh or die "$path: $!";

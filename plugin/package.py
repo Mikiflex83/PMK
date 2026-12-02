@@ -34,7 +34,7 @@ with ZipFile(args.plugin) as kpz:
   assert kpz.read('Koha/Plugin/PimpMyKoha/assets/'+relative)==source,relative
  assert hashlib.sha256(kpz.read('Koha/Plugin/PimpMyKoha/'+manifest['autoloadBundle'])).hexdigest()==manifest['bundleSha256']
  for relative in ['PimpMyKoha.pm','PimpMyKoha/bootstrap.js','PimpMyKoha/storage.js','PimpMyKoha/api.json','PimpMyKoha/Controller.pm','PimpMyKoha/native-data.js','PimpMyKoha/NativeData.pm','PimpMyKoha/migration.js']:
-  assert kpz.read('Koha/Plugin/'+relative)==(root/'plugin/Koha/Plugin'/relative).read_bytes(),relative
+  assert kpz.read('Koha/Plugin/'+relative)==(root/'Koha/Plugin'/relative).read_bytes(),relative
 files=sorted(p for p in root.rglob('*') if p.is_file() and p.name!='.env' and '-failure-' not in p.name and not any(x in {'.git','node_modules','__pycache__'} for x in p.relative_to(root).parts))
 archive_manifest={'project':'PimpMyKoha','coreVersion':'0.8.0','pluginVersion':'0.4.0','createdUtc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'validation':proof,'sourceCommit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),'files':[]}
 notice=f'''PimpMyKoha — socle 0.8.0, plugin Koha 0.4.0

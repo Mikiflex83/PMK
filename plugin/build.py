@@ -26,7 +26,7 @@ parser.add_argument('--channel', choices=('stable', 'preview'), default='preview
 args = parser.parse_args()
 version = re.search(
     r"our \$VERSION = '([^']+)'",
-    (ROOT / 'plugin/Koha/Plugin/PimpMyKoha.pm').read_text(encoding='utf-8'),
+    (ROOT / 'Koha/Plugin/PimpMyKoha.pm').read_text(encoding='utf-8'),
 ).group(1)
 hidden = set() if args.channel == 'preview' else set(CAUTION_PAGES.values())
 hidden_root_scripts = {Path(path).name for path in hidden if Path(path).parent == Path('.')}
@@ -37,7 +37,7 @@ target = stage / 'Koha/Plugin/PimpMyKoha'
 # Only this generated package subtree is replaced, never user configuration.
 if target.exists():
     shutil.rmtree(target)
-shutil.copytree(ROOT / 'plugin/Koha', stage / 'Koha', dirs_exist_ok=True)
+shutil.copytree(ROOT / 'Koha', stage / 'Koha', dirs_exist_ok=True)
 # Ces fichiers sont à la racine du dépôt. La boutique les cherche dans le
 # paquet extrait (README ou CONTRIBUTING), pas seulement sur la page GitHub.
 for notice in ('LICENSE','THIRD_PARTY_NOTICES.md','README.md','CONTRIBUTING.md','.kohaqarc','.codespell-ignore'):

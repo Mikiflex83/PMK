@@ -1,36 +1,50 @@
-# Plan de test KTD — PimpMyKoha 0.4.0
+# Plan de test KTD — PimpMyKoha
 
-Instance : Koha 25.11.10, UNIMARC, MariaDB 10.11, projet Docker `pmk`.
+Instance : Koha 25.11, UNIMARC, MariaDB 10.11, projet Docker `pmk`.
 Professionnel : http://127.0.0.1:18081 — OPAC : http://127.0.0.1:18080 — compte `koha` / `koha`.
 
 Le plan ne modifie pas les modules. Il n'enregistre aucun réglage et ne réactive pas
 la correction de statut au prêt, qui est livrée éteinte. Les valeurs de base restent
 celles du code tant qu'aucun document n'est sauvegardé.
 
-Lancer depuis Ubuntu, sans réinstaller :
+Les scripts détectent la racine du clone (`PMK_ROOT`) depuis leur emplacement.
+Aucune machine Windows / WSL n’est requise.
+
+Préparer le stage (layout `Koha/Plugin/…` + `manifest.json`) puis lancer KTD :
 
 ```bash
-bash /mnt/c/Users/la_lo/Desktop/PMK/dev/koha/run-ktd-plan.sh
+bash dev/koha/setup-ktd.sh
+bash dev/koha/ktd-pmk.sh up -d
+bash dev/koha/ktd-pmk.sh --wait-ready 900
+```
+
+Lancer depuis le clone, sans réinstaller :
+
+```bash
+bash dev/koha/run-ktd-plan.sh
 ```
 
 Le cycle d'édition décrit dans le billet KTD, seulement après une modification du plugin :
 
 ```bash
-bash /mnt/c/Users/la_lo/Desktop/PMK/dev/koha/run-ktd-plan.sh --reinstall
+bash dev/koha/run-ktd-plan.sh --reinstall
 ```
 
 `--reinstall` exécute `install_plugins.pl` puis `koha-plack --restart`. L'installation
 existante ne recrée pas les tables et ne change `runtime_enabled` que s'il est absent.
 
+Variables utiles : `PMK_ROOT`, `PMK_PLUGIN_STAGE`, `PROJECTS_DIR`, `KTD_HOME`,
+`PMK_KOHA_USER`, `PMK_KOHA_PASSWORD`.
+
 ## Minimum du billet KTD
 
-1. Le répertoire `~/git/koha-plugins/pmk` est monté dans le conteneur sur `/kohadevbox/plugins/pmk`.
+1. Le répertoire de stage (défaut `~/git/koha-plugins/pmk`) est monté dans le conteneur sur `/kohadevbox/plugins/pmk`.
 2. `prove -v t/` tourne dans `koha-shell`, avec `PERL5LIB` qui inclut le plugin.
    - `t/00-boundaries.t` : pas de `system`/`exec`, pas de client HTTP générique, pas de Firebase, pas de `DROP TABLE`, version et licence déclarées, désinstallation sans suppression des tables.
-   - `t/01-metadata.t` : version 0.5.1, licence, aucun script injecté hors session, quatre tables présentes, plugin visible par Koha.
-   - `t/02-ktd-toolkit.t` : motif de commit, codespell, POD et gabarit `wrapper-staff-tool-plugin.inc`.
+   - `t/01-metadata.t` : version, licence, aucun script injecté hors session, quatre tables présentes, plugin visible par Koha.
+   - `t/02-ktd-toolkit.t` : motif de commit, codespell, POD, `Koha::Plugins::Base`, gabarit `wrapper-staff-tool-plugin.inc`.
 3. Administration > Plugins affiche PimpMyKoha une fois connecté.
-4. `.kohaqarc` et `.codespell-ignore` sont à la racine du dépôt, comme pour kitchen-sink.
+4. `.kohaqarc` et `.codespell-ignore` sont à la racine du dépôt.
    `koha-qa.pl -c 2` s'exécute sur un dépôt temporaire qui contient le point d'entrée du plugin, ses deux gabarits et ces deux fichiers.
 5. Contrôle de `plugin_data` et du journal Plack : pas d'échec d'installation.
 6. Le nombre de documents PMK et `runtime_enabled` sont identiques avant et après le plan.
@@ -49,3 +63,5 @@ existante ne recrée pas les tables et ne change `runtime_enabled` que s'il est 
     Les alias `waiting-holds-age`, `loan-duration-detail` et `patron-age-display` ouvrent Dates relatives.
     Abonnements, listes et services externes ne sont pas inventés : ils restent des limites de cette base.
     `PMK_TEST_FILTER` limite un appel direct de `node tests/ktd-staff.cjs`. Le plan complet ignore cette variable et parcourt toujours tous les écrans et tous les modules.
+
+La procédure complète pour un relecteur tiers est dans [VALIDATION-TIERCE.md](../../VALIDATION-TIERCE.md).
