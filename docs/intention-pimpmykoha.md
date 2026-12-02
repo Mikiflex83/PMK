@@ -74,8 +74,10 @@ L’alternative retenue face à la suggestion « Keep It Simple / plusieurs peti
 
 ## 6. Livrables et suite
 
-- Catalogue fonctionnel et installation : [`CATALOGUE.md`](CATALOGUE.md), [`INSTALLATION-PLUGIN.md`](INSTALLATION-PLUGIN.md), [`README.md`](../README.md).
-- Pack documentation validation (ce dossier) : note d’intention, [manuel utilisateur illustré](manuel-utilisateur-pmk.md), [index](README.md).
+Tous les guides ci-dessous sont sous `docs/` (chemins relatifs depuis ce fichier) :
+
+- Catalogue et installation : [`CATALOGUE.md`](CATALOGUE.md), [`INSTALLATION-PLUGIN.md`](INSTALLATION-PLUGIN.md), [`README.md`](../README.md) racine.
+- Pack documentation validation : note d’intention (ce document), [manuel utilisateur](manuel-utilisateur-pmk.md) (parcours installer → activer → tester), [index](README.md).
 - Validation tierce (kohaqa / KTD) : [`VALIDATION-TIERCE.md`](VALIDATION-TIERCE.md).
 - Suite technique : layout `Koha/Plugin/…` reconnu, install KTD depuis stage/KPZ, contrôles sécurité/qualité outillés — **avant** toute éventuelle réflexion satellite ultérieure.
 
