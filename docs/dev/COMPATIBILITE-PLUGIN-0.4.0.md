@@ -26,5 +26,9 @@ La maturité finale d’un module signifie ici : configuration compréhensible,
 valeurs Dracénie conservées, personnalisations et clés inconnues préservées,
 échec circonscrit, et recette ciblée sur ses risques réels. Elle ne signifie pas
 une certification de chaque combinaison possible de version, fournisseur et
-équipement. La validation terrain du plugin, de la migration, des services
-externes et des équipements reste à effectuer avant toute mise en production.
+équipement. Aucun export de production Dracénie n’est fourni ni requis pour
+cette matrice. Les deux qualifications encore dépendantes du terrain restent
+le compte fournisseur réel (NEDAP / Libnet, Electre, France Publications) et
+le matériel physique (scanner, caméra, imprimante). La validation terrain du
+plugin, de la migration, des services externes et des équipements reste à
+effectuer avant toute mise en production.

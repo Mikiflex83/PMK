@@ -128,11 +128,11 @@ npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js
 # équivalent : ( cd tests && npm run lint:security )
 ```
 
-Voir [SECURITY.md](SECURITY.md) pour NEDAP/`Mojo::UserAgent` et l’usage de `escapeHTML`.
+Voir [SECURITY.md](../SECURITY.md) pour NEDAP/`Mojo::UserAgent` et l’usage de `escapeHTML`.
 
 ## 6. Hors périmètre de cette procédure
 
 - osv-scanner / cpan-audit (à ajouter si BibLibre les active)
 - Split multi-plugins (exclu volontairement : un seul plugin)
 
-Voir aussi [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md), [PLUGIN-KOHA-PMK.md](PLUGIN-KOHA-PMK.md) et [dev/koha/PLAN-KTD.md](dev/koha/PLAN-KTD.md).
+Voir aussi [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md), [PLUGIN-KOHA-PMK.md](dev/PLUGIN-KOHA-PMK.md) et [dev/koha/PLAN-KTD.md](../dev/koha/PLAN-KTD.md).

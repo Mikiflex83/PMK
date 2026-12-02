@@ -138,12 +138,12 @@ p.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
 counts=collections.Counter(r['status'] for r in j['rows'])
 lines=['# Améliorations demandées — suivi de la version 0.4.0','', 'Qualification finale du périmètre demandé. La maturité est bornée aux risques réels documentés et ne prétend pas couvrir chaque combinaison de matériel ou fournisseur.','', 'La liste comprend 112 demandes : 86 modules, 15 pages, 4 widgets et 7 sujets communs. Les deux points partiels exigent un équipement ou un compte fournisseur qui n’est pas disponible dans cette session.','', '## État vérifiable','']
 for status,n in counts.items():lines.append(f'- {status} : {n}.')
-lines += ['', 'Les critères, résultats, preuves et points restants sont conservés dans [le registre détaillé](dev/requirements-0.4.0.json). Les preuves sur fixtures sont distinguées des tests sur Koha local. Les tests fournisseur, matériels et de production ne sont pas inclus.','', '## Demandes validées','', '| Élément | Résultat | Preuves |','|---|---|---|']
+lines += ['', 'Les critères, résultats, preuves et points restants sont conservés dans [le registre détaillé](../../dev/requirements-0.4.0.json). Les preuves sur fixtures sont distinguées des tests sur Koha local. Les tests fournisseur, matériels et de production ne sont pas inclus.','', '## Demandes validées','', '| Élément | Résultat | Preuves |','|---|---|---|']
 for r in j['rows']:
- if r['status'].startswith('validé'):lines.append('| '+r['name']+' | '+r['result']+' | '+', '.join('['+Path(f).stem+']('+f+')' for f in r['evidence'])+' |')
+ if r['status'].startswith('validé'):lines.append('| '+r['name']+' | '+r['result']+' | '+', '.join('['+Path(f).stem+'](../../'+f+')' for f in r['evidence'])+' |')
 lines += ['', '## Demandes encore ouvertes','', '| Type | Élément | Reste à faire |','|---|---|---|']
 for r in j['rows']:
  if not r['status'].startswith('validé'):lines.append('| '+r['kind']+' | '+r['name']+' | '+' '.join(r['remaining'])+' |')
 lines += ['', '## Livraison','', 'Le KPZ 0.4.0 et le ZIP complet sont produits uniquement après la recette séquentielle, la réinstallation et la vérification de migration liées à l’empreinte exacte du paquet. Les réglages de production ne sont jamais intégrés aux archives : ils sont repris par l’exporteur de transition et l’import contrôlé du plugin.','']
-(root/'SUIVI-AMELIORATIONS-0.4.0.md').write_text('\n'.join(lines))
+(root/'docs/dev/SUIVI-AMELIORATIONS-0.4.0.md').write_text('\n'.join(lines))
 print(dict(counts))

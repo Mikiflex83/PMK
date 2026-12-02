@@ -3,7 +3,7 @@
 Version du plugin : 0.4.0. Socle PMK embarqué : 0.8.0.
 Ce paquet est destiné à la recette. La couverture métier complète des scripts
 reste limitée aux parcours décrits dans la recette. Les anciens stockages Firebase sont remplacés par la base Koha.
-Les étapes d’installation dans votre Koha figurent dans [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md).
+Les étapes d’installation dans votre Koha figurent dans [INSTALLATION-PLUGIN.md](../INSTALLATION-PLUGIN.md).
 
 ## Architecture livrée
 
@@ -44,7 +44,7 @@ Le constructeur `plugin/build.py` copie cet arbre vers un stage / KPZ et y ajout
 `manifest.json` plus `assets/`. Installer depuis le clone sans build laisse le
 bootstrap sans manifeste.
 
-Pour un relecteur externe : [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
+Pour un relecteur externe : [VALIDATION-TIERCE.md](../VALIDATION-TIERCE.md).
 
 ## Préparer et lancer l’instance isolée
 
@@ -115,7 +115,7 @@ La structure du KPZ suit `Koha/Plugin/PimpMyKoha.pm` et son dossier de ressource
 La mise à jour conserve les tables de configuration, les données métier et leurs
 historiques. La nouvelle interface **Données des modules — import / export**
 permet de reprendre les exports existants sans connexion à Firebase.
-[MIGRATION-STOCKAGES-NATIFS.md](MIGRATION-STOCKAGES-NATIFS.md) détaille les espaces,
+[MIGRATION-STOCKAGES-NATIFS.md](../MIGRATION-STOCKAGES-NATIFS.md) détaille les espaces,
 formats, droits et règles de fusion. Les données de votre établissement ne sont
 pas incluses dans le KPZ. Conserver les exports d’origine avant la bascule.
 

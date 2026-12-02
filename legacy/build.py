@@ -23,8 +23,8 @@ for directory in ('137-widgets','138-pages','guides','sql'):
 (stage/'dev/migration').mkdir(parents=True)
 shutil.copy2(ROOT/'dev/migration/export-production.js',stage/'dev/migration/export-production.js')
 shutil.copy2(ROOT/'pimp-my-koha.png',stage/'pimp-my-koha.png')
-shutil.copy2(ROOT/'INSTALLATION-NON-PLUGIN-TRANSITION.md',stage/'INSTALLATION-NON-PLUGIN-TRANSITION.md')
-shutil.copy2(ROOT/'FIREBASE-NON-PLUGIN.md',stage/'FIREBASE-NON-PLUGIN.md')
+shutil.copy2(ROOT/'docs/dev/INSTALLATION-NON-PLUGIN-TRANSITION.md',stage/'INSTALLATION-NON-PLUGIN-TRANSITION.md')
+shutil.copy2(ROOT/'docs/dev/FIREBASE-NON-PLUGIN.md',stage/'FIREBASE-NON-PLUGIN.md')
 for notice in ('LICENSE','THIRD_PARTY_NOTICES.md'):
  shutil.copy2(ROOT/notice,stage/notice)
 for name in ('000-pmk-firebase-adapter.js','001-pmk-firebase-data.js','IntranetUserJS-PMK.js','pmk-firebase-config.example.js'):
