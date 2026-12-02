@@ -99,6 +99,14 @@ jobs:
       - name: ESLint no-unsanitized sur le JS shippé du plugin (runtime + assets)
         run: npx --prefix tests eslint -c eslint.config.mjs Koha/Plugin/PimpMyKoha/**/*.js
 
+      - name: osv-scanner sur le dépôt (BibLibre FAIL_ON security)
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64" -o /tmp/osv-scanner
+          chmod +x /tmp/osv-scanner
+          /tmp/osv-scanner --version
+          /tmp/osv-scanner -r .
+
       - name: Construire les deux canaux du plugin
         run: |
           python3 plugin/build.py \
