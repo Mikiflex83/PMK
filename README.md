@@ -5,7 +5,7 @@ PimpMyKoha (PMK) est un **plugin unique** pour l’interface professionnelle de 
 > [!IMPORTANT]
 > Développé entièrement avec l’aide de l’IA, par Michael Mundet (non développeur). Partagé pour être utilisé, relu et amélioré. L’usage reste sous la responsabilité de chaque établissement.
 
-**Version publiée :** 0.5.3 — paquets **stable** et **aperçu** sur la page [Releases](https://github.com/Mikiflex83/PMK/releases).
+**Version publiée :** 0.5.3 — paquets **stable** et **aperçu** sur la page Releases du dépôt.
 
 ## Documentation
 
