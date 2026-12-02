@@ -1,0 +1,19 @@
+# Profil Perl::Critic communautaire Koha (équivalent public du
+# « koha-perlcriticrc » cité par BibLibre ; le chemin exact kohaqa
+# n’est pas publié). Source :
+# https://gitlab.com/koha-community/Koha/-/raw/main/.perlcriticrc
+# Snapshot 2026-12-02 — ne pas inventer de règles kohaqa.
+severity = 5
+include = ProhibitUnusedVariables Objects::ProhibitIndirectSyntax
+exclude = Miscellanea::RequireRcsKeywords
+
+[Perl::Critic::Policy::BuiltinFunctions::ProhibitStringyEval]
+allow_includes =1
+
+[TestingAndDebugging::RequireUseStrict]
+equivalent_modules = Modern::Perl
+
+[TestingAndDebugging::RequireUseWarnings]
+equivalent_modules = Modern::Perl
+
+[-Modules::RequireBarewordIncludes]
