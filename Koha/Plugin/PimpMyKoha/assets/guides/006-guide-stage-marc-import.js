@@ -13,6 +13,8 @@
     }
 
     function qs(selector) {
+        const helpers = api() && api().helpers;
+        if (helpers && typeof helpers.qs === 'function') return helpers.qs(selector);
         try { return document.querySelector(selector); } catch (_) { return null; }
     }
 
