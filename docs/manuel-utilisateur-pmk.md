@@ -1,8 +1,11 @@
 # Manuel utilisateur court — PimpMyKoha 0.5.3
 
-Manuel destiné aux administrateurs Koha et aux validateurs. Pour le détail des modules, voir le [catalogue](CATALOGUE.md). Pour l’installation complète, voir [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md).
+Manuel destiné aux **administrateurs Koha** (et aux validateurs). Koha reste le logiciel métier ; PimpMyKoha ajoute des extensions sur l’interface professionnelle. Chaque module reste **éteint** tant qu’il n’est pas activé. L’usage reste sous la responsabilité de l’établissement.
 
-> **Important.** PimpMyKoha est une couche d’extensions pour l’interface professionnelle Koha. Koha reste le logiciel métier. Chaque module reste éteint tant qu’il n’est pas activé. L’usage reste sous la responsabilité de l’établissement.
+**Parcours recommandé :** installer le paquet → ouvrir PimpMyKoha → activer **un** module → tester l’écran Koha concerné → seulement ensuite passer au suivant.
+
+- Détail des modules : [catalogue](CATALOGUE.md)
+- Installation complète : [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md)
 
 ![Logo PimpMyKoha](media/pimp-my-koha.png)
 
@@ -16,7 +19,7 @@ Manuel destiné aux administrateurs Koha et aux validateurs. Pour le détail des
 | Paquet | `PimpMyKoha-v0.5.3.kpz` (canal **stable**) depuis les Releases GitHub |
 | Aperçu (optionnel) | `PimpMyKoha-v0.5.3-preview.kpz` — ajoute les pages encore en vérification |
 | Plugins Koha | `enable_plugins` activé ; droits pour installer des plugins |
-| Sauvegarde | Koha + `IntranetUserJS` / `IntranetUserCSS` avant toute install |
+| Sauvegarde | Koha + contenu exact d’`IntranetUserJS` / `IntranetUserCSS` avant toute install |
 
 Le canal stable **n’inclut pas** les pages qualité encore marquées en développement (désherbage, inventaire, qualité autorités / exemplaires / notices / comptes, éditeur XSLT).
 
@@ -27,10 +30,10 @@ Le canal stable **n’inclut pas** les pages qualité encore marquées en dével
 1. Sauvegarder l’instance (ou travailler sur une **copie** de production).
 2. Si PMK tournait déjà **sans** plugin, préparer d’abord l’export décrit dans la transition (script `dev/migration/export-production.js`) — sinon ignorer cette étape.
 3. Dans Koha : **Outils → Plugins** → téléverser le fichier `.kpz` stable.
-4. Si les routes API ne répondent pas, redémarrer Plack (`koha-plack --restart` selon l’hébergeur).
+4. Si les routes API ne répondent pas, demander à l’hébergeur un redémarrage Plack (`koha-plack --restart` selon l’instance).
 5. Ouvrir **PimpMyKoha** depuis le menu de l’utilisateur (en haut à droite). Le plugin démarre ; **aucun module n’est allumé** par défaut.
 6. Si vous avez un export d’ancienne installation : section **Ancienne installation** sur cette page → importer → contrôler.
-7. Retirer l’éventuel **ancien chargeur** PMK d’`IntranetUserJS` (les deux ne doivent pas coexister), puis recharger les postes.
+7. Retirer l’éventuel **ancien chargeur** PMK d’`IntranetUserJS` (les deux ne doivent pas coexister), puis recharger les postes (Ctrl+F5 / vidage cache navigateur).
 
 Configuration aussi accessible via :
 
@@ -44,15 +47,16 @@ Stockage : configurations et données PMK en **tables natives Koha**. Aucun comp
 
 ---
 
-## 3. Activer un module
+## 3. Activer un module, puis tester
 
 1. Ouvrir la page de configuration PimpMyKoha (menu utilisateur ou URL `pmk_admin=1`).
 2. Dans le menu de gauche, rechercher le module (nom, fonction, mot-clé) ou parcourir les groupes (Acquisitions, Catalogue, Circulation, etc.).
 3. Sélectionner le module → basculer **Activer / désactiver**.
-4. Ajuster les réglages propres au module si besoin, puis enregistrer.
-5. Tester le parcours Koha concerné avec **un seul** module nouveau à la fois.
+4. Ajuster les réglages propres au module si besoin, puis **enregistrer**.
+5. Ouvrir l’écran Koha concerné (ex. circulation, catalogue) et vérifier le comportement avec **un seul** module nouveau à la fois.
+6. Si le résultat convient, passer au module suivant ; sinon désactiver et noter le cas pour la recette.
 
-Allumer un module **n’allume pas** les autres. Désactiver n’efface pas forcément tous les réglages déjà enregistrés (comportement documenté dans le catalogue / page admin).
+Allumer un module **n’allume pas** les autres. Désactiver n’efface pas forcément tous les réglages déjà enregistrés (voir le catalogue / la page admin du module).
 
 ![Page d’accueil admin — modules individuels éteints](media/admin-modules-off.png)
 
@@ -120,7 +124,7 @@ Pour une validation kohaqa / KTD par un tiers : [VALIDATION-TIERCE.md](VALIDATIO
 
 ## 7. Captures d’écran
 
-### Disponibles dans ce dossier
+Quatre captures fournies dans ce dossier (pas de galerie module par module) :
 
 | Fichier | Contenu |
 |---|---|
@@ -128,17 +132,6 @@ Pour une validation kohaqa / KTD par un tiers : [VALIDATION-TIERCE.md](VALIDATIO
 | [`media/plugins-home-pmk.png`](media/plugins-home-pmk.png) | Outils → Plugins, PMK installé |
 | [`media/admin-modules-off.png`](media/admin-modules-off.png) | Admin PMK, modules individuels éteints |
 | [`media/koha-plugin-settings.png`](media/koha-plugin-settings.png) | Activation / réglage d’un module et page interne |
-
-### À réaliser plus tard (ne bloque pas ce pack)
-
-Sur une instance Koha 25.11 avec le KPZ stable installé :
-
-1. **Menu utilisateur** — entrée PimpMyKoha.  
-2. **Activation d’un module simple** — avant / après sur l’écran Koha concerné.  
-3. **Hub** — `pmk_page=hub` (grille des pages).  
-4. **Une page du quotidien** — ex. compteur de fréquentation ou rendez-vous.  
-5. **Accueil Koha** — au moins un widget activé (ex. Liens utiles).  
-6. *(Optionnel preview)* — une page « encore en vérification » avec son avertissement.
 
 ---
 
