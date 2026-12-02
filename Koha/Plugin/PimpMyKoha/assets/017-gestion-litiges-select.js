@@ -34,14 +34,15 @@
 
     function language() {
         if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
-            return window.PMKConfig.getLanguage();
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
         }
-        const htmlLang = String(document.documentElement.lang || navigator.language || "").toLowerCase();
-        return htmlLang.startsWith("en") ? "en" : "fr";
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function i18n(fr, en) {
-        return language() === "en" ? en : fr;
+        if (window.PMKConfig && typeof window.PMKConfig.tr === "function") return window.PMKConfig.tr(fr, en);
+        return language() === "en" ? (en || fr || "") : (fr || en || "");
     }
 
     function makeId(prefix) {

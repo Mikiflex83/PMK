@@ -2091,7 +2091,31 @@
         if (!document.body) return null;
         const container = ensureToastContainer();
         const duration = Math.max(1200, Number(options.duration) || 2200);
-        const el = createElement('div', `kx-tl-toast is-${type || 'info'}`);
+        const typeName = type || 'info';
+        const hasAction = options.actionLabel && typeof options.onAction === 'function';
+
+        if (window.PMKToast && !hasAction) {
+            return window.PMKToast.show(message, {
+                container: container,
+                kind: typeName,
+                duration: duration,
+                className: `kx-tl-toast is-${typeName}`,
+                removeOnClose: false,
+                keep: true,
+                render: function (el) {
+                    el.appendChild(createElement('span', 'kx-toast-message', message));
+                },
+                onCreate: function (el) {
+                    requestAnimationFrame(() => el.classList.add('is-visible'));
+                },
+                onClose: function (el) {
+                    el.classList.remove('is-visible');
+                    setTimeout(() => el.remove(), 220);
+                }
+            });
+        }
+
+        const el = createElement('div', `kx-tl-toast is-${typeName}`);
         const messageEl = createElement('span', 'kx-toast-message', message);
         el.appendChild(messageEl);
 
@@ -2108,7 +2132,7 @@
             setTimeout(() => el.remove(), 220);
         };
 
-        if (options.actionLabel && typeof options.onAction === 'function') {
+        if (hasAction) {
             el.classList.add('has-action');
             const action = createElement('button', 'kx-toast-action', options.actionLabel);
             action.type = 'button';

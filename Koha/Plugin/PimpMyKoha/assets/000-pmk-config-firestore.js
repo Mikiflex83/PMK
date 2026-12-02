@@ -288,6 +288,13 @@
         return sanitizeUserFacingText(String(value));
     }
 
+    // Pair FR/EN used by modules as tr / translated / text(fr, en).
+    // Distinct from text(value, lang), which resolves {fr,en} objects with sanitize.
+    function tr(fr, en) {
+        if (detectLanguage() === "en") return (en || fr || "");
+        return (fr || en || "");
+    }
+
     function escapeHtml(value) {
         return String(value === undefined || value === null ? "" : value)
             .replace(/&/g, "&amp;")
@@ -7378,6 +7385,7 @@
         getLanguage: detectLanguage,
         touchDraft: function () { markAdminDirty(); },
         text: text,
+        tr: tr,
         escapeHtml: escapeHtml,
         escapeHTML: escapeHTML,
         getStatus: function (moduleId) {
@@ -8509,7 +8517,8 @@
     }
 
     function translated(fr, en) {
-        return currentLanguage() === "en" ? en : fr;
+        if (window.PMKConfig && typeof window.PMKConfig.tr === "function") return window.PMKConfig.tr(fr, en);
+        return currentLanguage() === "en" ? (en || fr || "") : (fr || en || "");
     }
 
     function cleanText(value) {
@@ -22085,14 +22094,15 @@ function PMK147_isManagementLink(section,url,anchor){
 
     function language() {
         if (window.PMKConfig && typeof window.PMKConfig.getLanguage === 'function') {
-            return window.PMKConfig.getLanguage();
+            try { return window.PMKConfig.getLanguage() === 'en' ? 'en' : 'fr'; } catch (_) {}
         }
         const value = String(document.documentElement.lang || navigator.language || 'fr').toLowerCase();
         return value.startsWith('en') ? 'en' : 'fr';
     }
 
     function tr(fr, en) {
-        return language() === 'en' ? en : fr;
+        if (window.PMKConfig && typeof window.PMKConfig.tr === 'function') return window.PMKConfig.tr(fr, en);
+        return language() === 'en' ? (en || fr || '') : (fr || en || '');
     }
 
     function labelOf(entry) {

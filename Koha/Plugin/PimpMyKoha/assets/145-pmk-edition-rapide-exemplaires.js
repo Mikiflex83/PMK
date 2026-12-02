@@ -107,6 +107,19 @@
     return node;
   }
   function notify(message, error = false) {
+    if (window.PMKToast) {
+      return window.PMKToast.show(message, {
+        id: 'pmk145-toast',
+        kind: error ? 'error' : 'ok',
+        duration: 6000,
+        className: error ? 'pmk145-error' : 'pmk145-ok',
+        keep: true,
+        clearOnClose: true,
+        clearClassOnClose: true,
+        timerKey: '_timer',
+        role: 'status'
+      });
+    }
     let box = document.getElementById('pmk145-toast');
     if (!box) { box = el('div', { id: 'pmk145-toast', role: 'status' }); document.body.append(box); }
     box.textContent = message;

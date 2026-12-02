@@ -96,7 +96,8 @@
         if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
             try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
         }
-        return (document.documentElement.lang || "").toLowerCase().startsWith("en") ? "en" : "fr";
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function normalizeTargetUrl(value) {
