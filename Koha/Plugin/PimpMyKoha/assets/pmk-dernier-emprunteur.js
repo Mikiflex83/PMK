@@ -93,7 +93,7 @@ WHERE i.itemnumber = <<itemnumber>>`;
     .pmk-lb-card[hidden]{display:none}.pmk-lb-card strong{display:block;color:#334155}.pmk-lb-secondary{color:#64748b;font-size:12px}`;
   d.head.appendChild(style);
   let cfg = defaults;
-  const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || (x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])));
   const date = x => {if (!x) return '';const v = new Date(String(x).replace(' ','T'));return Number.isNaN(+v)?String(x):new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'}).format(v);};
   const isDetail = () => location.pathname.endsWith('/catalogue/detail.pl');
   const isMore = () => location.pathname.endsWith('/catalogue/moredetail.pl');

@@ -994,14 +994,14 @@ async function mount(container) {
     const $modal = selector => modalRoot.querySelector(selector);
     const $$modal = selector => [...modalRoot.querySelectorAll(selector)];
 
-    const esc = (value = "") =>
+    const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || ((value = "") =>
       String(value).replace(/[&<>"']/g, char => ({
         "&":"&amp;",
         "<":"&lt;",
         ">":"&gt;",
         '"':"&quot;",
         "'":"&#039;"
-      })[char]);
+      })[char]));
 
     function toDate(value) {
       if (!value) return null;

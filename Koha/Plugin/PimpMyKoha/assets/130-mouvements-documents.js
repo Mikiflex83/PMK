@@ -88,6 +88,9 @@ window.__dracItemMovementsIntegratedLoaded = true;
 function transferReportId(){return window.PMK130GetReportId();}
 
 function getKohaSerialQueue() {
+    if (window.PMKHttp && typeof window.PMKHttp.getSerialQueue === "function") {
+        return window.PMKHttp.getSerialQueue({ minGap: 300, globalKey: "DracKohaSerialQueue" });
+    }
     if (window.DracKohaSerialQueue) return window.DracKohaSerialQueue;
     let tail = Promise.resolve();
     let lastEnd = 0;
@@ -117,9 +120,9 @@ function getKohaSerialQueue() {
 
 const KOHA_QUEUE = getKohaSerialQueue();
 
-const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
+const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || ((value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-}[m]));
+}[m])));
 
 const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
 
@@ -708,6 +711,13 @@ tr.dim-detail-row > td {
 document.head.appendChild(css);
 
 async function getJson(url) {
+    if (window.PMKHttp && typeof window.PMKHttp.getJson === "function") {
+        return window.PMKHttp.getJson(url, {
+            queue: KOHA_QUEUE,
+            cache: "no-store",
+            withResponse: true
+        });
+    }
     const response = await KOHA_QUEUE.fetch(url, {
         credentials: "same-origin",
         cache: "no-store",
@@ -1640,6 +1650,9 @@ const MIN_REQUEST_GAP = 300;
  * ============================================================ */
 
 function getKohaSerialQueue() {
+    if (window.PMKHttp && typeof window.PMKHttp.getSerialQueue === "function") {
+        return window.PMKHttp.getSerialQueue({ minGap: MIN_REQUEST_GAP, globalKey: "DracKohaSerialQueue" });
+    }
     if (window.DracKohaSerialQueue) return window.DracKohaSerialQueue;
 
     let tail = Promise.resolve();
@@ -1711,9 +1724,9 @@ window.addEventListener("pagehide", () => {
  * UTILITAIRES
  * ============================================================ */
 
-const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
+const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || ((value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-}[m]));
+}[m])));
 
 const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
 
@@ -2000,6 +2013,13 @@ function loanSitesHtml(stats) {
  * ============================================================ */
 
 async function getJson(url) {
+    if (window.PMKHttp && typeof window.PMKHttp.getJson === "function") {
+        return window.PMKHttp.getJson(url, {
+            queue: KOHA_QUEUE,
+            cache: "no-store",
+            withResponse: true
+        });
+    }
     const response = await KOHA_QUEUE.fetch(url, {
         credentials: "same-origin",
         cache: "no-store",

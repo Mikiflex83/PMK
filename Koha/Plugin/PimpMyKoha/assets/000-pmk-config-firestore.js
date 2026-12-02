@@ -295,17 +295,17 @@
         return (fr || en || "");
     }
 
-    function escapeHtml(value) {
+    // Prefer escape.js (loaded by bootstrap before the autoload bundle).
+    // Keep standalone fallbacks for tests that load this file alone.
+    const escapeHtml = (window.PMKEscape && window.PMKEscape.escapeHtml) || function (value) {
         return String(value === undefined || value === null ? "" : value)
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
-    }
-
-    // Tagged template for eslint-plugin-no-unsanitized (escapeHTML`…${value}…`).
-    function escapeHTML(strings) {
+    };
+    const escapeHTML = (typeof window.escapeHTML === "function") ? window.escapeHTML : function (strings) {
         var out = "";
         var values = Array.prototype.slice.call(arguments, 1);
         for (var i = 0; i < strings.length; i++) {
@@ -313,8 +313,8 @@
             if (i < values.length) out += escapeHtml(values[i]);
         }
         return out;
-    }
-    function setHTML(node, html) {
+    };
+    const setHTML = (typeof window.pmkSetHTML === "function") ? window.pmkSetHTML : function (node, html) {
         if (!node) return node;
         var doc = new DOMParser().parseFromString(
             String(html === undefined || html === null ? "" : html),
@@ -349,7 +349,7 @@
             node.appendChild(el);
         }
         return node;
-    }
+    };
     if (!window.PMKEscape) {
         window.PMKEscape = {
             escapeHtml: escapeHtml,
@@ -390,32 +390,6 @@
             } catch (_) {
                 /* volontairement silencieux en production */
             }
-        });
-    }
-
-    function loadScriptOnce(src, id) {
-        return new Promise(function (resolve, reject) {
-            const existing = document.getElementById(id);
-            if (existing) {
-                if (existing.dataset.pmkLoaded === "1") {
-                    resolve();
-                    return;
-                }
-                existing.addEventListener("load", resolve, { once: true });
-                existing.addEventListener("error", reject, { once: true });
-                return;
-            }
-
-            const script = document.createElement("script");
-            script.id = id;
-            script.src = src;
-            script.async = true;
-            script.addEventListener("load", function () {
-                script.dataset.pmkLoaded = "1";
-                resolve();
-            }, { once: true });
-            script.addEventListener("error", reject, { once: true });
-            document.head.appendChild(script);
         });
     }
 

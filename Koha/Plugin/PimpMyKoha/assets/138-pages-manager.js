@@ -311,6 +311,20 @@
     }
 
     function loadScript(src) {
+        if (window.PMKModuleLoader && typeof window.PMKModuleLoader.loadScript === 'function') {
+            return window.PMKModuleLoader.loadScript({
+                url: src,
+                reject: true,
+                async: false,
+                timeout: 15000,
+                treatExistingAsLoaded: false,
+                loadingAttr: 'pmk138Loading',
+                loadedAttr: 'pmk138Loaded'
+            }).then(function (script) {
+                if (script && !script.dataset.pmk138Child) script.dataset.pmk138Child = '1';
+                return script;
+            });
+        }
         if (loading.has(src)) return loading.get(src);
         const promise = new Promise((resolve, reject) => {
             const existing = Array.from(document.scripts).find(s => s.src === src);

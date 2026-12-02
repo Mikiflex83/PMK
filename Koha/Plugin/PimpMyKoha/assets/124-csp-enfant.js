@@ -144,6 +144,18 @@
     }
 
     async function fetchJson(url, headers) {
+        if (window.PMKHttp && typeof window.PMKHttp.getJson === "function") {
+            try {
+                return await window.PMKHttp.getJson(url, { headers: headers || {} });
+            } catch (error) {
+                if (error && error.status) {
+                    const next = new Error("Koha API " + error.status + " — " + url);
+                    next.status = error.status;
+                    throw next;
+                }
+                throw error;
+            }
+        }
         const response = await fetch(url, {
             credentials: "same-origin",
             headers: Object.assign({ "Accept": "application/json" }, headers || {})
