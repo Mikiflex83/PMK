@@ -1,6 +1,6 @@
 # Manuel utilisateur court — PimpMyKoha 0.5.3
 
-Manuel destiné aux administrateurs Koha et aux validateurs. Pour le détail des modules, voir le [catalogue](../CATALOGUE.md). Pour l’installation complète, voir [INSTALLATION-PLUGIN.md](../INSTALLATION-PLUGIN.md).
+Manuel destiné aux administrateurs Koha et aux validateurs. Pour le détail des modules, voir le [catalogue](CATALOGUE.md). Pour l’installation complète, voir [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md).
 
 > **Important.** PimpMyKoha est une couche d’extensions pour l’interface professionnelle Koha. Koha reste le logiciel métier. Chaque module reste éteint tant qu’il n’est pas activé. L’usage reste sous la responsabilité de l’établissement.
 
@@ -114,7 +114,7 @@ Blocs prévus :
 - Une réinstall / désinstall **ne vide pas** les tables PMK ; une sauvegarde Koha reste nécessaire.
 - Ne pas publier d’exports contenant des données de production.
 
-Pour une validation kohaqa / KTD par un tiers : [VALIDATION-TIERCE.md](../VALIDATION-TIERCE.md).
+Pour une validation kohaqa / KTD par un tiers : [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
 
 ---
 
@@ -147,9 +147,9 @@ Sur une instance Koha 25.11 avec le KPZ stable installé :
 - [Index docs validateurs](README.md)  
 - [Note d’intention](intention-pimpmykoha.md)  
 - [README](../README.md)  
-- [Catalogue](../CATALOGUE.md)  
-- [Installation](../INSTALLATION-PLUGIN.md)  
-- [Recette](../RECETTE-PLUGIN-KOHA.md)  
+- [Catalogue](CATALOGUE.md)  
+- [Installation](INSTALLATION-PLUGIN.md)  
+- [Recette](RECETTE-PLUGIN-KOHA.md)  
 - Releases GitHub du dépôt (étiquette `v0.5.3`)
 
 *Manuel pack validation BibLibre — 2026-12-02.*

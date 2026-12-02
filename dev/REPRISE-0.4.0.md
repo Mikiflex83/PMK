@@ -25,10 +25,10 @@ par les formulaires, les migrations et les tests de réinstallation.
 
 Les fichiers de référence sont :
 
-- `RECETTE-PLUGIN-KOHA.md` pour les parcours réellement exécutés ;
-- `COMPATIBILITE-PLUGIN-0.4.0.md` pour les limites de compatibilité ;
-- `TRANSITION-NON-PLUGIN-VERS-PLUGIN.md` pour la bascule invisible ;
-- `SUIVI-AMELIORATIONS-0.4.0.md` pour la maturité de chaque demande ;
+- `docs/RECETTE-PLUGIN-KOHA.md` pour les parcours réellement exécutés ;
+- `docs/dev/COMPATIBILITE-PLUGIN-0.4.0.md` pour les limites de compatibilité ;
+- `docs/TRANSITION-NON-PLUGIN-VERS-PLUGIN.md` pour la bascule invisible ;
+- `docs/dev/SUIVI-AMELIORATIONS-0.4.0.md` pour la maturité de chaque demande ;
 - `tests/validation/koha-final-run.json` pour l’empreinte et les preuves.
 
 Aucune donnée de production ni aucun identifiant fournisseur n’est intégré au
