@@ -47,6 +47,10 @@ def main():
             errors.append('suivi de migration encore présent: ' + marker)
     if 'if (!stored && !savedDateSource) merged.enabled = false;' not in core:
         errors.append('installation neuve: interrupteur non forcé quand aucun document n’est enregistré')
+    if 'noSavedConfig' not in core or 'Object.keys(stored).length === 0' not in core:
+        errors.append('installation neuve: document vide {} ne doit pas rallumer un module')
+    if 'Object.assign({}, def.defaults || {}, { enabled: false })' not in core:
+        errors.append('hub: aperçu nav ne doit pas afficher enabled:true avant getConfig')
     if 'normalizedDefaults.enabled = false;' not in core:
         errors.append('lecture impossible: le module ne retombe pas éteint')
     if 'legacyProfilesEnabled: false' not in core:

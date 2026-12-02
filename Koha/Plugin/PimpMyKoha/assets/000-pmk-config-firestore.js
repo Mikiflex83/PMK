@@ -839,17 +839,21 @@
             let merged = normalizeModuleConfig(def, source ? deepMerge(defaults, source) : defaults);
             if(moduleId==='home-widgets')merged=await unifyHomeWidgetActivation(merged);
             // Installation neuve : sans document enregistré, le module reste éteint.
-            // Une configuration déjà sauvegardée conserve son propre interrupteur.
+            // Un document vide ({}) ne compte pas non plus : sinon les défauts code
+            // (souvent enabled:true) rallumeraient le module dès une écriture creuse.
+            // Une configuration déjà sauvegardée avec un interrupteur conserve celui-ci.
             // Dates relatives peut n'exister que par un document historique déjà
             // enregistré (âge, réservations en attente, durée de prêt).
             const savedDateSource = moduleId === 'relative-dates' && merged.migrations && (
                 (merged.migrations.ageDatesSources && merged.migrations.ageDatesSources.patronAge) ||
                 DATE_LEGACY_IDS.some(function (id) { return merged.migrations.dateRuleSources && merged.migrations.dateRuleSources[id]; })
             );
+            const noSavedConfig = !stored || (isPlainObject(stored) && Object.keys(stored).length === 0);
             if (!stored && !savedDateSource) merged.enabled = false;
+            if (noSavedConfig && !savedDateSource) merged.enabled = false;
             cache.set(moduleId, merged);
             fireStatus(moduleId, {
-                storage: stored ? "koha" : "defaults",
+                storage: noSavedConfig ? "defaults" : "koha",
                 readOk: true,
                 readError: null
             });
@@ -4888,7 +4892,9 @@
             return adminState.draft;
         }
         if (cache.has(def.id)) return cache.get(def.id);
-        return def.defaults || {};
+        // Avant getConfig, ne pas afficher les défauts code comme « allumé » :
+        // une install neuve force enabled=false tant qu’aucun document n’existe.
+        return Object.assign({}, def.defaults || {}, { enabled: false });
     }
 
     function ensurePmkHomeHeroLogo(root) {
