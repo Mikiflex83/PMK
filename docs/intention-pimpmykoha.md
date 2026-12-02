@@ -1,8 +1,7 @@
 # Note d’intention — PimpMyKoha (PMK)
 
-**Public :** validateurs et relecteurs (dont BibLibre / kohaqa), équipes techniques Koha.  
-**Produit :** plugin Koha `Koha::Plugin::PimpMyKoha`, version **0.5.3**, paquets Latest [`PimpMyKoha-stable.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-stable.kpz) / [`PimpMyKoha-preview.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-preview.kpz) ([release `pmk-plugin-main-cafa8a9b07dc`](https://github.com/Mikiflex83/PMK/releases/tag/pmk-plugin-main-cafa8a9b07dc), commit `cafa8a9`).  
-
+**Public :** administrateurs Koha, équipes techniques, communauté.  
+**Produit :** plugin Koha `Koha::Plugin::PimpMyKoha`, version **0.5.3**, paquets Latest `PimpMyKoha-stable.kpz` / `PimpMyKoha-preview.kpz` (étiquette `pmk-plugin-main-cafa8a9b07dc`, commit `cafa8a9`, page Releases du dépôt).  
 **Cible :** interface professionnelle Koha **≥ 25.11**, UNIMARC, MariaDB.
 
 ---
@@ -26,7 +25,7 @@ PimpMyKoha est né de ces usages (réseau type Dracénie, puis généralisation)
 |---|---|
 | Agents de circulation / catalogue / adhérents | Modules activés un par un selon le poste |
 | Administrateurs Koha locaux | Installation KPZ, activation, réglages, pages internes |
-| Hébergeurs / validateurs (BibLibre, etc.) | Recette, conformité plugin, KTD, revue de code |
+| Hébergeurs / équipes techniques | Recette, conformité plugin, environnement de test |
 | Communauté Koha | Réutilisation, relecture, corrections (projet ouvert, GPL-3.0-or-later) |
 
 Le plugin est développé avec l’aide de l’IA par Michael Mundet (non développeur professionnel). Il est partagé pour être utilisé, relu et amélioré ; **chaque établissement reste responsable** de son déploiement.
@@ -61,7 +60,7 @@ Les intégrations facultatives (NEDAP, Electre, EmailJS, France Publications) re
 
 Préférence produit explicite : **garder un seul plugin**.
 
-Les modules partagent un socle commun (configuration native, bootstrap, manifeste d’autoload, permissions API `pmk`, hub d’administration, pages et widgets). Un découpage multi-plugins multiplierait versions, migrations de tables, packaging KPZ et charge de validation, tout en reproduisant le même socle N fois.
+Les modules partagent un socle commun (configuration native, bootstrap, manifeste d’autoload, permissions API `pmk`, hub d’administration, pages et widgets). Un découpage multi-plugins multiplierait versions, migrations de tables, packaging KPZ et charge de maintenance, tout en reproduisant le même socle N fois.
 
 La modularité attendue par un établissement qui « ne veut qu’une partie » est déjà fournie **à l’intérieur** du plugin :
 
@@ -69,19 +68,14 @@ La modularité attendue par un établissement qui « ne veut qu’une partie » 
 - canaux **stable** / **aperçu** (pages qualité encore en vérification hors stable) ;
 - catalogue documenté ([CATALOGUE.md](CATALOGUE.md)).
 
-L’alternative retenue face à la suggestion « Keep It Simple / plusieurs petits plugins » est donc : **organisation plus claire + dédoublonnage dans un seul plugin** (layout source reconnu par kohaqa/KTD, réduction des hardcodes et duplications), plutôt qu’un éclatement immédiat.
+L’organisation retenue est donc : **clarté + dédoublonnage dans un seul plugin** (layout source `Koha/Plugin/…`, réduction des hardcodes et duplications), plutôt qu’un éclatement immédiat.
 
 ---
 
-## 6. Livrables et suite
+## 6. Livrables
 
 Tous les guides ci-dessous sont sous `docs/` (chemins relatifs depuis ce fichier) :
 
 - Catalogue et installation : [`CATALOGUE.md`](CATALOGUE.md), [`INSTALLATION-PLUGIN.md`](INSTALLATION-PLUGIN.md), [`README.md`](../README.md) racine.
-- Pack documentation validation : note d’intention (ce document), [manuel utilisateur](manuel-utilisateur-pmk.md) (parcours installer → activer → tester), [index](README.md).
-- Validation tierce (kohaqa / KTD) : [`VALIDATION-TIERCE.md`](VALIDATION-TIERCE.md).
-- Suite technique : layout `Koha/Plugin/…` reconnu, install KTD depuis stage/KPZ, contrôles sécurité/qualité outillés — **avant** toute éventuelle réflexion satellite ultérieure.
-
----
-
-*Document rédigé pour la validation BibLibre / kohaqa — 2026-12-02.*
+- Documentation utilisateur : note d’intention (ce document), [manuel utilisateur](manuel-utilisateur-pmk.md) (parcours installer → activer → tester), [index](README.md).
+- Test local (stage / KPZ / KTD) : [`VALIDATION-TIERCE.md`](VALIDATION-TIERCE.md).

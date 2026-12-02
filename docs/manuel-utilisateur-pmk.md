@@ -1,6 +1,6 @@
 # Manuel utilisateur court — PimpMyKoha
 
-Manuel destiné aux **administrateurs Koha** (et aux validateurs). Koha reste le logiciel métier ; PimpMyKoha ajoute des extensions sur l’interface professionnelle. Chaque module reste **éteint** tant qu’il n’est pas activé. L’usage reste sous la responsabilité de l’établissement.
+Manuel destiné aux **administrateurs Koha**. Koha reste le logiciel métier ; PimpMyKoha ajoute des extensions sur l’interface professionnelle. Chaque module reste **éteint** tant qu’il n’est pas activé. L’usage reste sous la responsabilité de l’établissement.
 
 **Parcours recommandé :** installer le paquet → ouvrir PimpMyKoha → activer **un** module → tester l’écran Koha concerné → seulement ensuite passer au suivant.
 
@@ -16,8 +16,8 @@ Manuel destiné aux **administrateurs Koha** (et aux validateurs). Koha reste le
 | Élément | Valeur |
 |---|---|
 | Koha | **25.11.00** ou plus récent (intranet) |
-| Paquet | [`PimpMyKoha-stable.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-stable.kpz) (canal **stable**, release Latest [`pmk-plugin-main-cafa8a9b07dc`](https://github.com/Mikiflex83/PMK/releases/tag/pmk-plugin-main-cafa8a9b07dc)) |
-| Aperçu (optionnel) | [`PimpMyKoha-preview.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-preview.kpz) — ajoute les pages encore en vérification |
+| Paquet | `PimpMyKoha-stable.kpz` (canal **stable**, release Latest `pmk-plugin-main-cafa8a9b07dc`, commit `cafa8a9`) |
+| Aperçu (optionnel) | `PimpMyKoha-preview.kpz` — ajoute les pages encore en vérification |
 | Version plugin | **0.5.3** (affichée dans Koha → Plugins) |
 | Plugins Koha | `enable_plugins` activé ; droits pour installer des plugins |
 | Sauvegarde | Koha + contenu exact d’`IntranetUserJS` / `IntranetUserCSS` avant toute install |
@@ -112,14 +112,14 @@ Blocs prévus :
 
 ---
 
-## 6. Limites utiles pour la recette
+## 6. Limites utiles
 
 - NEDAP, France Publications, Electre, EmailJS : **facultatifs**, accès établissement requis.
 - Les contrôles automatiques du dépôt (build KPZ, régressions Node, etc.) **ne remplacent pas** une recette sur copie : droits Koha, rapports SQL, matériel, CSP/réseau.
 - Une réinstall / désinstall **ne vide pas** les tables PMK ; une sauvegarde Koha reste nécessaire.
 - Ne pas publier d’exports contenant des données de production.
 
-Pour une validation kohaqa / KTD par un tiers : [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
+Pour un essai sur KTD / stage local : [VALIDATION-TIERCE.md](VALIDATION-TIERCE.md).
 
 ---
 
@@ -138,12 +138,10 @@ Quatre captures fournies dans ce dossier (pas de galerie module par module) :
 
 ## 8. Liens dépôt
 
-- [Index docs validateurs](README.md)  
+- [Index documentation](README.md)  
 - [Note d’intention](intention-pimpmykoha.md)  
 - [README](../README.md)  
 - [Catalogue](CATALOGUE.md)  
 - [Installation](INSTALLATION-PLUGIN.md)  
 - [Recette](RECETTE-PLUGIN-KOHA.md)  
-- [Release Latest](https://github.com/Mikiflex83/PMK/releases/latest) (`pmk-plugin-main-cafa8a9b07dc`, commit `cafa8a9`)
-
-*Manuel pack validation BibLibre — 2026-12-02.*
+- Release Latest : étiquette `pmk-plugin-main-cafa8a9b07dc` (commit `cafa8a9`) — `PimpMyKoha-stable.kpz` / `PimpMyKoha-preview.kpz`

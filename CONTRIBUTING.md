@@ -26,8 +26,8 @@ Les contributions sont attendues, qu’elles viennent d’une revue du plugin ou
 
 Les contributions sont proposées sous la licence GPL-3.0-or-later du dépôt.
 
-Le point d’entrée Perl vit à la racine : `Koha/Plugin/PimpMyKoha.pm` (layout kohaqa / KPZ).
-Le constructeur reste dans `plugin/build.py`. Pour une install KTD ou une relecture tierce, suivre [VALIDATION-TIERCE.md](docs/VALIDATION-TIERCE.md).
+Le point d’entrée Perl vit à la racine : `Koha/Plugin/PimpMyKoha.pm` (layout plugin / KPZ).
+Le constructeur reste dans `plugin/build.py`. Pour une install KTD locale, voir [VALIDATION-TIERCE.md](docs/VALIDATION-TIERCE.md).
 
 ## Contrôles locaux
 

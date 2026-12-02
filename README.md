@@ -5,7 +5,7 @@ PimpMyKoha (PMK) est un **plugin unique** pour l’interface professionnelle de 
 > [!IMPORTANT]
 > Développé entièrement avec l’aide de l’IA, par Michael Mundet (non développeur). Partagé pour être utilisé, relu et amélioré. L’usage reste sous la responsabilité de chaque établissement.
 
-**Dernière release (Latest) :** [`pmk-plugin-main-cafa8a9b07dc`](https://github.com/Mikiflex83/PMK/releases/tag/pmk-plugin-main-cafa8a9b07dc) (commit `cafa8a9`) — télécharger [`PimpMyKoha-stable.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-stable.kpz) (canal stable) ou [`PimpMyKoha-preview.kpz`](https://github.com/Mikiflex83/PMK/releases/download/pmk-plugin-main-cafa8a9b07dc/PimpMyKoha-preview.kpz) (aperçu). Version plugin affichée dans Koha : **0.5.3**.
+**Dernière release (Latest) :** étiquette `pmk-plugin-main-cafa8a9b07dc` (commit `cafa8a9`) — assets `PimpMyKoha-stable.kpz` (canal stable) et `PimpMyKoha-preview.kpz` (aperçu), disponibles sur la page Releases → Latest du dépôt. Version plugin affichée dans Koha : **0.5.3**.
 
 ## Documentation
 
@@ -15,8 +15,8 @@ Guides sous [`docs/`](docs/) (plus de copies à la racine) :
 2. [Installation](docs/INSTALLATION-PLUGIN.md) — installer le KPZ dans Koha  
 3. [Manuel utilisateur](docs/manuel-utilisateur-pmk.md) — installer → activer → tester (admin Koha)  
 4. [Catalogue](docs/CATALOGUE.md) — modules, pages et blocs d’accueil  
-5. [Validation tierce](docs/VALIDATION-TIERCE.md) — procédure kohaqa / KTD pour un relecteur externe  
+5. [Test local (KTD)](docs/VALIDATION-TIERCE.md) — construire un stage/KPZ et l’installer sur une Koha de test  
 
-Index validateurs : [docs/README.md](docs/README.md). Captures : [docs/media/](docs/media/).
+Index documentation : [docs/README.md](docs/README.md). Captures : [docs/media/](docs/media/).
 
 Licence : [GNU GPL v3 ou ultérieure](LICENSE). Avis tiers : [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

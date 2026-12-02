@@ -36,15 +36,15 @@ Une mise à jour ne les réinitialise pas. Le code de désinstallation n’effac
 ces tables. Sauvegarder la base Koha reste nécessaire pour une sauvegarde
 complète : le paquet KPZ contient le code, pas les données de l’établissement.
 
-## Layout source et détection kohaqa
+## Layout source
 
 Le dépôt expose `Koha/Plugin/PimpMyKoha.pm` à la **racine** (`use base qw(Koha::Plugins::Base)`).
-C’est le critère attendu par kohaqa (profil plugins) et par un montage `PLUGINS_DIR`.
+C’est le layout attendu pour un montage `PLUGINS_DIR` et pour les outils de QA plugin.
 Le constructeur `plugin/build.py` copie cet arbre vers un stage / KPZ et y ajoute
 `manifest.json` plus `assets/`. Installer depuis le clone sans build laisse le
 bootstrap sans manifeste.
 
-Pour un relecteur externe : [VALIDATION-TIERCE.md](../VALIDATION-TIERCE.md).
+Guide de test local : [VALIDATION-TIERCE.md](../VALIDATION-TIERCE.md).
 
 ## Préparer et lancer l’instance isolée
 
