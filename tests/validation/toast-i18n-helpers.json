@@ -1,0 +1,13 @@
+{
+  "kind": "Toast and i18n shared helpers",
+  "rows": [
+    {
+      "name": "PMKToast show/a11y/timer",
+      "passed": true
+    },
+    {
+      "name": "PMKConfig.tr respects getLanguage",
+      "passed": true
+    }
+  ]
+}

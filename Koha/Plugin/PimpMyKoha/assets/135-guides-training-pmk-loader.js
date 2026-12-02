@@ -408,6 +408,18 @@
     }
 
     function notify(message, kind) {
+        if (window.PMKToast) {
+            return window.PMKToast.show(message, {
+                id: 'pmk-guides-training-notice',
+                kind: kind === 'error' ? 'error' : 'info',
+                duration: 4500,
+                className: 'alert ' + (kind === 'error' ? 'alert-danger' : 'alert-info'),
+                cssText: 'position:fixed;right:16px;bottom:16px;z-index:2147483001;max-width:min(430px,calc(100vw - 32px));box-shadow:0 .25rem 1rem rgba(0,0,0,.18);margin:0;',
+                replaceSelector: '#pmk-guides-training-notice',
+                removeOnClose: true,
+                role: 'status'
+            });
+        }
         let box = document.getElementById('pmk-guides-training-notice');
         if (box) box.remove();
         box = document.createElement('div');

@@ -60,8 +60,11 @@
     function clone(value) { return JSON.parse(JSON.stringify(value)); }
     function clean(value) { return String(value == null ? "" : value).trim(); }
     function language() {
-        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") return window.PMKConfig.getLanguage();
-        return String(document.documentElement.lang || navigator.language || "fr").toLowerCase().startsWith("en") ? "en" : "fr";
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
+        }
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function makeId() {

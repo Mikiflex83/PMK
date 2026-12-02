@@ -1258,6 +1258,19 @@
 
   function showToast(message, error = false) {
     if (!toastEl) return;
+    if (window.PMKToast) {
+      return window.PMKToast.show(message, {
+        target: toastEl,
+        kind: error ? 'error' : 'info',
+        duration: 2200,
+        visibleClass: 'show',
+        errorClass: 'error',
+        keep: true,
+        removeOnClose: false,
+        timerKey: '_timer',
+        onClose: function (el) { el.classList.remove('show'); }
+      });
+    }
     toastEl.textContent = message;
     toastEl.classList.toggle('error', !!error);
     toastEl.classList.add('show');

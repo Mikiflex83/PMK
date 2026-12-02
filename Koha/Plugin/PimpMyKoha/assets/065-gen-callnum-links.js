@@ -108,19 +108,16 @@
   }
 
   function language() {
-    try {
-      if (window.PMKConfig && typeof window.PMKConfig.getLanguage === 'function') {
-        return window.PMKConfig.getLanguage() === 'en' ? 'en' : 'fr';
-      }
-      var html = String(document.documentElement.lang || '').toLowerCase();
-      return html.indexOf('en') === 0 ? 'en' : 'fr';
-    } catch (_) {
-      return 'fr';
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === 'function') {
+            try { return window.PMKConfig.getLanguage() === 'en' ? 'en' : 'fr'; } catch (_) {}
+        }
+        const value = String(document.documentElement.lang || navigator.language || 'fr').toLowerCase();
+        return value.startsWith('en') ? 'en' : 'fr';
     }
-  }
 
   function t(fr, en) {
-    return language() === 'en' ? en : fr;
+    if (window.PMKConfig && typeof window.PMKConfig.tr === 'function') return window.PMKConfig.tr(fr, en);
+    return language() === 'en' ? (en || fr || '') : (fr || en || '');
   }
 
   function safeSelectorAll(selector, root) {
