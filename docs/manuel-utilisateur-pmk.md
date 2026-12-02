@@ -150,6 +150,6 @@ Sur une instance Koha 25.11 avec le KPZ stable installé :
 - [Catalogue](../CATALOGUE.md)  
 - [Installation](../INSTALLATION-PLUGIN.md)  
 - [Recette](../RECETTE-PLUGIN-KOHA.md)  
-- [Releases](https://github.com/Mikiflex83/PMK/releases)
+- Releases GitHub du dépôt (étiquette `v0.5.3`)
 
 *Manuel pack validation BibLibre — 2026-12-02.*

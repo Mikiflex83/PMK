@@ -66,7 +66,7 @@ La modularité attendue par un établissement qui « ne veut qu’une partie » 
 
 - interrupteurs module par module (installation neuve = tout éteint) ;
 - canaux **stable** / **aperçu** (pages qualité encore en vérification hors stable) ;
-- catalogue documenté ([CATALOGUE.md](https://github.com/Mikiflex83/PMK/blob/main/CATALOGUE.md)).
+- catalogue documenté ([CATALOGUE.md](../CATALOGUE.md)).
 
 L’alternative retenue face à la suggestion « Keep It Simple / plusieurs petits plugins » est donc : **organisation plus claire + dédoublonnage dans un seul plugin** (layout source reconnu par kohaqa/KTD, réduction des hardcodes et duplications), plutôt qu’un éclatement immédiat.
 
