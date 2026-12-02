@@ -40,16 +40,16 @@ archive_manifest={'project':'PimpMyKoha','coreVersion':'0.8.0','pluginVersion':'
 notice=f'''PimpMyKoha — socle 0.8.0, plugin Koha 0.4.0
 
 Le paquet installable est plugin/PimpMyKoha-plugin-0.4.0.kpz.
-INSTALLATION-PLUGIN.md donne les étapes pour le téléverser dans votre Koha.
-RECETTE-PLUGIN-KOHA.md décrit les vérifications réelles et leurs limites.
-PLUGIN-KOHA-PMK.md explique l’installation locale et la reproduction des tests.
+docs/INSTALLATION-PLUGIN.md donne les étapes pour le téléverser dans votre Koha.
+docs/RECETTE-PLUGIN-KOHA.md décrit les vérifications réelles et leurs limites.
+docs/dev/PLUGIN-KOHA-PMK.md explique l’installation locale et la reproduction des tests.
 Le dossier dev/koha/ prépare une vraie instance Koha 25.11 dédiée.
 Docker et la base de test ne sont pas embarqués dans ce ZIP.
 
 Les configurations et données personnelles de votre installation ne sont pas
 contenues dans cette archive. Aucune donnée de production n’a été modifiée.
 Exporter et conserver vos réglages avant toute bascule. Aucun SDK ou service
-Firebase n’est utilisé par le plugin. L’exportateur historique est un outil manuel séparé. MIGRATION-STOCKAGES-NATIFS.md explique la reprise des
+Firebase n’est utilisé par le plugin. L’exportateur historique est un outil manuel séparé. docs/MIGRATION-STOCKAGES-NATIFS.md explique la reprise des
 anciens exports de données et configurations dans le stockage natif Koha.
 Les autres intégrations externes facultatives conservent leurs prérequis.
 

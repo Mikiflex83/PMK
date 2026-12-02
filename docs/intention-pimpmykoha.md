@@ -66,7 +66,7 @@ La modularité attendue par un établissement qui « ne veut qu’une partie » 
 
 - interrupteurs module par module (installation neuve = tout éteint) ;
 - canaux **stable** / **aperçu** (pages qualité encore en vérification hors stable) ;
-- catalogue documenté ([CATALOGUE.md](../CATALOGUE.md)).
+- catalogue documenté ([CATALOGUE.md](CATALOGUE.md)).
 
 L’alternative retenue face à la suggestion « Keep It Simple / plusieurs petits plugins » est donc : **organisation plus claire + dédoublonnage dans un seul plugin** (layout source reconnu par kohaqa/KTD, réduction des hardcodes et duplications), plutôt qu’un éclatement immédiat.
 
@@ -74,9 +74,9 @@ L’alternative retenue face à la suggestion « Keep It Simple / plusieurs peti
 
 ## 6. Livrables et suite
 
-- Catalogue fonctionnel et installation : [`CATALOGUE.md`](../CATALOGUE.md), [`INSTALLATION-PLUGIN.md`](../INSTALLATION-PLUGIN.md), [`README.md`](../README.md).
+- Catalogue fonctionnel et installation : [`CATALOGUE.md`](CATALOGUE.md), [`INSTALLATION-PLUGIN.md`](INSTALLATION-PLUGIN.md), [`README.md`](../README.md).
 - Pack documentation validation (ce dossier) : note d’intention, [manuel utilisateur illustré](manuel-utilisateur-pmk.md), [index](README.md).
-- Validation tierce (kohaqa / KTD) : [`VALIDATION-TIERCE.md`](../VALIDATION-TIERCE.md).
+- Validation tierce (kohaqa / KTD) : [`VALIDATION-TIERCE.md`](VALIDATION-TIERCE.md).
 - Suite technique : layout `Koha/Plugin/…` reconnu, install KTD depuis stage/KPZ, contrôles sécurité/qualité outillés — **avant** toute éventuelle réflexion satellite ultérieure.
 
 ---

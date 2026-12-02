@@ -24,4 +24,4 @@ Le gestionnaire **Données des modules — import / export** reste disponible po
 
 Une réinstallation, une mise à jour ou la désinstallation ne supprime pas les tables PMK ni leurs historiques. Le JSON de migration ne remplace pas une sauvegarde complète de Koha.
 
-Les intégrations facultatives, notamment NEDAP, Electre, EmailJS et France Publications, conservent leurs prérequis. Leur qualification avec des accès réels et les équipements physiques reste distincte des essais locaux. Leurs limites sont documentées dans [la matrice de compatibilité](COMPATIBILITE-PLUGIN-0.4.0.md).
+Les intégrations facultatives, notamment NEDAP, Electre, EmailJS et France Publications, conservent leurs prérequis. Leur qualification avec des accès réels et les équipements physiques reste distincte des essais locaux. Leurs limites sont documentées dans [la matrice de compatibilité](dev/COMPATIBILITE-PLUGIN-0.4.0.md).

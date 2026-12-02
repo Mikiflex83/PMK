@@ -2,7 +2,7 @@ const assert=require('assert');
 const fs=require('fs');
 const path=require('path');
 const ROOT=path.resolve(__dirname,'..');
-const text=fs.readFileSync(path.join(ROOT,'COMPATIBILITE-PLUGIN-0.4.0.md'),'utf8');
+const text=fs.readFileSync(path.join(ROOT,'docs/dev/COMPATIBILITE-PLUGIN-0.4.0.md'),'utf8');
 const required=[
   'Koha 25.11','MariaDB 10.11','UNIMARC','MARC21','Chromium',
   'Scanner et caméra','NEDAP / Libnet','Electre','France Publications',

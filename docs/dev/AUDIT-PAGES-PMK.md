@@ -1,4 +1,4 @@
-> Archive de l’audit du 18 octobre 2026. Les mentions Firestore décrivent l’état historique. Pour le fonctionnement natif actuel : [MIGRATION-STOCKAGES-NATIFS.md](MIGRATION-STOCKAGES-NATIFS.md) et [REFERENCE-CONFIGURATION-PAGES-PMK.md](REFERENCE-CONFIGURATION-PAGES-PMK.md).
+> Archive de l’audit du 18 octobre 2026. Les mentions Firestore décrivent l’état historique. Pour le fonctionnement natif actuel : [MIGRATION-STOCKAGES-NATIFS.md](../MIGRATION-STOCKAGES-NATIFS.md) et [REFERENCE-CONFIGURATION-PAGES-PMK.md](REFERENCE-CONFIGURATION-PAGES-PMK.md).
 
 # Pages et outils PimpMyKoha — 0.8.0
 
