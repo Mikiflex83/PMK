@@ -136,15 +136,11 @@
     }
 
     function language() {
-        try {
-            if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
-                const lang = clean(window.PMKConfig.getLanguage()).toLowerCase();
-                if (lang.startsWith("en")) return "en";
-                if (lang.startsWith("fr")) return "fr";
-            }
-        } catch (_) {}
-        const htmlLang = clean(document.documentElement.getAttribute("lang")).toLowerCase();
-        return htmlLang.startsWith("en") ? "en" : "fr";
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
+        }
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function t(fr, en) {

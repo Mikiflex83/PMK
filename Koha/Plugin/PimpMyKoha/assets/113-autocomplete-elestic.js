@@ -421,12 +421,13 @@
         if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
             try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
         }
-        const html = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
-        return html.indexOf("en") === 0 ? "en" : "fr";
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function tr(fr, en) {
-        return language() === "en" ? en : fr;
+        if (window.PMKConfig && typeof window.PMKConfig.tr === "function") return window.PMKConfig.tr(fr, en);
+        return language() === "en" ? (en || fr || "") : (fr || en || "");
     }
 
     function normalizeText(value) {

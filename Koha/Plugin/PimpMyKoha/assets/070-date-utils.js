@@ -434,14 +434,11 @@
     }
 
     function language() {
-        const api = pmkApi();
-        if (api && typeof api.getLanguage === "function") {
-            try { return api.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
         }
-        const htmlLang = clean(document.documentElement.getAttribute("lang")).toLowerCase();
-        if (htmlLang.indexOf("en") === 0) return "en";
-        const navLang = clean(navigator.language).toLowerCase();
-        return navLang.indexOf("en") === 0 ? "en" : "fr";
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function unitLabel(value, unit, lang) {

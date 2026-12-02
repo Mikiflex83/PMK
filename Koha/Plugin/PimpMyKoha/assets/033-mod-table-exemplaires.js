@@ -183,11 +183,12 @@
   }
 
   function language() {
-    const htmlLang = String(document.documentElement.getAttribute('lang') || '').toLowerCase();
-    if (htmlLang.startsWith('fr')) return 'fr';
-    if (htmlLang.startsWith('en')) return 'en';
-    return String(navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
-  }
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === 'function') {
+            try { return window.PMKConfig.getLanguage() === 'en' ? 'en' : 'fr'; } catch (_) {}
+        }
+        const value = String(document.documentElement.lang || navigator.language || 'fr').toLowerCase();
+        return value.startsWith('en') ? 'en' : 'fr';
+    }
 
   function pageConfig(pageId) {
     const pages = Array.isArray(currentConfig.pages) ? currentConfig.pages : [];

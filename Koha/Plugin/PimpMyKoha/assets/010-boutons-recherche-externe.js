@@ -209,7 +209,7 @@
 
     function currentLanguage() {
         if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
-            return window.PMKConfig.getLanguage();
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
         }
         const htmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
         if (htmlLang.startsWith("fr")) return "fr";
@@ -218,6 +218,7 @@
     }
 
     function translated(fr, en) {
+        if (window.PMKConfig && typeof window.PMKConfig.tr === "function") return window.PMKConfig.tr(fr, en);
         return currentLanguage() === "en" ? en : fr;
     }
 

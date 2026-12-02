@@ -298,6 +298,21 @@
 
     function toast(message, type) {
         if (!app) return;
+        if (window.PMKToast) {
+            let node = app.querySelector(".pmk135-toast");
+            return window.PMKToast.show(message, {
+                target: node || undefined,
+                container: app,
+                kind: type || "info",
+                duration: 3200,
+                className: "pmk135-toast is-visible " + (type || "info"),
+                visibleClass: "is-visible",
+                keep: true,
+                removeOnClose: false,
+                timerKey: "__hideTimer",
+                onClose: function (el) { el.classList.remove("is-visible"); }
+            });
+        }
         let node = app.querySelector(".pmk135-toast");
         if (!node) {
             node = document.createElement("div");

@@ -245,14 +245,11 @@
     }
 
     function language() {
-        const api = pmkApi();
-        if (api && typeof api.getLanguage === "function") {
-            try { return api.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
+        if (window.PMKConfig && typeof window.PMKConfig.getLanguage === "function") {
+            try { return window.PMKConfig.getLanguage() === "en" ? "en" : "fr"; } catch (_) {}
         }
-        const htmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
-        if (htmlLang.startsWith("en")) return "en";
-        const navLang = (navigator.language || "").toLowerCase();
-        return navLang.startsWith("en") ? "en" : "fr";
+        const value = String(document.documentElement.lang || navigator.language || "fr").toLowerCase();
+        return value.startsWith("en") ? "en" : "fr";
     }
 
     function registerPmkDefinition() {
