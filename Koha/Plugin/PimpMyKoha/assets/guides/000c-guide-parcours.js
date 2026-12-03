@@ -9,6 +9,16 @@
   window.__kohaGuideParcoursLoadedV620 = true;
   if (!window.KOHA_GUIDES) return;
 
+  const pmkSetHTML = window.pmkSetHTML || (window.PMKEscape && window.PMKEscape.setHTML) || function (node, html) {
+    if (!node) return node;
+    var doc = new DOMParser().parseFromString(String(html === undefined || html === null ? '' : html), 'text/html');
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var children = Array.prototype.slice.call(doc.body.childNodes);
+    for (var i = 0; i < children.length; i++) {
+      node.appendChild(node.ownerDocument.importNode(children[i], true));
+    }
+    return node;
+  };
   const k = window.KOHA_GUIDES;
   const ROOT = '/cgi-bin/koha/';
   const ASSIST_KEY = 'kohaGuideAssistEnabled';

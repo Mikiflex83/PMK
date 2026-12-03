@@ -8,6 +8,16 @@
   'use strict';
   const ID = 'last-borrower', VERSION = '1.1.3';
   if (w.PMKLastBorrower?.version) return;
+  const pmkSetHTML = w.pmkSetHTML || (w.PMKEscape && w.PMKEscape.setHTML) || function (node, html) {
+    if (!node) return node;
+    var doc = new DOMParser().parseFromString(String(html === undefined || html === null ? '' : html), 'text/html');
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var children = Array.prototype.slice.call(doc.body.childNodes);
+    for (var i = 0; i < children.length; i++) {
+      node.appendChild(node.ownerDocument.importNode(children[i], true));
+    }
+    return node;
+  };
   const PMK = w.PMKConfig;
   if (!PMK || typeof PMK.registerModule !== 'function') {
     console.error('[PMK dernier emprunteur] Le socle 000 doit être chargé avant ce module.');

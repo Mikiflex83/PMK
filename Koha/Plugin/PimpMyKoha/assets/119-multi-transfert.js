@@ -144,7 +144,16 @@
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
     };
-    const pmkSetHTML = (window.pmkSetHTML || (window.PMKEscape && window.PMKEscape.setHTML));
+    const pmkSetHTML = window.pmkSetHTML || (window.PMKEscape && window.PMKEscape.setHTML) || function (node, html) {
+        if (!node) return node;
+        var doc = new DOMParser().parseFromString(String(html === undefined || html === null ? "" : html), "text/html");
+        while (node.firstChild) node.removeChild(node.firstChild);
+        var children = Array.prototype.slice.call(doc.body.childNodes);
+        for (var i = 0; i < children.length; i++) {
+            node.appendChild(node.ownerDocument.importNode(children[i], true));
+        }
+        return node;
+    };
 
     function itemLinkHtml(barcode, itemId) {
         var safeBarcode = escapeHtml(barcode);
