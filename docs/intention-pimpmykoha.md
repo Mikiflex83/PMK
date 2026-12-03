@@ -5,7 +5,7 @@ PimpMyKoha est un **plugin Koha** pour l’interface professionnelle. Il regroup
 | | |
 |---|---|
 | Version | **0.5.3** |
-| Paquets | `PimpMyKoha-stable.kpz` / `PimpMyKoha-preview.kpz` ([Latest](https://github.com/Mikiflex83/PMK/releases/latest)) |
+| Paquets | `PimpMyKoha-stable.kpz` / `PimpMyKoha-preview.kpz` (page Releases → Latest du dépôt) |
 | Cible | Koha intranet **≥ 25.11**, UNIMARC, MariaDB |
 | Licence | GPL-3.0-or-later |
 
@@ -71,7 +71,7 @@ La modularité attendue (« je ne veux qu’une partie ») est déjà là : **in
 - Catalogue des modules : [CATALOGUE.md](CATALOGUE.md)  
 - Installation : [INSTALLATION-PLUGIN.md](INSTALLATION-PLUGIN.md)  
 - Manuel court : [manuel-utilisateur-pmk.md](manuel-utilisateur-pmk.md)  
-- Dépôt : [github.com/Mikiflex83/PMK](https://github.com/Mikiflex83/PMK)
+- Index documentation : [README.md](README.md) · dépôt : [README.md](../README.md) racine
 
 Chaque établissement reste responsable de son déploiement et de ses tests avant production.
 
