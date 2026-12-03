@@ -11,7 +11,8 @@ PimpMyKoha (PMK) est un **plugin unique** pour l’interface professionnelle de 
 
 Guides sous [`docs/`](docs/) (plus de copies à la racine) :
 
-1. [Intention](docs/intention-pimpmykoha.md) — pourquoi un seul plugin, public et non-objectifs  
+1. [Intention](docs/intention-pimpmykoha.md) — ce qu’est PMK, d’où ça vient, ce que ça apporte, un seul plugin à modules  
+
 2. [Installation](docs/INSTALLATION-PLUGIN.md) — installer le KPZ dans Koha  
 3. [Manuel utilisateur](docs/manuel-utilisateur-pmk.md) — installer → activer → tester (admin Koha)  
 4. [Catalogue](docs/CATALOGUE.md) — modules, pages et blocs d’accueil  
