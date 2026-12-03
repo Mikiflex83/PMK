@@ -75,6 +75,16 @@ if (window.PMK130Helpers) return;
 const esc = (window.PMKEscape && window.PMKEscape.escapeHtml) || ((value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
 }[m])));
+const pmkSetHTML = window.pmkSetHTML || (window.PMKEscape && window.PMKEscape.setHTML) || function (node, html) {
+    if (!node) return node;
+    var doc = new DOMParser().parseFromString(String(html === undefined || html === null ? "" : html), "text/html");
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var children = Array.prototype.slice.call(doc.body.childNodes);
+    for (var i = 0; i < children.length; i++) {
+        node.appendChild(node.ownerDocument.importNode(children[i], true));
+    }
+    return node;
+};
 
 const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
 
@@ -1309,22 +1319,22 @@ function renderItemContent(container, itemId, row, data) {
         }).join("")}</div>`
         : `<div class="dim-empty">Aucun déplacement historique enregistré pour cet exemplaire.</div>`;
 
-    container.innerHTML = escapeHTML`
+    pmkSetHTML(container, `
       <div class="dim-item-card">
         <div class="dim-item-head">
           <div>
-            <div class="dim-item-title"><i class="fa-solid fa-route"></i> Parcours de ${barcode}</div>
+            <div class="dim-item-title"><i class="fa-solid fa-route"></i> Parcours de ${esc(barcode)}</div>
             <div class="dim-item-sub">Historique synthétique des changements de site connus.</div>
           </div>
-          <div class="dim-current-badge"><i class="fa-solid fa-location-dot"></i> ${holding}</div>
+          <div class="dim-current-badge"><i class="fa-solid fa-location-dot"></i> ${esc(holding)}</div>
         </div>
 
         <div class="dim-item-kpis">
-          <div class="dim-item-kpi"><span>Rattachement</span><strong>${home}</strong></div>
-          <div class="dim-item-kpi"><span>Site détenteur enregistré</span><strong>${holding}</strong></div>
+          <div class="dim-item-kpi"><span>Rattachement</span><strong>${esc(home)}</strong></div>
+          <div class="dim-item-kpi"><span>Site détenteur enregistré</span><strong>${esc(holding)}</strong></div>
           <div class="dim-item-kpi"><span>Transferts</span><strong>${transfers.length}</strong></div>
           <div class="dim-item-kpi"><span>Sites mentionnés</span><strong>${sites.size}</strong></div>
-          <div class="dim-item-kpi"><span>Dernier événement</span><strong>${fmtDate(last ? transferDate(last) : null)}</strong></div>
+          <div class="dim-item-kpi"><span>Dernier événement</span><strong>${esc(fmtDate(last ? transferDate(last) : null))}</strong></div>
         </div>
 
         ${journeyHtml}
@@ -1339,7 +1349,7 @@ function renderItemContent(container, itemId, row, data) {
           </div>
           ${loanSitesHtml(loanStats)}
         </div>
-      </div>`;
+      </div>`);
 
     const journeyEl = container.querySelector(".dim-journey");
     if (journeyEl) {
@@ -1502,7 +1512,7 @@ function renderNoticePanel(panel, data) {
         </div>`;
     }).join("");
 
-    panel.innerHTML = escapeHTML`
+    pmkSetHTML(panel, `
       <div class="dim-notice-head">
         <div>
           <div class="dim-notice-title"><i class="fa-solid fa-route"></i> Mouvements de la notice</div>
@@ -1514,7 +1524,7 @@ function renderNoticePanel(panel, data) {
           <div class="dim-notice-kpi"><span>Exemplaires</span><strong>${data.byItem.size}</strong></div>
           <div class="dim-notice-kpi"><span>Transferts</span><strong>${data.transfers.length}</strong></div>
           <div class="dim-notice-kpi"><span>Sites mentionnés</span><strong>${allSites.size}</strong></div>
-          <div class="dim-notice-kpi"><span>Dernier événement</span><strong>${fmtDate(lastMove)}</strong></div>
+          <div class="dim-notice-kpi"><span>Dernier événement</span><strong>${esc(fmtDate(lastMove))}</strong></div>
           <div class="dim-notice-kpi"><span>Prêts connus</span><strong>${noticeLoanStats.total}</strong></div>
           <div class="dim-notice-kpi"><span>Prêts propriétaire</span><strong>${noticeLoanStats.atHome}</strong></div>
           <div class="dim-notice-kpi"><span>Prêts hors propriétaire</span><strong>${noticeLoanStats.outside}</strong></div>
@@ -1524,7 +1534,7 @@ function renderNoticePanel(panel, data) {
         ${!transferReportId() ? `<div class="dim-error"><strong>Rapport transferts non configuré.</strong> Renseigne l’ID dans les réglages PMK de Mouvements des documents pour obtenir l’historique complet.</div>` : ""}
 
         <div class="dim-notice-list">${rows || '<div class="dim-empty">Aucun exemplaire.</div>'}</div>
-      </div>`;
+      </div>`);
 
     panel.querySelectorAll("[data-open-item]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2321,11 +2331,11 @@ function renderItemPanel(panel, record, itemNode, data) {
         })
         .join("");
 
-    panel.innerHTML = escapeHTML`
+    pmkSetHTML(panel, `
         <div class="kxmv-item-head">
-            <strong><i class="fa-solid fa-route"></i> ${info.barcode || "Exemplaire"}</strong>
-            <span class="kxmv-chip">Rattachement <strong>${home}</strong></span>
-            <span class="kxmv-chip">Détenteur enregistré <strong>${holding}</strong></span>
+            <strong><i class="fa-solid fa-route"></i> ${esc(info.barcode || "Exemplaire")}</strong>
+            <span class="kxmv-chip">Rattachement <strong>${esc(home)}</strong></span>
+            <span class="kxmv-chip">Détenteur enregistré <strong>${esc(holding)}</strong></span>
             <span class="kxmv-chip">Transferts <strong>${transfers.length}</strong></span>
         </div>
         <div class="kxmv-section-title"><i class="fa-solid fa-route"></i> Parcours des transferts</div>
@@ -2341,7 +2351,7 @@ function renderItemPanel(panel, record, itemNode, data) {
             <div class="kxmv-loan-kpi"><span>Sites de prêt</span><strong>${loanStats.sites.length}</strong></div>
         </div>
         ${loanSitesHtml(loanStats)}
-    `;
+    `);
 }
 
 /* ============================================================
@@ -2415,12 +2425,12 @@ function renderNoticePanel(panel, data) {
         </div>`;
     }).join("");
 
-    panel.innerHTML = escapeHTML`
+    pmkSetHTML(panel, `
         <div class="kxmv-notice-summary">
             <div class="kxmv-summary-card"><span>Exemplaires</span><strong>${data.byItem.size}</strong></div>
             <div class="kxmv-summary-card"><span>Transferts</span><strong>${data.transfers.length}</strong></div>
             <div class="kxmv-summary-card"><span>Sites mentionnés</span><strong>${sites.size}</strong></div>
-            <div class="kxmv-summary-card"><span>Dernier événement</span><strong>${fmtDate(lastMove)}</strong></div>
+            <div class="kxmv-summary-card"><span>Dernier événement</span><strong>${esc(fmtDate(lastMove))}</strong></div>
             <div class="kxmv-summary-card"><span>Prêts connus</span><strong>${noticeLoanStats.total}</strong></div>
             <div class="kxmv-summary-card"><span>Prêts propriétaire</span><strong>${noticeLoanStats.atHome}</strong></div>
             <div class="kxmv-summary-card"><span>Prêts hors propriétaire</span><strong>${noticeLoanStats.outside}</strong></div>
@@ -2432,7 +2442,7 @@ function renderNoticePanel(panel, data) {
         <div class="kxmv-items">
             ${itemsHtml || '<div class="kxmv-empty">Aucun exemplaire.</div>'}
         </div>
-    `;
+    `);
 }
 
 /* ============================================================

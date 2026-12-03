@@ -8,6 +8,16 @@
   'use strict';
   const ID = 'last-borrower', VERSION = '1.1.3';
   if (w.PMKLastBorrower?.version) return;
+  const pmkSetHTML = w.pmkSetHTML || (w.PMKEscape && w.PMKEscape.setHTML) || function (node, html) {
+    if (!node) return node;
+    var doc = new DOMParser().parseFromString(String(html === undefined || html === null ? '' : html), 'text/html');
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var children = Array.prototype.slice.call(doc.body.childNodes);
+    for (var i = 0; i < children.length; i++) {
+      node.appendChild(node.ownerDocument.importNode(children[i], true));
+    }
+    return node;
+  };
   const PMK = w.PMKConfig;
   if (!PMK || typeof PMK.registerModule !== 'function') {
     console.error('[PMK dernier emprunteur] Le socle 000 doit être chargé avant ce module.');
@@ -134,7 +144,7 @@ WHERE i.itemnumber = <<itemnumber>>`;
         const name=[r.firstname,r.surname].filter(Boolean).join(' ') || 'Identité non renseignée';
         const patron=String(r.borrowernumber || '');
         const link=/^\d+$/.test(patron)?'/cgi-bin/koha/members/moremember.pl?borrowernumber='+encodeURIComponent(patron):'';
-        card.innerHTML=escapeHTML`<strong>Dernier emprunteur anonymisé</strong><div class="pmk-lb-secondary">Donnée conservée indépendamment de l’historique des prêts anonymisé (StoreLastBorrower).</div>${link?'<a href="'+link+'">'+esc(name)+'</a>':'<span>'+esc(name)+'</span>'}${cfg.showCardNumber?'<div class="pmk-lb-secondary">Carte : '+esc(r.cardnumber || '—')+'</div>':''}${cfg.showDate?'<div class="pmk-lb-secondary">Enregistré le : '+esc(date(r.created_on) || '—')+'</div>':''}`;
+        pmkSetHTML(card, `<strong>Dernier emprunteur anonymisé</strong><div class="pmk-lb-secondary">Donnée conservée indépendamment de l’historique des prêts anonymisé (StoreLastBorrower).</div>${link?'<a href="'+link+'">'+esc(name)+'</a>':'<span>'+esc(name)+'</span>'}${cfg.showCardNumber?'<div class="pmk-lb-secondary">Carte : '+esc(r.cardnumber || '—')+'</div>':''}${cfg.showDate?'<div class="pmk-lb-secondary">Enregistré le : '+esc(date(r.created_on) || '—')+'</div>':''}`);
       } catch (e) {card.textContent='Impossible de consulter le rapport : '+e.message;}
       finally {button.disabled=false;}
     });

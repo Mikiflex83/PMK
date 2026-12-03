@@ -144,6 +144,16 @@
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
     };
+    const pmkSetHTML = window.pmkSetHTML || (window.PMKEscape && window.PMKEscape.setHTML) || function (node, html) {
+        if (!node) return node;
+        var doc = new DOMParser().parseFromString(String(html === undefined || html === null ? "" : html), "text/html");
+        while (node.firstChild) node.removeChild(node.firstChild);
+        var children = Array.prototype.slice.call(doc.body.childNodes);
+        for (var i = 0; i < children.length; i++) {
+            node.appendChild(node.ownerDocument.importNode(children[i], true));
+        }
+        return node;
+    };
 
     function itemLinkHtml(barcode, itemId) {
         var safeBarcode = escapeHtml(barcode);
@@ -583,10 +593,15 @@
             else err++;
             if (canBulkCancelEntry(e)) cancellable++;
         });
-        box.innerHTML =
-            escapeHTML`<span class="btp-pill">OK <strong>${ok}</strong></span><span class="btp-pill">Ignorés <strong>${ignore}</strong></span><span class="btp-pill">Erreurs <strong>${err}</strong></span>${cancelled
-                ? '<span class="btp-pill">Annulés <strong>' + cancelled + "</strong></span>"
-                : ""}`;
+        pmkSetHTML(
+            box,
+            '<span class="btp-pill">OK <strong>' + ok + '</strong></span>' +
+            '<span class="btp-pill">Ignorés <strong>' + ignore + '</strong></span>' +
+            '<span class="btp-pill">Erreurs <strong>' + err + '</strong></span>' +
+            (cancelled
+                ? '<span class="btp-pill">Annulés <strong>' + cancelled + '</strong></span>'
+                : '')
+        );
 
         var copyIgnored = document.getElementById("btp-copy-ignored");
         var copyErrors = document.getElementById("btp-copy-errors");
@@ -618,8 +633,15 @@
             actions = "<div></div>";
         }
 
-        row.innerHTML =
-            escapeHTML`<div><span class="btp-badge ${statusClass(entry.status)}">${statusLabel(entry.status)}</span></div><div class="btp-msg">${itemLinkHtml(entry.barcode, entry.itemId)} — ${entry.message}</div>${actions}`;
+        pmkSetHTML(
+            row,
+            '<div><span class="btp-badge ' + escapeHtml(statusClass(entry.status)) + '">' +
+            escapeHtml(statusLabel(entry.status)) +
+            '</span></div><div class="btp-msg">' +
+            itemLinkHtml(entry.barcode, entry.itemId) +
+            ' — ' + escapeHtml(entry.message) +
+            '</div>' + actions
+        );
 
         var cancelBtn = row.querySelector(".btp-cancel-one");
         if (cancelBtn) {
@@ -653,8 +675,15 @@
         } else {
             actions = "<div></div>";
         }
-        row.innerHTML =
-            escapeHTML`<div><span class="btp-badge ${statusClass(entry.status)}">${statusLabel(entry.status)}</span></div><div class="btp-msg">${itemLinkHtml(entry.barcode, entry.itemId)} — ${entry.message}</div>${actions}`;
+        pmkSetHTML(
+            row,
+            '<div><span class="btp-badge ' + escapeHtml(statusClass(entry.status)) + '">' +
+            escapeHtml(statusLabel(entry.status)) +
+            '</span></div><div class="btp-msg">' +
+            itemLinkHtml(entry.barcode, entry.itemId) +
+            ' — ' + escapeHtml(entry.message) +
+            '</div>' + actions
+        );
         var cancelBtn = row.querySelector(".btp-cancel-one");
         if (cancelBtn) {
             cancelBtn.addEventListener("click", function () {

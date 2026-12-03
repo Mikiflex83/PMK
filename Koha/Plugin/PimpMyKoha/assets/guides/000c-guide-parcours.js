@@ -9,6 +9,16 @@
   window.__kohaGuideParcoursLoadedV620 = true;
   if (!window.KOHA_GUIDES) return;
 
+  const pmkSetHTML = window.pmkSetHTML || (window.PMKEscape && window.PMKEscape.setHTML) || function (node, html) {
+    if (!node) return node;
+    var doc = new DOMParser().parseFromString(String(html === undefined || html === null ? '' : html), 'text/html');
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var children = Array.prototype.slice.call(doc.body.childNodes);
+    for (var i = 0; i < children.length; i++) {
+      node.appendChild(node.ownerDocument.importNode(children[i], true));
+    }
+    return node;
+  };
   const k = window.KOHA_GUIDES;
   const ROOT = '/cgi-bin/koha/';
   const ASSIST_KEY = 'kohaGuideAssistEnabled';
@@ -221,11 +231,11 @@
     overlay = document.createElement('div');
     overlay.id = 'kg-guide-catalogue-overlay';
     overlay.setAttribute('aria-hidden','true');
-    overlay.innerHTML = escapeHTML`<div id="kg-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="kg-cat-title">
+    pmkSetHTML(overlay, `<div id="kg-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="kg-cat-title">
       <div class="kg-cat-head"><div><h2 id="kg-cat-title">Sommaire des guides Koha</h2><p>Parcours métier, niveau de difficulté et accès direct aux écrans concernés.</p></div><button type="button" class="kg-cat-close" aria-label="Fermer">×</button></div>
       <div class="kg-cat-tools"><input type="search" class="kg-cat-search" placeholder="Rechercher un module ou un sujet…"><span class="kg-cat-legend">Niveaux : 1 repères · 2 pratique · 3 avancé · 4 structurant</span><label class="kg-assist-setting" for="kg-assist-toggle"><input type="checkbox" id="kg-assist-toggle"><span class="kg-assist-setting-main"><strong>Mode accompagnement <span class="kg-assist-state">désactivé</span></strong><small>Affiche quelques ? discrets aux endroits stratégiques de la page. Désactivé par défaut.</small></span></label></div>
       <div class="kg-cat-body">${learningPathHtml()}<div class="kg-cat-grid">${MODULES.map(moduleCard).join('')}</div><div class="kg-cat-empty" hidden>Aucun sujet ne correspond à cette recherche.</div></div>
-    </div>`;
+    </div>`);
     document.body.appendChild(overlay);
 
     const close = () => { overlay.classList.remove('is-open'); overlay.setAttribute('aria-hidden','true'); };

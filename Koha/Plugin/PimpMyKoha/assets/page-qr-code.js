@@ -668,9 +668,13 @@
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', PANEL_ID);
         button.setAttribute('title', localized(currentConfig.button.titleFr, currentConfig.button.titleEn));
-        button.innerHTML = escapeHTML`<i class="fa-solid fa-qrcode" aria-hidden="true"></i>${currentConfig.button.showText ? '<span class="pmk086-label"></span>' : ''}`;
-        const label = button.querySelector('.pmk086-label');
-        if (label) label.textContent = localized(currentConfig.button.labelFr, currentConfig.button.labelEn);
+        button.innerHTML = escapeHTML`<i class="fa-solid fa-qrcode" aria-hidden="true"></i>`;
+        if (currentConfig.button.showText) {
+            const label = document.createElement('span');
+            label.className = 'pmk086-label';
+            label.textContent = localized(currentConfig.button.labelFr, currentConfig.button.labelEn);
+            button.appendChild(label);
+        }
         if (!currentConfig.button.showText) button.setAttribute('aria-label', localized(currentConfig.button.labelFr, currentConfig.button.labelEn));
         button.addEventListener('click', function (event) {
             event.preventDefault();
