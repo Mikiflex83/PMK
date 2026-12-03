@@ -160,6 +160,7 @@
             .replace(/'/g, "&#039;");
     };
 
+    const pmkSetHTML = window.pmkSetHTML || (window.PMKEscape && window.PMKEscape.setHTML);
     const escapeHTML = (typeof window.escapeHTML === "function") ? window.escapeHTML : function (strings) {
         var out = "";
         var values = Array.prototype.slice.call(arguments, 1);
@@ -1119,15 +1120,15 @@
         const placeholder = isInput ? fieldLabel(field) : tr("Rechercher ", "Search ") + fieldLabel(field) + "…";
         const normalOptions = Array.isArray(options) ? options.map(function (o) { return Object.assign({}, o); }) : [];
         const hasEmpty = normalOptions.some(function (o) { return String(o.value) === ""; });
-        row.innerHTML = escapeHTML`
+        pmkSetHTML(row, `
             <div class="combo-wrap">
                 ${isInput
                     ? `<input type="text" class="combo-input text-input" placeholder="${escapeHtml(placeholder)}" autocomplete="off">`
                     : `<select class="combo-input">${!hasEmpty ? `<option value="">${escapeHtml(placeholder)}</option>` : ""}${normalOptions.map(function (o) { return `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label || o.value)}</option>`; }).join("")}</select>`}
-                <button type="button" class="combo-clear" tabindex="-1" title="${tr("Vider le champ du panneau", "Clear the panel field")}">×</button>
+                <button type="button" class="combo-clear" tabindex="-1" title="${escapeHtml(tr("Vider le champ du panneau", "Clear the panel field"))}">×</button>
             </div>
             ${showClearCheckbox ? `<label class="clear-checkbox" title="${escapeHtml(tr("Cocher pour demander à Koha d’effacer ce champ lors de l’application", "Check to ask Koha to clear this field when applying"))}"><input type="checkbox" class="clear-checkbox-input"><span>${escapeHtml(tr("Vider", "Clear"))}</span></label>` : ""}
-        `;
+        `);
         const input = row.querySelector(".combo-input");
         const clearBtn = row.querySelector(".combo-clear");
         const clearCheckbox = row.querySelector(".clear-checkbox-input");
@@ -1167,7 +1168,19 @@
                 const existing = input.value;
                 const list = Array.isArray(items) ? items : [];
                 const empty = list.some(function (o) { return String(o.value) === ""; });
-                input.innerHTML = escapeHTML`${!empty ? `<option value="">${escapeHtml(placeholder)}</option>` : ""}${list.map(function (o) { return `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label || o.value)}</option>`; }).join("")}`;
+                input.textContent = "";
+                if (!empty) {
+                    const blank = document.createElement("option");
+                    blank.value = "";
+                    blank.textContent = placeholder;
+                    input.appendChild(blank);
+                }
+                list.forEach(function (o) {
+                    const opt = document.createElement("option");
+                    opt.value = o.value;
+                    opt.textContent = o.label || o.value;
+                    input.appendChild(opt);
+                });
                 if (existing && Array.from(input.options).some(function (o) { return String(o.value) === String(existing); })) input.value = existing;
             },
             setValue: function (newValue, silent) {
@@ -1319,7 +1332,7 @@
             return `<div class="row" data-row="${escapeHtml(field.id)}"><label>${escapeHtml(fieldLabel(field))}</label></div>`;
         }).join("");
         const legacyMode = String(currentConfig.presets.mode || "legacyNamed") === "legacyNamed";
-        root.innerHTML = escapeHTML`
+        pmkSetHTML(root, `
             <div class="head">
                 <span><span class="title">${tr("Assistance exemplaires", "Item assistance")}</span><span class="subtitle" id="koha_items_current_list"></span></span>
                 <div class="head-btns"><span class="pmk110-config-anchor"></span><button type="button" data-pmk110-act="collapse" title="${tr("Réduire", "Collapse")}">–</button></div>
@@ -1341,7 +1354,7 @@
                 </div>
                 <div class="preset-list" id="koha_items_presets"></div>
             </div>
-        `;
+        `);
         document.body.appendChild(root);
 
         // Isoler les interactions du volet 110 des gestionnaires délégués
@@ -1500,7 +1513,7 @@
             box.className = PANEL_ID + "_modal_content";
             box.id = PANEL_ID + "_modal_content";
             box.style.cssText = "width:100%;max-width:560px;max-height:84vh;box-sizing:border-box;position:relative;isolation:isolate;transform:translateZ(0)";
-            box.innerHTML = escapeHTML`<h3>${tr("📋 Confirmer la copie depuis les exemplaires existants", "📋 Confirm copy from existing items")}</h3><p style="color:#475069;font-size:13px">${tr("Les valeurs suivantes seront préparées dans le panneau. Vous pourrez ensuite les transférer dans Koha avec le bouton Appliquer du panneau :", "The following values will be prepared in the panel. You can then transfer them to Koha with Apply:")}</p><ul>${ids.map(function (id) { const field = fields.find(function (f) { return f.id === id; }); return `<li><strong>${escapeHtml(fieldLabel(field))}</strong> → <span style="color:#408540;font-weight:600">"${escapeHtml(values[id])}"</span></li>`; }).join("")}</ul><div class="modal-note">${tr("Règle par défaut : majorité stricte, au moins 2 occurrences, aucune égalité.", "Default rule: strict majority, at least 2 occurrences, no tie.")}</div><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${tr("Annuler", "Cancel")}</button><button class="btn-confirm" data-act="modalConfirm">${tr("Préparer", "Prepare")}</button></div>`;
+            pmkSetHTML(box, `<h3>${escapeHtml(tr("📋 Confirmer la copie depuis les exemplaires existants", "📋 Confirm copy from existing items"))}</h3><p style="color:#475069;font-size:13px">${escapeHtml(tr("Les valeurs suivantes seront préparées dans le panneau. Vous pourrez ensuite les transférer dans Koha avec le bouton Appliquer du panneau :", "The following values will be prepared in the panel. You can then transfer them to Koha with Apply:"))}</p><ul>${ids.map(function (id) { const field = fields.find(function (f) { return f.id === id; }); return `<li><strong>${escapeHtml(fieldLabel(field))}</strong> → <span style="color:#408540;font-weight:600">"${escapeHtml(values[id])}"</span></li>`; }).join("")}</ul><div class="modal-note">${escapeHtml(tr("Règle par défaut : majorité stricte, au moins 2 occurrences, aucune égalité.", "Default rule: strict majority, at least 2 occurrences, no tie."))}</div><div class="modal-actions"><button class="btn-cancel" data-act="modalCancel">${escapeHtml(tr("Annuler", "Cancel"))}</button><button class="btn-confirm" data-act="modalConfirm">${escapeHtml(tr("Préparer", "Prepare"))}</button></div>`);
             modal.appendChild(box); document.body.appendChild(modal);
             box.querySelector('[data-act="modalCancel"]').addEventListener("click", function () { modal.remove(); status.textContent = tr("Copie annulée.", "Copy cancelled."); });
             box.querySelector('[data-act="modalConfirm"]').addEventListener("click", function () {
@@ -1539,7 +1552,12 @@
             if (!ok) { status.textContent = tr("Koha indisponible : l’assistant reste fonctionnel, mais les listes partagées ne peuvent pas être chargées.", "Koha unavailable: the assistant still works, but shared lists cannot be loaded."); return; }
             try {
                 const owners = await listKohaOwners();
-                ownerSelect.innerHTML += escapeHTML`${owners.map(function (o) { return `<option value="${escapeHtml(o.id)}">${escapeHtml(o.ownerName)}</option>`; }).join("")}`;
+                owners.forEach(function (o) {
+                    const opt = document.createElement("option");
+                    opt.value = o.id;
+                    opt.textContent = o.ownerName;
+                    ownerSelect.appendChild(opt);
+                });
                 const saved = currentConfig.presets.rememberSelectedList !== false ? getJSON(SELECTED_OWNER_KEY, "") : "";
                 if (saved && owners.some(function (o) { return o.id === saved; })) { ownerSelect.value = saved; await loadPresetOwner(saved); }
                 else status.textContent = tr(`Listes nominatives chargées (${owners.length}).`, `Named lists loaded (${owners.length}).`);

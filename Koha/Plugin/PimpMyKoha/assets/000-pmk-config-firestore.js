@@ -3340,7 +3340,7 @@
             const actions = document.createElement("div"); actions.className="pmk-repeater-actions";
             const mkAction = function(icon, titleText, disabled, cb, danger){
                 const b=document.createElement("button"); b.type="button"; b.className="btn btn-sm btn-link"+(danger?" text-danger":"");
-                b.title=titleText; b.disabled=!!disabled; b.innerHTML=escapeHTML`<i class="fa ${icon}" aria-hidden="true"></i>${danger?'<span class="pmk-action-label"> '+escapeHtml(titleText)+'</span>':''}`;
+                b.title=titleText; b.disabled=!!disabled; b.innerHTML=escapeHTML`<i class="fa ${icon}" aria-hidden="true"></i>`; if(danger){ const span=document.createElement("span"); span.className="pmk-action-label"; span.textContent=" "+titleText; b.appendChild(span); }
                 b.addEventListener("click", cb); return b;
             };
             actions.appendChild(mkAction("fa-arrow-up", text({fr:"Monter",en:"Move up"},lang), gi===0, function(){ if(gi<1)return; const x=groups.splice(gi,1)[0]; groups.splice(gi-1,0,x); rerender(); }));

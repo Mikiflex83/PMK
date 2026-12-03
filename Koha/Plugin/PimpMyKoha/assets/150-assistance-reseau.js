@@ -415,13 +415,13 @@
         const view = modal('Alerte : assistance requise', (box, close) => {
             const loc = D.createElement('div');
             loc.className = 'pmka150-location';
-            loc.innerHTML = escapeHTML`<strong>Lieu d’intervention :</strong><span>${html(alert.nom_emetteur)}</span>`;
+            loc.innerHTML = escapeHTML`<strong>Lieu d’intervention :</strong><span>${alert.nom_emetteur}</span>`;
             const phone = D.createElement('div');
             phone.className = 'pmka150-phone';
-            phone.innerHTML = escapeHTML`<strong>Contact direct :</strong><span>${html(alert.tel_contact || 'Non renseigné')}</span><em>Appelez immédiatement pour connaître la situation</em>`;
+            phone.innerHTML = escapeHTML`<strong>Contact direct :</strong><span>${alert.tel_contact || 'Non renseigné'}</span><em>Appelez immédiatement pour connaître la situation</em>`;
             const reason = D.createElement('div');
             reason.className = 'pmka150-reason';
-            reason.innerHTML = escapeHTML`<strong>Motif de l’alerte :</strong> ${html(alert.motif || 'Pas de détails fournis')}`;
+            reason.innerHTML = escapeHTML`<strong>Motif de l’alerte :</strong> ${alert.motif || 'Pas de détails fournis'}`;
             const holder = D.createElement('div');
             box.append(loc, phone, reason, holder);
             let selector = { get value() { return ''; } };

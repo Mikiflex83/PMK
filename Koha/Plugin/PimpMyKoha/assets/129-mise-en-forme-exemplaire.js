@@ -7735,7 +7735,7 @@ body.kx-search-results-page
             barcode;
 
 
-        card.innerHTML = escapeHTML`
+        pmkSetHTML(card, `
 
 <div class="kxri-main">
 
@@ -7749,9 +7749,9 @@ body.kx-search-results-page
 
                 <div class="kxri-library">
 
-                    ${holding
+                    ${escapeHtml(holding
                         ||
-                        pmkLabel("unknownSiteFr", "unknownSiteEn")}
+                        pmkLabel("unknownSiteFr", "unknownSiteEn"))}
 
                     ${local
                             ? `
@@ -7771,7 +7771,7 @@ body.kx-search-results-page
         <span
             class="kxri-status is-${status.key}"
         >
-            ${status.label}
+            ${escapeHtml(status.label)}
         </span>
 
     </div>
@@ -8149,7 +8149,7 @@ ${pmkFeature("items.detailsEnabled") ? `
 </div>
 ` : ""}
 
-        `;
+        `);
 
 
         if (

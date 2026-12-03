@@ -221,11 +221,11 @@
     overlay = document.createElement('div');
     overlay.id = 'kg-guide-catalogue-overlay';
     overlay.setAttribute('aria-hidden','true');
-    overlay.innerHTML = escapeHTML`<div id="kg-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="kg-cat-title">
+    pmkSetHTML(overlay, `<div id="kg-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="kg-cat-title">
       <div class="kg-cat-head"><div><h2 id="kg-cat-title">Sommaire des guides Koha</h2><p>Parcours métier, niveau de difficulté et accès direct aux écrans concernés.</p></div><button type="button" class="kg-cat-close" aria-label="Fermer">×</button></div>
       <div class="kg-cat-tools"><input type="search" class="kg-cat-search" placeholder="Rechercher un module ou un sujet…"><span class="kg-cat-legend">Niveaux : 1 repères · 2 pratique · 3 avancé · 4 structurant</span><label class="kg-assist-setting" for="kg-assist-toggle"><input type="checkbox" id="kg-assist-toggle"><span class="kg-assist-setting-main"><strong>Mode accompagnement <span class="kg-assist-state">désactivé</span></strong><small>Affiche quelques ? discrets aux endroits stratégiques de la page. Désactivé par défaut.</small></span></label></div>
       <div class="kg-cat-body">${learningPathHtml()}<div class="kg-cat-grid">${MODULES.map(moduleCard).join('')}</div><div class="kg-cat-empty" hidden>Aucun sujet ne correspond à cette recherche.</div></div>
-    </div>`;
+    </div>`);
     document.body.appendChild(overlay);
 
     const close = () => { overlay.classList.remove('is-open'); overlay.setAttribute('aria-hidden','true'); };

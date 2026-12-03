@@ -878,13 +878,13 @@
             const active = data.status === s.id;
             return '<button type="button" class="btn btn-' + variantToButton(s.variant) + ' btn-xs" data-act="status" data-status="' + esc(s.id) + '"' + (active ? ' disabled aria-pressed="true"' : '') + '><i class="fa ' + esc(s.icon || 'fa-circle') + '" aria-hidden="true"></i> ' + esc(label) + '</button>';
         }).join('') : '';
-        item.innerHTML = escapeHTML`
-<div class="pmk111-card" data-variant="${status.variant}">
- <div class="pmk111-card-head"><div class="pmk111-card-title"><i class="fa fa-share-alt" aria-hidden="true"></i> ${data.title || tr('Partage interne','Internal share')}</div><button type="button" class="btn btn-default btn-xs" data-act="collapse" title="${tr('Réduire','Collapse')}"><i class="fa fa-chevron-down"></i></button>${canDelete(data) ? '<button type="button" class="btn btn-default btn-xs" data-act="delete" title="' + esc(tr('Supprimer','Delete')) + '"><i class="fa fa-times text-danger"></i></button>' : ''}</div>
+        pmkSetHTML(item, `
+<div class="pmk111-card" data-variant="${esc(status.variant)}">
+ <div class="pmk111-card-head"><div class="pmk111-card-title"><i class="fa fa-share-alt" aria-hidden="true"></i> ${esc(data.title || tr('Partage interne','Internal share'))}</div><button type="button" class="btn btn-default btn-xs" data-act="collapse" title="${esc(tr('Réduire','Collapse'))}"><i class="fa fa-chevron-down"></i></button>${canDelete(data) ? '<button type="button" class="btn btn-default btn-xs" data-act="delete" title="' + esc(tr('Supprimer','Delete')) + '"><i class="fa fa-times text-danger"></i></button>' : ''}</div>
  <div class="pmk111-body">
   ${data.recipient ? '<div class="pmk111-recipient"><i class="fa fa-user"></i> ' + esc(tr('Pour : ','For: ')) + '<strong>' + esc(data.recipient) + '</strong></div>' : ''}
-  <div class="pmk111-delivery-state" data-role="delivery"><i class="fa fa-eye" aria-hidden="true"></i> ${deliveryText}</div>
-  <div class="pmk111-statusline"><i class="fa ${status.icon}" aria-hidden="true"></i><span>${status.text}</span></div>
+  <div class="pmk111-delivery-state" data-role="delivery"><i class="fa fa-eye" aria-hidden="true"></i> ${esc(deliveryText)}</div>
+  <div class="pmk111-statusline"><i class="fa ${esc(status.icon)}" aria-hidden="true"></i><span>${esc(status.text)}</span></div>
   ${data.statusComment ? '<div class="pmk111-comment"><i class="fa fa-info-circle"></i> ' + esc(data.statusComment) + '</div>' : ''}
   ${data.note ? '<div class="pmk111-note"><i class="fa fa-comment"></i> ' + esc(data.note).replace(/\n/g,'<br>') + '</div>' : ''}
   ${(currentConfig.appearance.showCreator || currentConfig.appearance.showSenderSite) ? '<div class="pmk111-meta">' + (currentConfig.appearance.showCreator ? esc(tr('Créé par : ','Created by: ') + creator) : '') + (currentConfig.appearance.showCreator && currentConfig.appearance.showSenderSite ? ' · ' : '') + (currentConfig.appearance.showSenderSite ? esc(data.sender || '') : '') + '</div>' : ''}
@@ -893,7 +893,7 @@
   ${currentConfig.appearance.showUsageCount ? '<div class="text-muted" style="font-size:11px;text-align:right;margin-top:.25rem">' + esc(tr('Utilisations : ','Uses: ')) + '<span data-role="usage">' + esc(String(usageCount || 0)) + '</span></div>' : ''}
  </div>
 </div>
-<button type="button" class="btn btn-default pmk111-collapse-handle" data-act="expand" title="${tr('Développer','Expand')}"><i class="fa fa-chevron-up"></i></button>`;
+<button type="button" class="btn btn-default pmk111-collapse-handle" data-act="expand" title="${esc(tr('Développer','Expand'))}"><i class="fa fa-chevron-up"></i></button>`);
         item.querySelector('[data-act="collapse"]').addEventListener('click', function () { setCollapsed(key, true); renderShare(key, data); });
         item.querySelector('[data-act="expand"]').addEventListener('click', function () { setCollapsed(key, false); renderShare(key, data); });
         const del = item.querySelector('[data-act="delete"]');
