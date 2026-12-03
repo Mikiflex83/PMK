@@ -2,7 +2,7 @@
 
 Guides pour administrateurs Koha et contributeurs. Tous les fichiers listés sont dans ce dossier `docs/` :
 
-1. **[Note d’intention](intention-pimpmykoha.md)** — pourquoi le plugin existe, public, non-objectifs, un seul plugin.
+1. **[Note d’intention](intention-pimpmykoha.md)** — ce qu’est PMK, d’où ça vient, ce que ça apporte aux équipes, place à côté de Koha, un seul plugin à modules.
 2. **[Manuel utilisateur](manuel-utilisateur-pmk.md)** — parcours admin : installer le KPZ → activer un module → tester ; hub, widgets ; 4 captures dans [`media/`](media/).
 3. **[Catalogue](CATALOGUE.md)** — liste des modules, pages et widgets.
 4. **[Installation](INSTALLATION-PLUGIN.md)** — procédure complète du paquet.
