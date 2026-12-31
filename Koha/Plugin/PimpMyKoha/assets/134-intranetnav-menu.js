@@ -1,7 +1,7 @@
 /*
  Nom du fichier : 134-intranetnav-menu.js
- Version : 1.6.0
- Date : 2026-09-25
+ Version : 1.7.0
+ Date : 2026-12-31
 
  Module PimpMyKoha : Menu IntranetNav
 
@@ -18,6 +18,8 @@
  - intégrer le compteur fréquentation Médiabus (139) comme action PMK uniquement sur MEDIABUS ;
  - masquer les anciens boutons de la barre basse seulement lorsque l'action correspondante
    est réellement disponible dans le nouveau menu ;
+ - proposer la recherche de base de connaissances et l'assistance réseau (150) comme actions PMK,
+   et ne masquer leurs boutons de la barre du haut que lorsque l'action correspondante est visible ;
  - supprimer le menu Outils historique #custom-tools-menu pour éviter les doublons.
 */
 (function () {
@@ -32,6 +34,8 @@
     const LEGACY_HISTORY_CLASS = 'pmk-hide-legacy-history-entry';
     const LEGACY_ADVANCED_CLASS = 'pmk-hide-legacy-advanced-search-entry';
     const LEGACY_GUIDES_CLASS = 'pmk-hide-legacy-guides-entry';
+    const LEGACY_KB_SEARCH_CLASS = 'pmk-hide-legacy-kb-search-entry';
+    const LEGACY_NETWORK_ASSISTANCE_CLASS = 'pmk-hide-legacy-network-assistance-entry';
     const OWN_CLASS = 'pmk-intranet-nav-menu';
 
     let currentConfig = null;
@@ -301,6 +305,16 @@
                 icon: 'fa-search-plus', actionId: 'advanced-search', audience: 'inherit'
             }),
             makeItem('action', {
+                id: 'kb-search', parentId: 'my-tools-group',
+                labelFr: 'Recherche base de connaissances', labelEn: 'Knowledge base search',
+                icon: 'fa-search', actionId: 'kb-search', audience: 'inherit'
+            }),
+            makeItem('action', {
+                id: 'network-assistance', parentId: 'my-tools-group',
+                labelFr: 'Assistance réseau', labelEn: 'Network assistance',
+                icon: 'fa-life-ring', actionId: 'network-assistance', audience: 'inherit'
+            }),
+            makeItem('action', {
                 id: 'attendance-mediabus', parentId: 'my-tools-group',
                 labelFr: 'Compteur de fréquentation', labelEn: 'Attendance counter',
                 icon: 'fa-plus-square', actionId: 'attendance-mediabus', audience: 'inherit'
@@ -406,12 +420,14 @@
 
     const DEFAULTS = {
         enabled: true,
-        migrationVersion: 9,
+        migrationVersion: 10,
         removeLegacyHardcodedMenu: true,
         hideLegacyListsButton: true,
         hideLegacyHistoryButton: true,
         hideLegacyAdvancedSearchButton: true,
         hideLegacyGuidesButton: true,
+        hideLegacyKbSearchButton: true,
+        hideLegacyNetworkAssistanceButton: true,
         collapseLabelsOnSmallScreens: true,
         menus: [
             makeMenu({
@@ -507,6 +523,30 @@
                 help: {
                     fr: 'Le bouton #tutoriel n’est masqué que si au moins un accès Guides & formation actif existe dans un menu visible et que le module 135 est disponible.',
                     en: 'The #tutoriel button is hidden only when at least one visible Guides & training action exists and module 135 is available.'
+                }
+            },
+            {
+                key: 'hideLegacyKbSearchButton',
+                type: 'boolean',
+                label: {
+                    fr: 'Masquer l’ancien bouton de recherche de la base de connaissances',
+                    en: 'Hide the old knowledge base search button'
+                },
+                help: {
+                    fr: 'Le bouton de la barre du haut n’est masqué que si une action « Recherche base de connaissances » active existe dans un menu visible et que le script de recherche est disponible.',
+                    en: 'The top-bar button is hidden only when an active Knowledge base search action exists in a visible menu and the search script is available.'
+                }
+            },
+            {
+                key: 'hideLegacyNetworkAssistanceButton',
+                type: 'boolean',
+                label: {
+                    fr: 'Masquer l’ancien bouton « Assistance » de la barre du haut',
+                    en: 'Hide the old Assistance button from the top bar'
+                },
+                help: {
+                    fr: 'Le bouton Assistance n’est masqué que si une action « Assistance réseau » active existe dans un menu visible et que le module 150 peut envoyer une demande sur cette page.',
+                    en: 'The Assistance button is hidden only when an active Network assistance action exists in a visible menu and module 150 can send a request on this page.'
                 }
             },
             {
@@ -697,6 +737,8 @@
                                     { value: 'personal-lists', label: { fr: 'Ouvrir les listes personnelles (066-067)', en: 'Open personal lists (066-067)' } },
                                     { value: 'recent-history', label: { fr: 'Ouvrir l’historique récent (071)', en: 'Open recent history (071)' } },
                                     { value: 'advanced-search', label: { fr: 'Ouvrir la recherche avancée (075)', en: 'Open advanced search (075)' } },
+                                    { value: 'kb-search', label: { fr: 'Ouvrir la recherche de la base de connaissances', en: 'Open knowledge base search' } },
+                                    { value: 'network-assistance', label: { fr: 'Ouvrir l’assistance réseau (150)', en: 'Open network assistance (150)' } },
                                     { value: 'attendance-mediabus', label: { fr: 'Afficher le compteur de fréquentation', en: 'Show attendance counter' } },
                                     { value: 'guides-current', label: { fr: 'Lancer le guide de cet écran (135)', en: 'Start guide for this screen (135)' } },
                                     { value: 'guides-catalogue', label: { fr: 'Ouvrir les parcours de formation (135)', en: 'Open training paths (135)' } },
@@ -874,6 +916,14 @@
             html.${LEGACY_GUIDES_CLASS} #bottomActionBar #tutoriel {
                 display: none !important;
             }
+            html.${LEGACY_KB_SEARCH_CLASS} #kb-dracenie-qs-li,
+            html.${LEGACY_KB_SEARCH_CLASS} #kb-dracenie-qs-btn {
+                display: none !important;
+            }
+            html.${LEGACY_NETWORK_ASSISTANCE_CLASS} #pmka150-menu-item,
+            html.${LEGACY_NETWORK_ASSISTANCE_CLASS} #koha-alertAppContainer {
+                display: none !important;
+            }
             @media (max-width: 991.98px) {
                 .${OWN_CLASS} .pmk-nav-submenu > .dropdown-menu {
                     position: static !important;
@@ -953,6 +1003,42 @@
     function attendanceMediabusActionAvailable() {
         const bridge = window.PMKAttendanceMediabus;
         return !!(bridge && bridge.available === true && bridge.enabled !== false && typeof bridge.open === 'function');
+    }
+
+    function kbSearchBridge() {
+        const named = window.KBDracenieQuickSearch;
+        if (named && typeof named.open === 'function') return named;
+        const generic = window.PMKKnowledgeBaseSearch;
+        if (generic && typeof generic.open === 'function') return generic;
+        return null;
+    }
+
+    function kbSearchActionAvailable() {
+        const bridge = kbSearchBridge();
+        if (!bridge) return false;
+        if (typeof bridge.available === 'function') {
+            try { return !!bridge.available(); } catch (_) { return false; }
+        }
+        return bridge.enabled !== false;
+    }
+
+    function networkAssistanceActionAvailable() {
+        const bridge = window.PMKAssistance150;
+        if (!bridge || typeof bridge.open !== 'function') return false;
+        if (typeof bridge.available === 'function') {
+            try { return !!bridge.available(); } catch (_) { return false; }
+        }
+        return bridge.enabled !== false;
+    }
+
+    function visibleMenuItems(items) {
+        return (items || []).filter(function (item) {
+            if (!item || item.kind !== 'action') return true;
+            if (item.actionId === 'kb-search' || item.actionId === 'network-assistance') {
+                return actionAvailable(item.actionId);
+            }
+            return true;
+        });
     }
 
     function guidesModuleAvailable() {
@@ -1046,11 +1132,23 @@
                 hasVisibleAction(config, 'guides-assist-toggle', guidesAssistActionAvailable)
             )
         );
+        const hideKbSearch = !!(
+            enabled &&
+            config.hideLegacyKbSearchButton !== false &&
+            hasVisibleAction(config, 'kb-search', kbSearchActionAvailable)
+        );
+        const hideNetworkAssistance = !!(
+            enabled &&
+            config.hideLegacyNetworkAssistanceButton !== false &&
+            hasVisibleAction(config, 'network-assistance', networkAssistanceActionAvailable)
+        );
 
         document.documentElement.classList.toggle(LEGACY_LISTS_CLASS, hideLists);
         document.documentElement.classList.toggle(LEGACY_HISTORY_CLASS, hideHistory);
         document.documentElement.classList.toggle(LEGACY_ADVANCED_CLASS, hideAdvanced);
         document.documentElement.classList.toggle(LEGACY_GUIDES_CLASS, hideGuides);
+        document.documentElement.classList.toggle(LEGACY_KB_SEARCH_CLASS, hideKbSearch);
+        document.documentElement.classList.toggle(LEGACY_NETWORK_ASSISTANCE_CLASS, hideNetworkAssistance);
     }
 
     function childrenOf(items, parentId) {
@@ -1155,6 +1253,26 @@
             return;
         }
 
+        if (actionId === 'kb-search') {
+            if (event) event.preventDefault();
+            const bridge = kbSearchBridge();
+            if (bridge && kbSearchActionAvailable()) {
+                try { bridge.open(); } catch (_) {}
+            }
+            closeTopDropdown(event && event.currentTarget);
+            return;
+        }
+
+        if (actionId === 'network-assistance') {
+            if (event) event.preventDefault();
+            const bridge = window.PMKAssistance150;
+            if (bridge && networkAssistanceActionAvailable()) {
+                Promise.resolve(bridge.open()).catch(function () {});
+            }
+            closeTopDropdown(event && event.currentTarget);
+            return;
+        }
+
         if (actionId === 'attendance-mediabus') {
             if (event) event.preventDefault();
             const bridge = window.PMKAttendanceMediabus;
@@ -1224,13 +1342,14 @@
     function actionAvailable(id) {
         const checks = {'personal-lists':listActionAvailable,'recent-history':historyActionAvailable,
             'advanced-search':advancedSearchActionAvailable,'attendance-mediabus':attendanceMediabusActionAvailable,
-            'guides-current':guidesCurrentActionAvailable,'guides-catalogue':guidesCatalogueActionAvailable,'guides-assist-toggle':guidesAssistActionAvailable};
+            'guides-current':guidesCurrentActionAvailable,'guides-catalogue':guidesCatalogueActionAvailable,'guides-assist-toggle':guidesAssistActionAvailable,
+            'kb-search':kbSearchActionAvailable,'network-assistance':networkAssistanceActionAvailable};
         return !checks[id] || checks[id]();
     }
 
     function registerMenuActions() {
         const entries = {};
-        ['personal-lists','recent-history','advanced-search','attendance-mediabus','guides-current','guides-catalogue','guides-assist-toggle','dashboard'].forEach(id => {
+        ['personal-lists','recent-history','advanced-search','kb-search','network-assistance','attendance-mediabus','guides-current','guides-catalogue','guides-assist-toggle','dashboard'].forEach(id => {
             entries[id]={available:()=>actionAvailable(id),run:runAction};
         });
         window.PMKMenuEngine.registerActions(entries);
@@ -1260,7 +1379,7 @@
 
         const dropdown = document.createElement('div');
         dropdown.className = 'dropdown-menu';
-        dropdown.appendChild(window.PMKMenuEngine.renderPanel({title:labelOf(menuConfig),items:menuConfig.items || [],audience:menuConfig.audience || 'all',actionAvailable,onAction:runAction,onClose:function(){closeTopDropdown(toggle);}}));
+        dropdown.appendChild(window.PMKMenuEngine.renderPanel({title:labelOf(menuConfig),items:visibleMenuItems(menuConfig.items || []),audience:menuConfig.audience || 'all',actionAvailable,onAction:runAction,onClose:function(){closeTopDropdown(toggle);}}));
 
         li.append(toggle, dropdown);
         li.addEventListener('hidden.bs.dropdown', function () { window.PMKMenuEngine.closeAll(li); });
@@ -1334,13 +1453,20 @@
                         node.id === 'historique' ||
                         node.id === 'advancedSearch' ||
                         node.id === 'tutoriel' ||
+                        node.id === 'kb-dracenie-qs-btn' ||
+                        node.id === 'kb-dracenie-qs-li' ||
+                        node.id === 'koha-btnAlerteUrgence' ||
+                        node.id === 'pmka150-menu-item' ||
+                        node.id === 'koha-alertAppContainer' ||
                         (node.querySelector && (
                             node.querySelector('#custom-tools-menu') ||
                             node.querySelector('#toplevelmenu') ||
                             node.querySelector('#sidebar5') ||
                             node.querySelector('#historique') ||
                             node.querySelector('#advancedSearch') ||
-                            node.querySelector('#tutoriel')
+                            node.querySelector('#tutoriel') ||
+                            node.querySelector('#kb-dracenie-qs-btn') ||
+                            node.querySelector('#koha-btnAlerteUrgence')
                         ))
                     ) {
                         relevant = true;
@@ -1626,6 +1752,11 @@
             changed = removeRetiredInternalPages(cfg) || changed;
             version = 9;
         }
+        if (version < 10) {
+            changed = insertMigratedAction(cfg, 'kb-search') || changed;
+            changed = insertMigratedAction(cfg, 'network-assistance') || changed;
+            version = 10;
+        }
 
         if (cfg.migrationVersion !== version) {
             cfg.migrationVersion = version;
@@ -1652,15 +1783,15 @@
 
         window.PMKConfig.registerModule({
             id: MODULE_ID,
-            schemaVersion: 9,
+            schemaVersion: 10,
             normalize: function (config) { return migrateConfig(config).config; },
             name: {
                 fr: 'Menu IntranetNav',
                 en: 'IntranetNav menu'
             },
             description: {
-                fr: 'Construit des menus Koha configurables dans IntranetNav avec un éditeur visuel fidèle au menu réel : liens, groupes, séparateurs, niveaux, sous-menus latéraux/déroulés/méga-menu, glisser-déposer, icônes, actions PMK et accès réservé aux superlibrarians. Intègre directement Listes, Historique, Recherche avancée, Guides & formation et le compteur de fréquentation.',
-                en: 'Builds configurable Koha IntranetNav menus with a visual editor matching the real menu structure: links, groups, separators, levels, side/dropdown/mega submenus, drag and drop, icons, PMK actions and superlibrarian-only access. Directly integrates Lists, History, Advanced search, Guides & training and the attendance counter.'
+                fr: 'Construit des menus Koha configurables dans IntranetNav avec un éditeur visuel fidèle au menu réel : liens, groupes, séparateurs, niveaux, sous-menus latéraux/déroulés/méga-menu, glisser-déposer, icônes, actions PMK et accès réservé aux superlibrarians. Intègre directement Listes, Historique, Recherche avancée, Guides & formation, le compteur de fréquentation, la recherche de base de connaissances et l’assistance réseau.',
+                en: 'Builds configurable Koha IntranetNav menus with a visual editor matching the real menu structure: links, groups, separators, levels, side/dropdown/mega submenus, drag and drop, icons, PMK actions and superlibrarian-only access. Directly integrates Lists, History, Advanced search, Guides & training, the attendance counter, knowledge base search and network assistance.'
             },
             category: {
                 fr: 'Navigation et interface',
@@ -1703,6 +1834,9 @@
         window.addEventListener('pmk:guides-training-state', queueRender);
         document.addEventListener('pmk:attendance-mediabus-state', queueRender);
         document.addEventListener('koha-guides-assist-toggle', queueRender);
+        window.addEventListener('kb-dracenie-qs-ready', queueRender);
+        window.addEventListener('pmk:kb-search-state', queueRender);
+        window.addEventListener('pmk:assistance-reseau-state', queueRender);
         queueRender();
     }
 

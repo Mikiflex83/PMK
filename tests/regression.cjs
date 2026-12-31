@@ -304,6 +304,71 @@ async function check(name,fn){if(process.env.PMK_TEST_FILTER&&!name.includes(pro
   assert.equal(await p.locator('[data-pmk-field-path="menus"]').count(),0);
   const result=await p.evaluate(()=>({writes:__writes,stored:__configs['intranet-nav-menu']}));assert.deepEqual(result.writes,[]);assert.deepEqual(result.stored,cfg);assert(!p.errors.length,p.errors.join('\n'));await p.close();
  });
+ await check('IntranetNav: knowledge-base and network-assistance actions follow module availability and hide header buttons only when visible',async()=>{
+  const menuCfg={enabled:true,migrationVersion:10,hideLegacyKbSearchButton:true,hideLegacyNetworkAssistanceButton:true,menus:[{id:'tools',enabled:true,labelFr:'Outils',labelEn:'Tools',audience:'all',items:[
+    {id:'my-tools-group',kind:'group',parentId:'',enabled:true,labelFr:'Mes outils',labelEn:'My tools',audience:'all'},
+    {id:'kb-search',kind:'action',parentId:'my-tools-group',enabled:true,labelFr:'Recherche base de connaissances',labelEn:'Knowledge base search',icon:'fa-search',actionId:'kb-search',audience:'inherit'},
+    {id:'network-assistance',kind:'action',parentId:'my-tools-group',enabled:true,labelFr:'Assistance réseau',labelEn:'Network assistance',icon:'fa-life-ring',actionId:'network-assistance',audience:'inherit'}
+  ]}]};
+  const header='<ul id="toplevelmenu"><li id="moremenus"></li></ul><ul class="navbar-nav"><li id="user-menu" class="nav-item"><a href="#">User</a></li></ul><span class="logged-in-branch-name">Site Test</span><button type="button" id="kb-dracenie-qs-btn">KB</button>';
+  const p=await fixture('/cgi-bin/koha/mainpage.pl',header,{'intranet-nav-menu':menuCfg},true);
+  await load(p,'134-intranetnav-menu.js');
+  await p.waitForSelector('.pmk-intranet-nav-menu .pmk-menu-panel');
+  assert.equal(await p.locator('.pmk-intranet-nav-menu .dropdown-item',{hasText:'Recherche base de connaissances'}).count(),0);
+  assert.equal(await p.locator('.pmk-intranet-nav-menu .dropdown-item',{hasText:'Assistance réseau'}).count(),0);
+  assert.equal(await p.locator('#kb-dracenie-qs-btn').isVisible(),true);
+
+  await p.evaluate(()=>{
+    window.KBDracenieQuickSearch={
+      available:()=>true,
+      open(){
+        let panel=document.getElementById('kb-dracenie-qs-panel');
+        if(!panel){panel=document.createElement('div');panel.id='kb-dracenie-qs-panel';panel.innerHTML='<input id="kb-dracenie-qs-input" type="search">';document.body.appendChild(panel);}
+        panel.classList.add('kb-dracenie-qs-open');
+        document.getElementById('kb-dracenie-qs-input').focus();
+      }
+    };
+    window.dispatchEvent(new CustomEvent('kb-dracenie-qs-ready'));
+  });
+  await p.waitForFunction(()=>[...document.querySelectorAll('.pmk-intranet-nav-menu .dropdown-item')].some(node=>/Recherche base de connaissances/.test(node.textContent||'')));
+  assert.equal(await p.locator('#kb-dracenie-qs-btn').isVisible(),false);
+  await p.locator('.pmk-intranet-nav-menu .dropdown-item',{hasText:'Recherche base de connaissances'}).click({force:true});
+  await p.waitForFunction(()=>document.activeElement&&document.activeElement.id==='kb-dracenie-qs-input');
+
+  await p.evaluate(()=>{
+    window.PMKNativeData={
+      createDatabase:()=>({}),collection:()=>({}),query:()=>({}),where:()=>({}),orderBy:()=>({}),limit:()=>({}),
+      getDocs:async()=>({docs:[]}),onSnapshot:(query,ok)=>{ok({docs:[]});return()=>{};},
+      doc:()=>({id:'alert-1'}),setDoc:async()=>{},updateDoc:async()=>{}
+    };
+  });
+  await load(p,'150-assistance-reseau.js');
+  await p.waitForFunction(()=>window.PMKAssistance150&&typeof PMKAssistance150.apply==='function');
+  await p.evaluate(async()=>{
+    await PMKConfig.saveConfig('assistance-reseau',{enabled:true,sites:[{id:'SITE',enabled:true,labelFr:'Site Test',labelEn:'Site Test',matchName:'Site Test',matchCode:'SITE',canSend:true,canReceive:true}],groups:[],sitesMode:'custom',locations:[{id:'SITE',nom:'Site Test',tel:''}]});
+  });
+  await p.waitForFunction(()=>window.PMKAssistance150&&typeof PMKAssistance150.available==='function'&&PMKAssistance150.available());
+  await p.waitForFunction(()=>[...document.querySelectorAll('.pmk-intranet-nav-menu .dropdown-item')].some(node=>/Assistance réseau/.test(node.textContent||'')));
+  assert.equal(await p.locator('#koha-alertAppContainer').isVisible(),false);
+  assert.equal(await p.locator('#koha-btnAlerteUrgence').count(),1);
+  await p.locator('.pmk-intranet-nav-menu .dropdown-item',{hasText:'Assistance réseau'}).click({force:true});
+  await p.waitForSelector('.pmka150-dialog input');
+  assert.equal(await p.evaluate(()=>document.activeElement&&document.activeElement.tagName),'INPUT');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.querySelector('.pmka150-dialog'));
+
+  await p.evaluate(async()=>{
+    const cfg=await PMKConfig.getConfig('intranet-nav-menu');
+    cfg.enabled=false;
+    await PMKConfig.saveConfig('intranet-nav-menu',cfg);
+  });
+  await p.waitForFunction(()=>document.getElementById('kb-dracenie-qs-btn')&&getComputedStyle(document.getElementById('kb-dracenie-qs-btn')).display!=='none');
+  assert.equal(await p.locator('#kb-dracenie-qs-btn').isVisible(),true);
+  assert.equal(await p.locator('#koha-btnAlerteUrgence').isVisible(),true);
+  assert.equal(await p.locator('#pmka150-board').count(),1);
+  assert(!p.errors.length,p.errors.join('\n'));
+  await p.close();
+ });
  await check('User HTML defaults: exact titles, 147 links, exclusions, nesting and complete reports/administration',async()=>{
   const p=await fixture('/cgi-bin/koha/mainpage.pl','',{},true);
   const cases=[['circulation','circ/circulation-home.pl',16],['cataloguing','cataloguing/cataloging-home.pl',28],['tools','tools/tools-home.pl',24],['administration','admin/admin-home.pl',46],['members','members/members-home.pl',9],['lists','virtualshelves/shelves.pl',1],['courses','course_reserves/course-reserves.pl',1],['reports','reports/reports-home.pl',22]];
