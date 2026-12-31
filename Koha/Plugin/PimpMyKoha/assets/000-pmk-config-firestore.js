@@ -22390,6 +22390,8 @@ function PMK147_isManagementLink(section,url,anchor){
             ['personal-lists', tr('Listes personnelles (066-067)', 'Personal lists (066-067)')],
             ['recent-history', tr('Historique récent (071)', 'Recent history (071)')],
             ['advanced-search', tr('Recherche avancée (075)', 'Advanced search (075)')],
+            ['kb-search', tr('Recherche base de connaissances', 'Knowledge base search')],
+            ['network-assistance', tr('Assistance réseau (150)', 'Network assistance (150)')],
             ['attendance-mediabus', tr('Compteur de fréquentation', 'Attendance counter')],
             ['guides-current', tr('Guide de cet écran (135)', 'Guide for this screen (135)')],
             ['guides-catalogue', tr('Parcours de formation (135)', 'Training paths (135)')],

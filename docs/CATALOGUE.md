@@ -136,7 +136,7 @@ Une installation neuve laisse chaque module éteint. Allumer un module n’allum
 
 ### Circulation / assistance
 
-- **Assistance réseau.** Demandes d’assistance entre les sites choisis. Les alertes restent dans Koha et se mettent à jour sans service externe. Un site non configuré ne voit rien.
+- **Assistance réseau.** Demandes d’assistance entre les sites choisis. Les alertes restent dans Koha et se mettent à jour sans service externe. Un site non configuré ne voit rien. Le bouton Assistance reste dans la barre du haut, sauf si le menu de navigation affiche l’action correspondante.
 
 ### Circulation / historique
 
@@ -242,7 +242,7 @@ Une installation neuve laisse chaque module éteint. Allumer un module n’allum
 
 - **Icônes des menus.** Choisissez l’icône ou le logo d’un menu Koha. Les icônes préconfigurées des menus latéraux sont conservées ; vos personnalisations s’appliquent ensuite aux éléments choisis.
 
-- **Menus de navigation.** Compose les menus Koha dans un éditeur qui ressemble au menu réel : liens, groupes, séparateurs, sous-menus et icônes. L’accès à cet éditeur est réservé aux administrateurs Koha. Les listes, l’historique, la recherche avancée, les guides et le compteur de fréquentation peuvent y apparaître.
+- **Menus de navigation.** Compose les menus Koha dans un éditeur qui ressemble au menu réel : liens, groupes, séparateurs, sous-menus et icônes. L’accès à cet éditeur est réservé aux administrateurs Koha. Les listes, l’historique, la recherche avancée, les guides, le compteur de fréquentation, la recherche de base de connaissances et l’assistance réseau peuvent y apparaître.
 
 - **Pages & outils internes.** Le menu Outils, en haut de l’écran, affiche les pages cochées ici et les outils dont le module est actif. L’accès de chaque page se règle sur la page.
 

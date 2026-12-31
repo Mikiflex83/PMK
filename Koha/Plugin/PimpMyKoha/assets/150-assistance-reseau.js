@@ -1,6 +1,8 @@
 /* Assistance réseau — alertes entre sites, stockage Koha, mises à jour immédiates.
+   Version : 1.4.0
    Aucun service externe. Les sites et les groupes se règlent dans PMK, comme le partage interne.
    Tant que le module est arrêté, ou que le site Koha ouvert n’est pas un site actif, rien n’est affiché.
+   PMKAssistance150.open() ouvre le formulaire d’envoi ; available() indique si ce formulaire est utilisable.
 */
 (function (W, D) {
     'use strict';
@@ -188,9 +190,21 @@
         box.append(h);
         cover.append(box);
         D.body.append(cover);
-        const close = () => cover.remove();
+        const close = () => {
+            D.removeEventListener('keydown', onKey);
+            cover.remove();
+        };
+        const onKey = event => {
+            if (!urgent && (event.key === 'Escape' || event.key === 'Esc')) {
+                event.preventDefault();
+                close();
+            }
+        };
         build(box, close);
         if (!urgent) cover.addEventListener('click', event => { if (event.target === cover) close(); });
+        D.addEventListener('keydown', onKey);
+        const first = box.querySelector('input, select, textarea, button');
+        if (first) setTimeout(() => { try { first.focus(); } catch (e) {} }, 0);
         return { cover: cover, close: close };
     }
     function addButton(parent, label, action, cls) {
@@ -628,6 +642,7 @@
         D.getElementById('pmka150-menu-item') && D.getElementById('pmka150-menu-item').remove();
         D.getElementById('pmka150-board') && D.getElementById('pmka150-board').remove();
         D.querySelectorAll('.pmka150-cover').forEach(node => node.remove());
+        notifyState();
     }
     function createUI() {
         style();
@@ -686,6 +701,20 @@
         board.hidden = true;
         D.body.append(board);
         renderBoard();
+        notifyState();
+    }
+    function canOpen() {
+        return !!(cfg.enabled && currentSite && currentSite.canSend !== false && D.getElementById('koha-btnAlerteUrgence'));
+    }
+    function notifyState() {
+        try { W.dispatchEvent(new CustomEvent('pmk:assistance-reseau-state', { detail: { available: canOpen() } })); } catch (e) {}
+    }
+    function open() {
+        if (!canOpen()) return Promise.resolve(false);
+        return sendForm().then(() => true).catch(error => {
+            notify(error && error.message || error, true);
+            return false;
+        });
     }
     function diagnostics() {
         modal('Diagnostic — Assistance réseau', (box, close) => {
@@ -712,7 +741,10 @@
         clearTimeout(hiddenTimer);
         items = new Map();
         removeUI();
-        if (!cfg.enabled) return;
+        if (!cfg.enabled) {
+            notifyState();
+            return;
+        }
         const info = await waitForBranch(8000);
         if (token !== generation) return;
         currentSite = resolveSite(info);
@@ -721,6 +753,7 @@
                 warned = true;
                 console.warn('[PMK 150] Stockage Koha indisponible');
             }
+            notifyState();
             return;
         }
         createUI();
@@ -998,7 +1031,7 @@
     W.addEventListener('pagehide', () => disconnect());
     W.PMKAssistance150 = {
         moduleId: ID,
-        version: '1.3.0',
+        version: '1.4.0',
         defaults: clone(defaults),
         moduleDefinition: definition,
         diagnostics: diagnostics,
@@ -1006,6 +1039,8 @@
         refreshSites: () => getSites(true),
         getSettings: () => clone(cfg),
         apply: applyPMKConfig,
+        available: canOpen,
+        open: open,
         disable() { applyPMKConfig(Object.assign({}, cfg, { enabled: false })); }
     };
     W.addEventListener('pmk:config-ready', registerWithPMK);

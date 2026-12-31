@@ -1,5 +1,6 @@
 {
   "passed": [
+    "Shared helpers: escape ownership, PMKHttp JSON and module-loader script dedupe",
     "Common admin: single activation, useful advanced settings, existing values preserved",
     "Unified age/date settings: one document, historical switches, complete form, aliases and live updates",
     "Configuration protection: failed reads block writes and removed rows retain their own metadata",
@@ -17,6 +18,7 @@
     "Menu engine: 147 editor is identical with or without 134; round-trip retains every custom property",
     "Menu runtime: shared search, nested menus, audience, icons, new tab and keyboard",
     "IntranetNav: uses common runtime/editor and does not auto-save migrations",
+    "IntranetNav: knowledge-base and network-assistance actions follow module availability and hide header buttons only when visible",
     "User HTML defaults: exact titles, 147 links, exclusions, nesting and complete reports/administration",
     "Home module 147: shared runtime, live permissions, custom metadata, exact labels and favorites",
     "Timeline aliases: one runtime and merged SQL-report defaults",
@@ -78,6 +80,7 @@
     "Editor refresh: bibliography bounds stalled reads, retains available data and retries without resetting layout",
     "Editor refresh: targeted bibliography retry preserves choices and only refreshes the selected record",
     "Editor refresh: XSLT validation checks a bounded sample and explains server compatibility",
-    "Summary source: explicit absence and failure stay distinct; custom source is readable on mobile and restored on disable"
+    "Summary source: explicit absence and failure stay distinct; custom source is readable on mobile and restored on disable",
+    "NP-6: legacyProfilesEnabled off and institutional defaults stay neutral"
   ]
 }

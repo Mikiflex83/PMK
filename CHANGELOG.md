@@ -2,6 +2,12 @@
 
 Les changements majeurs de PimpMyKoha sont consignés dans ce fichier.
 
+## [Non publié]
+
+### Ajouté
+
+- Le menu IntranetNav (134) propose les actions « Recherche base de connaissances » et « Assistance réseau ». Chaque action n’apparaît que si le script ou le module correspondant est utilisable sur la page. L’ancien bouton de la barre du haut n’est masqué que lorsque cette action est visible dans le menu.
+
 ## [0.5.3] - 2026-11-12
 
 ### Modifié
